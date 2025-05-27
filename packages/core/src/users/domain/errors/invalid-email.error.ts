@@ -1,6 +1,6 @@
-import { ValidationError } from "../../../common/validation/validation-error.ts";
+import { ValidationError } from "../../../common/validation/validation-error";
 
-export class InvaldEmailError extends ValidationError {
+export class InvalidEmailError extends ValidationError {
   constructor(message = "Invalid email format") {
     super({ field: "email", message, code: "invalid_email" });
     this.name = "InvaldEmailError";
