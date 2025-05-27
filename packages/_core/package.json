@@ -1,0 +1,17 @@
+{
+  "name": "@hotel-booking-platform/core",
+  "description": "Core module for the hotel booking platform. Contains the main business logic and domain entities.",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "lint": "biome check",
+    "format": "biome format",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "build": "tsc --project tsconfig.build.json"
+  },
+  "keywords": [],
+  "license": "MIT"
+}
