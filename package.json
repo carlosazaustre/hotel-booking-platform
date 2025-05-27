@@ -1,0 +1,29 @@
+{
+  "name": "hotel-booking-platform",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Booking platform for hotels applying Clean Architecture principles, DDD, and TDD/BDD. Vertically sliced and monorepo.",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "prepare": "husky",
+    "format": "npm run format --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "test:coverage": "npm test -- --coverage --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "keywords": [],
+  "author": "Carlos Azaustre <cazaustre@gmail.com> (https://carlosazaustre.es)",
+  "license": "MIT",
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4"
+  }
+}
