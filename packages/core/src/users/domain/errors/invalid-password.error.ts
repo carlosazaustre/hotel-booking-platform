@@ -1,4 +1,4 @@
-import { ValidationError } from "../../../common/validation/validation-error.ts";
+import { ValidationError } from "../../../common/validation/validation-error";
 
 export class InvalidPasswordError extends ValidationError {
   constructor(message = "Password does not meet complexity requirements") {

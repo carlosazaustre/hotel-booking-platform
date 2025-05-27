@@ -38,7 +38,6 @@ describe("Email - Value Object", () => {
     const emailStr = "";
     // When
     const result = Email.create(emailStr);
-    console.log(result);
     // Then
     expect(Array.isArray(result)).toBe(true);
     if (Array.isArray(result)) {
