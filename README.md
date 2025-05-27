@@ -1,6 +1,30 @@
 # Hotel Booking Platform
 >Plataforma de reservas siguiendo Clean Architecture, DDD y TDD/BDD, con un enfoque de vertical slicing y monorepo.
 
+## Índice
+
+- [Hotel Booking Platform](#hotel-booking-platform)
+  - [Índice](#índice)
+  - [1. Definición de alcance y contexto](#1-definición-de-alcance-y-contexto)
+  - [2. Estructura del Monorepo](#2-estructura-del-monorepo)
+    - [Paquetes principales](#paquetes-principales)
+    - [Separación por vertical slicing](#separación-por-vertical-slicing)
+  - [3. Arquitectura y Capas por Feature](#3-arquitectura-y-capas-por-feature)
+  - [4. Dependencias externas y patrones de integración](#4-dependencias-externas-y-patrones-de-integración)
+  - [5. Testing/TDD](#5-testingtdd)
+  - [6. Roadmap](#6-roadmap)
+    - [1. Preparación inicial](#1-preparación-inicial)
+    - [2. Definir el dominio (feature por feature, ejemplo: `Users`)](#2-definir-el-dominio-feature-por-feature-ejemplo-users)
+    - [3. Desarrollar capa de dominio (TDD)](#3-desarrollar-capa-de-dominio-tdd)
+    - [4. Desarrollar Use Cases (Application)](#4-desarrollar-use-cases-application)
+    - [5. Infraestructura](#5-infraestructura)
+    - [6. Presentación y API](#6-presentación-y-api)
+    - [7. Integración Frontales](#7-integración-frontales)
+    - [8. Pagos e integración externa](#8-pagos-e-integración-externa)
+    - [9. Observabilidad, logging, seguridad](#9-observabilidad-logging-seguridad)
+    - [10. Despliegue y contenedores](#10-despliegue-y-contenedores)
+  - [7. Resumen de entregables para cada vertical slice](#7-resumen-de-entregables-para-cada-vertical-slice)
+
 ## 1. Definición de alcance y contexto
 - **Propósito**: Plataforma de reservas de habitaciones de hotel con tres frontales: WebApp de usuario, Backoffice Admin y API pública.
 
