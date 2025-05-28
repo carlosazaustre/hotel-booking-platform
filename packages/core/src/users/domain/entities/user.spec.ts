@@ -14,7 +14,7 @@ function givenValidEmail(): Email {
   return Email.create("user@example.com") as Email;
 }
 function givenValidPassword(): Password {
-  return Password.create("P@ssw0rd") as Password;
+  return Password.create("Password123") as Password;
 }
 // biome-ignore lint/suspicious/noExplicitAny: <Could be any type>
 function givenValidUserProps(overrides: Partial<any> = {}) {
