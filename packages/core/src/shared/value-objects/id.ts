@@ -1,32 +1,44 @@
 import { randomUUID } from "node:crypto";
-import { InvalidIdError } from "../errors/invalid-id.error";
 import type { ValidationError } from "../validation/validation-error";
+import { InvalidIdError } from "../errors/invalid-id.error";
+import { InvalidIdTypeError } from "../errors/invalid-id-type.error";
 
-// Helpers to semantic type Ids
-export type UserId = Id<"user">;
-export type RoomId = Id<"room">;
-export type BookingId = Id<"booking">;
-export type PaymentId = Id<"payment">;
+type IdType = "user" | "room" | "booking" | "payment";
 
-export class Id<T extends string> {
-  private constructor(
+interface IdProps {
+  type: IdType;
+  id?: string;
+}
+
+export class Id {
+  protected constructor(
+    public readonly _type: IdType,
     private readonly _value: string,
-    public readonly type: T,
   ) {}
 
-  static create<T extends string>(type: T, id?: string): Id<T> | ValidationError[] {
-    if (!id) return new Id<T>(randomUUID(), type);
+  static create({ type, id }: IdProps): Id | ValidationError[] {
+    const errors: ValidationError[] = [];
+    if (!type || !["user", "room", "booking", "payment"].includes(type)) {
+      errors.push(new InvalidIdTypeError(type));
+      return errors;
+    }
+
+    if (!id) return new Id(type, randomUUID());
 
     const uuidV4Regex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (!uuidV4Regex.test(id)) {
       return [new InvalidIdError(type)];
     }
 
-    return new Id<T>(id, type);
+    return new Id(type, id);
   }
 
   get value(): string {
     return this._value;
+  }
+
+  get type(): IdType {
+    return this._type;
   }
 
   /**
@@ -34,11 +46,11 @@ export class Id<T extends string> {
    * Returns true only if both value and type match.
    * @param other Any Id instance to compare with
    */
-  equals(other: Id<string>): boolean {
+  equals(other: Id): boolean {
     if (!(other instanceof Id)) {
       return false;
     }
-    return this._value === other.value && this.type === other.type;
+    return this._value === other.value && this._type === other.type;
   }
 
   toString(): string {

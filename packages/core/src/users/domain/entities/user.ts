@@ -1,4 +1,4 @@
-import type { UserId } from "../../../shared/value-objects/id";
+import type { UserId } from "../value-objects/user-id";
 import type { Email } from "../value-objects/email";
 import type { Password } from "../value-objects/password";
 import { InvalidUserNameError } from "../errors/invalid-user-name.error";

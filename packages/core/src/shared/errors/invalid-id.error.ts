@@ -7,5 +7,6 @@ export class InvalidIdError extends ValidationError {
       message: `Invalid ${type} id format`,
       code: `invalid_${type}_id`,
     });
+    this.name = "InvalidIdError";
   }
 }

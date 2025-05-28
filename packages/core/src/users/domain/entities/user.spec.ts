@@ -1,5 +1,5 @@
 import { User, type UserRole } from "./user";
-import { Id, type UserId } from "../../../shared/value-objects/id";
+import { UserId } from "../value-objects/user-id";
 import { Email } from "../value-objects/email";
 import { Password } from "../value-objects/password";
 import type { InvalidUserNameError } from "../errors/invalid-user-name.error";
@@ -8,7 +8,7 @@ import { UserRegisteredDomainEvent } from "../events/user-registered.event";
 
 // Test data builders
 function givenValidUserId(): UserId {
-  return Id.create("user") as UserId;
+  return UserId.generate("123e4567-e89b-12d3-a456-426614174000") as UserId;
 }
 function givenValidEmail(): Email {
   return Email.create("user@example.com") as Email;
