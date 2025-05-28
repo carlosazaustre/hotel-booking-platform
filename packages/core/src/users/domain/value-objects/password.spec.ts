@@ -1,5 +1,4 @@
 import { Password } from "./password";
-import { InvalidPasswordError } from "../errors/invalid-password.error";
 
 // Test data builders
 function givenValidPassword() {

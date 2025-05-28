@@ -1,0 +1,93 @@
+import { User } from "./user";
+import { Id, type UserId } from "../../../shared/value-objects/id";
+import { Email } from "../value-objects/email";
+import { Password } from "../value-objects/password";
+import { InvalidUserNameError } from "../errors/invalid-user-name.error";
+import { InvalidUserRoleError } from "../errors/invalid-user-role.error";
+
+// Test data builders
+function givenValidUserId(): UserId {
+  return Id.create("user") as UserId;
+}
+function givenValidEmail(): Email {
+  return Email.create("user@example.com") as Email;
+}
+function givenValidPassword(): Password {
+  return Password.create("P@ssw0rd") as Password;
+}
+// biome-ignore lint/suspicious/noExplicitAny: <Could be any type>
+function givenValidUserProps(overrides: Partial<any> = {}) {
+  return {
+    id: givenValidUserId(),
+    name: "Test User",
+    email: givenValidEmail(),
+    password: givenValidPassword(),
+    role: "guest",
+    ...overrides,
+  };
+}
+function givenEmptyNameUserProps() {
+  return givenValidUserProps({ name: "" });
+}
+function givenInvalidRoleUserProps() {
+  return givenValidUserProps({ role: "invalid_role" });
+}
+
+describe("User Entity", () => {
+  it("should create a valid user", () => {
+    // Given
+    const props = givenValidUserProps();
+    // When
+    const result = User.create(props);
+    // Then
+    expect(Array.isArray(result)).toBe(false);
+    const user = result as User;
+    expect(user.id.equals(props.id)).toBe(true);
+    expect(user.email.equals(props.email)).toBe(true);
+    expect(user.name).toBe(props.name);
+    expect(user.role).toBe(props.role);
+  });
+
+  it("Should return InvalidUserNameError when name is empty", () => {
+    // Given
+    const props = givenEmptyNameUserProps();
+    // When
+    const result = User.create(props);
+    // Then
+    expect(Array.isArray(result)).toBe(true);
+    expect(result[0]).toBeInstanceOf(Error);
+    expect(result[0].name).toBe("InvalidUserNameError");
+    expect(result[0].field).toBe("userName");
+    expect(result[0].message).toBe("User name cannot be empty");
+    expect(result[0].code).toBe("required");
+  });
+
+  it("Should return InvalidUserRoleError when role is invalid", () => {
+    // Given
+    const props = givenInvalidRoleUserProps();
+    // When
+    const result = User.create(props);
+    // Then
+    expect(Array.isArray(result)).toBe(true);
+    expect(result[0]).toBeInstanceOf(Error);
+    expect(result[0].name).toBe("InvalidUserRoleError");
+    expect(result[0].field).toBe("role");
+    expect(result[0].message).toBe("Invalid user role");
+  });
+
+  it("should compare equality of users by Id", () => {
+    // Given
+    const props = givenValidUserProps();
+    const resultUser1 = User.create(props);
+    const resultUser2 = User.create({ ...props, name: "Other Name" });
+
+    expect(Array.isArray(resultUser1)).toBe(false);
+    expect(Array.isArray(resultUser2)).toBe(false);
+    const user1 = resultUser1 as User;
+    const user2 = resultUser2 as User;
+    // When
+    const isEqual = user1.id.equals(user2.id);
+    // Then
+    expect(isEqual).toBe(true);
+  });
+});

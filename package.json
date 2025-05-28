@@ -3,7 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "description": "Booking platform for hotels applying Clean Architecture principles, DDD, and TDD/BDD. Vertically sliced and monorepo.",
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "prepare": "husky",
     "format": "npm run format --workspaces",
@@ -23,6 +25,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.0.0",
     "ts-node": "^10.9.2",
+    "tsc-alias": "^1.8.16",
     "typescript": "^5.8.3",
     "vitest": "^3.1.4"
   },

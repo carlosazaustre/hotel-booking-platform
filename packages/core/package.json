@@ -9,8 +9,13 @@
   "scripts": {
     "lint": "biome check",
     "format": "biome format",
-    "test": "vitest",
+    "test": "vitest && concurrently \"tsc-alias -w\"",
     "test:coverage": "vitest --coverage",
-    "build": "tsc"
+    "build": "tsc && tsc-alias",
+    "build:watch": "tsc && concurrently \"tsc -w\" \"tsc-alias -w\")"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "tsc-alias": "^1.8.16"
   }
 }

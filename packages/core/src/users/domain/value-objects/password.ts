@@ -1,6 +1,6 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import type { ValidationError } from "../../../shared/validation/validation-error";
-import { InvalidPasswordError } from "./../errors/invalid-password.error";
+import { InvalidPasswordError } from "../errors/invalid-password.error";
 
 export class Password {
   private constructor(

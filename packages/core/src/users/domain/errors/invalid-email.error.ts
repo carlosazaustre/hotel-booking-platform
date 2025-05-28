@@ -1,4 +1,4 @@
-import { ValidationError } from "../../../common/validation/validation-error";
+import { ValidationError } from "../../../shared/validation/validation-error";
 
 export class InvalidEmailError extends ValidationError {
   constructor(message = "Invalid email format") {
