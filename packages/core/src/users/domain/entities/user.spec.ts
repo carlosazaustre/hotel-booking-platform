@@ -1,9 +1,10 @@
-import { User } from "./user";
+import { User, type UserRole } from "./user";
 import { Id, type UserId } from "../../../shared/value-objects/id";
 import { Email } from "../value-objects/email";
 import { Password } from "../value-objects/password";
-import { InvalidUserNameError } from "../errors/invalid-user-name.error";
-import { InvalidUserRoleError } from "../errors/invalid-user-role.error";
+import type { InvalidUserNameError } from "../errors/invalid-user-name.error";
+import type { InvalidUserRoleError } from "../errors/invalid-user-role.error";
+import { UserRegisteredDomainEvent } from "../events/user-registered.event";
 
 // Test data builders
 function givenValidUserId(): UserId {
@@ -22,7 +23,7 @@ function givenValidUserProps(overrides: Partial<any> = {}) {
     name: "Test User",
     email: givenValidEmail(),
     password: givenValidPassword(),
-    role: "guest",
+    role: "guest" as UserRole,
     ...overrides,
   };
 }
@@ -55,11 +56,12 @@ describe("User Entity", () => {
     const result = User.create(props);
     // Then
     expect(Array.isArray(result)).toBe(true);
-    expect(result[0]).toBeInstanceOf(Error);
-    expect(result[0].name).toBe("InvalidUserNameError");
-    expect(result[0].field).toBe("userName");
-    expect(result[0].message).toBe("User name cannot be empty");
-    expect(result[0].code).toBe("required");
+    const error = result as InvalidUserNameError[];
+    expect(error[0]).toBeInstanceOf(Error);
+    expect(error[0].name).toBe("InvalidUserNameError");
+    expect(error[0].field).toBe("userName");
+    expect(error[0].message).toBe("User name cannot be empty");
+    expect(error[0].code).toBe("required");
   });
 
   it("Should return InvalidUserRoleError when role is invalid", () => {
@@ -69,10 +71,11 @@ describe("User Entity", () => {
     const result = User.create(props);
     // Then
     expect(Array.isArray(result)).toBe(true);
-    expect(result[0]).toBeInstanceOf(Error);
-    expect(result[0].name).toBe("InvalidUserRoleError");
-    expect(result[0].field).toBe("role");
-    expect(result[0].message).toBe("Invalid user role");
+    const error = result as InvalidUserRoleError[];
+    expect(error[0]).toBeInstanceOf(Error);
+    expect(error[0].name).toBe("InvalidUserRoleError");
+    expect(error[0].field).toBe("role");
+    expect(error[0].message).toBe("Invalid user role");
   });
 
   it("should compare equality of users by Id", () => {
@@ -89,5 +92,21 @@ describe("User Entity", () => {
     const isEqual = user1.id.equals(user2.id);
     // Then
     expect(isEqual).toBe(true);
+  });
+
+  it("should emit a UserRegisteredDomainEvent on creation", () => {
+    // Given
+    const props = givenValidUserProps();
+    const result = User.create(props);
+    expect(Array.isArray(result)).toBe(false);
+    const user = result as User;
+    // When
+    const events = user.pullDomainEvents();
+    // Then
+    expect(events).toHaveLength(1);
+    expect(events[0]).toBeInstanceOf(UserRegisteredDomainEvent);
+    expect(events[0].userId.equals(props.id)).toBe(true);
+    expect(events[0].email.equals(props.email)).toBe(true);
+    expect(events[0].occurredAt).toBeInstanceOf(Date);
   });
 });

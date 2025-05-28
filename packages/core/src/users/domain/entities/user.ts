@@ -4,6 +4,7 @@ import type { Password } from "../value-objects/password";
 import { InvalidUserNameError } from "../errors/invalid-user-name.error";
 import { InvalidUserRoleError } from "../errors/invalid-user-role.error";
 import type { ValidationError } from "../../../shared/validation/validation-error";
+import { UserRegisteredDomainEvent } from "../events/user-registered.event";
 
 export type UserRole = "guest" | "admin";
 
@@ -16,6 +17,9 @@ export interface UserProps {
 }
 
 export class User {
+  // biome-ignore lint/suspicious/noExplicitAny: <Reason: in a big project, domain events should be specific types>
+  private domainEvents: any[] = [];
+
   constructor(
     public readonly id: UserId,
     public readonly name: string,
@@ -37,7 +41,22 @@ export class User {
 
     if (errors.length > 0) return errors;
 
-    return new User(props.id, props.name, props.email, props.password, props.role);
+    const user = new User(props.id, props.name, props.email, props.password, props.role);
+
+    user.addDomainEvent(new UserRegisteredDomainEvent(user.id, user.email, user.role));
+    return user;
+  }
+
+  // biome-ignore lint/suspicious/noExplicitAny: <Reason: in a big project, domain events should be specific types>
+  private addDomainEvent(event: any): void {
+    this.domainEvents.push(event);
+  }
+
+  // biome-ignore lint/suspicious/noExplicitAny: <Reason: in a big project, domain events should be specific types>
+  public pullDomainEvents(): any[] {
+    const events = [...this.domainEvents];
+    this.domainEvents = [];
+    return events;
   }
 
   equals(other: User): boolean {

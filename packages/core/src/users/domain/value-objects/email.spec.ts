@@ -1,3 +1,4 @@
+import type { EmailRequiredError, InvalidEmailError } from "../errors/invalid-email.error";
 import { Email } from "./email";
 
 // Test data builders
@@ -26,11 +27,10 @@ describe("Email - Value Object", () => {
     const result = Email.create(emailStr);
     // Then
     expect(Array.isArray(result)).toBe(true);
-    if (Array.isArray(result)) {
-      expect(result[0]).toBeInstanceOf(Error);
-      expect(result[0].field).toBe("email");
-      expect(result[0].message).toBe("Invalid email format");
-    }
+    const error = result as InvalidEmailError[];
+    expect(error[0]).toBeInstanceOf(Error);
+    expect(error[0].field).toBe("email");
+    expect(error[0].message).toBe("Invalid email format");
   });
 
   it("should return EmailRequiredError if email is empty", () => {
@@ -40,11 +40,10 @@ describe("Email - Value Object", () => {
     const result = Email.create(emailStr);
     // Then
     expect(Array.isArray(result)).toBe(true);
-    if (Array.isArray(result)) {
-      expect(result[0]).toBeInstanceOf(Error);
-      expect(result[0].field).toBe("email");
-      expect(result[0].message).toBe("Email is required");
-    }
+    const error = result as EmailRequiredError[];
+    expect(error[0]).toBeInstanceOf(Error);
+    expect(error[0].field).toBe("email");
+    expect(error[0].message).toBe("Email is required");
   });
 
   it("should normalize email to lowercase", () => {

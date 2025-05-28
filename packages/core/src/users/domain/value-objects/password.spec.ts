@@ -1,3 +1,5 @@
+import type { InvalidEmailError } from "../errors/invalid-email.error";
+import type { InvalidPasswordError } from "../errors/invalid-password.error";
 import { Password } from "./password";
 
 // Test data builders
@@ -30,11 +32,10 @@ describe("Password - Value Object", () => {
     const result = Password.create(passwordStr);
     // Then
     expect(Array.isArray(result)).toBe(true);
-    if (Array.isArray(result)) {
-      expect(result[0].name).toBe("InvalidPasswordError");
-      expect(result[0].field).toBe("password");
-      expect(result[0].message).toBe("Password does not meet complexity requirements");
-    }
+    const error = result as InvalidPasswordError[];
+    expect(error[0].name).toBe("InvalidPasswordError");
+    expect(error[0].field).toBe("password");
+    expect(error[0].message).toBe("Password does not meet complexity requirements");
   });
 
   it("Should return InvalidPasswordError if complexity fails", () => {
@@ -44,9 +45,10 @@ describe("Password - Value Object", () => {
     for (const passwordStr of passwords) {
       const result = Password.create(passwordStr);
       expect(Array.isArray(result)).toBe(true);
-      expect(result[0].name).toBe("InvalidPasswordError");
-      expect(result[0].field).toBe("password");
-      expect(result[0].message).toBe("Password does not meet complexity requirements");
+      const error = result as InvalidPasswordError[];
+      expect(error[0].name).toBe("InvalidPasswordError");
+      expect(error[0].field).toBe("password");
+      expect(error[0].message).toBe("Password does not meet complexity requirements");
     }
   });
 
