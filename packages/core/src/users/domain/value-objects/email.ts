@@ -1,4 +1,4 @@
-import type { ValidationError } from "../../../common/validation/validation-error";
+import type { ValidationError } from "../../../shared/validation/validation-error";
 import { EmailRequiredError, InvalidEmailError } from "../errors/invalid-email.error";
 
 export class Email {
