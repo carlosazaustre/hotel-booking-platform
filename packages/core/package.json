@@ -9,7 +9,7 @@
   "scripts": {
     "lint": "biome check",
     "format": "biome format",
-    "test": "vitest && concurrently \"tsc-alias -w\"",
+    "test": "vitest",
     "test:coverage": "vitest --coverage",
     "build": "tsc && tsc-alias",
     "build:watch": "tsc && concurrently \"tsc -w\" \"tsc-alias -w\""
