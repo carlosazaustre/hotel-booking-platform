@@ -8,13 +8,27 @@ import { User, type UserRole } from "./user";
 
 // Test data builders
 function givenValidUserId(): UserId {
-  return UserId.generate("123e4567-e89b-12d3-a456-426614174000") as UserId;
+  const result = UserId.generate("123e4567-e89b-12d3-a456-426614174000");
+  if (Array.isArray(result)) {
+    throw new Error(`Failed to create UserId: ${result[0].message}`);
+  }
+  return result;
 }
+
 function givenValidEmail(): Email {
-  return Email.create("user@example.com") as Email;
+  const result = Email.create("user@example.com");
+  if (Array.isArray(result)) {
+    throw new Error(`Failed to create Email: ${result[0].message}`);
+  }
+  return result;
 }
+
 function givenValidPassword(): Password {
-  return Password.create("Password123") as Password;
+  const result = Password.create("Password123");
+  if (Array.isArray(result)) {
+    throw new Error(`Failed to create Password: ${result[0].message}`);
+  }
+  return result;
 }
 // biome-ignore lint/suspicious/noExplicitAny: <Could be any type>
 function givenValidUserProps(overrides: Partial<any> = {}) {
