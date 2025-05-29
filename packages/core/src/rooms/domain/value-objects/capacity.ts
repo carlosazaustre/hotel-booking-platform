@@ -18,11 +18,15 @@ export class Capacity extends ValueObject<number> {
   static create(value: number): Capacity | ValidationError[] {
     const errors: ValidationError[] = [];
 
-    if (value === undefined || value === null || !Number.isInteger(value)) {
+    if (value === undefined || value === null) {
       errors.push(new CapacityRequiredError());
       return errors;
     }
 
+    if (!Number.isInteger(value)) {
+      errors.push(new CapacityNotIntegerError());
+      return errors;
+    }
     if (value < MIN_CAPACITY) {
       errors.push(new CapacityTooLowError());
       return errors;
