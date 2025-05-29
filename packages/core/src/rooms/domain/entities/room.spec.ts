@@ -1,123 +1,395 @@
+import type { ValidationError } from "../../../shared/validation/validation-error";
+import { InconsistentCapacityForTypeError } from "../errors/invalid-room.error";
+import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
+import { RoomStatusChangedEvent } from "../events/room-status-changed.event";
 import { Capacity } from "../value-objects/capacity";
 import { Price } from "../value-objects/price";
 import { RoomId } from "../value-objects/room-id";
 import { RoomNumber } from "../value-objects/room-number";
+import { RoomStatus, RoomStatusValue } from "../value-objects/room-status";
 import { RoomType } from "../value-objects/room-type";
 import { Room } from "./room";
 
-// Test data builders
-function givenValidRoomId(): RoomId {
-  const result = RoomId.generate("123e4567-e89b-12d3-a456-426614174000");
-  if (Array.isArray(result)) {
-    throw new Error(`Failed to create RoomId: ${result[0].message}`);
-  }
-  return result;
+// Test Builder Helpers
+function givenValidRoomId() {
+  // UUID v4 format is used for room IDs
+  return RoomId.generate() as RoomId;
 }
-
 function givenValidRoomNumber(): RoomNumber {
-  const result = RoomNumber.create("101A");
-  if (Array.isArray(result)) {
-    throw new Error(`Failed to create RoomNumber: ${result[0].message}`);
-  }
-  return result;
+  return RoomNumber.create("101A") as RoomNumber;
 }
-
-function givenValidCapacity(value = 2): Capacity {
-  const result = Capacity.create(value);
-  if (Array.isArray(result)) {
-    throw new Error(`Failed to create Capacity: ${result[0].message}`);
-  }
-  return result;
+function givenValidRoomType(): RoomType {
+  return RoomType.create("double") as RoomType;
 }
-
-function givenValidRoomType(type = "double"): RoomType {
-  const result = RoomType.create(type);
-  if (Array.isArray(result)) {
-    throw new Error(`Failed to create RoomType: ${result[0].message}`);
-  }
-  return result;
-}
-
 function givenValidPrice(): Price {
-  const result = Price.create(75.5);
-  if (Array.isArray(result)) {
-    throw new Error(`Failed to create Price: ${result[0].message}`);
-  }
-  return result;
+  return Price.create(99.25) as Price;
 }
-
-// biome-ignore lint/suspicious/noExplicitAny: <It is a test>
-function givenValidRoomProps(overrides: Partial<any> = {}) {
+function givenValidCapacity(): Capacity {
+  return Capacity.create(2) as Capacity;
+}
+function givenValidRoomStatus(): RoomStatus {
+  return RoomStatus.available();
+}
+function givenValidRoomProps() {
   return {
-    id: givenValidRoomId(),
-    number: givenValidRoomNumber(),
-    type: givenValidRoomType(),
-    price: givenValidPrice(),
-    capacity: givenValidCapacity(), // Por defecto 2, que es válido para "double"
-    ...overrides,
+    id: givenValidRoomId() as RoomId,
+    number: givenValidRoomNumber() as RoomNumber,
+    type: givenValidRoomType() as RoomType,
+    price: givenValidPrice() as Price,
+    capacity: givenValidCapacity() as Capacity,
+    status: givenValidRoomStatus() as RoomStatus,
   };
 }
 
-function givenInvalidCapacityRoomProps() {
-  // single type but capacity is 4 (max for single is 2)
-  return givenValidRoomProps({
-    type: givenValidRoomType("single"),
-    capacity: givenValidCapacity(4),
-  });
-}
-
-describe("Room Entity", () => {
-  it("should create a valid room", () => {
-    // Given
-    const props = givenValidRoomProps();
-    // When
-    const result = Room.create(props);
-    // Then
-    expect(Array.isArray(result)).toBe(false);
-    const room = result as Room;
-    expect(room.id.equals(props.id)).toBe(true);
-    expect(room.number.equals(props.number)).toBe(true);
-    expect(room.type.equals(props.type)).toBe(true);
-    expect(room.price.equals(props.price)).toBe(true);
-    expect(room.capacity.equals(props.capacity)).toBe(true);
-    expect(room.toString()).toBe(
-      `Room ${props.number.value} (${props.type.value}) - Price: ${props.price.value} - Capacity: ${props.capacity.value}`,
-    );
-  });
-
-  it("should throw an error if capacity is invalid for the room type", () => {
-    // Given
-    const props = givenInvalidCapacityRoomProps();
-    // When
-    const result = Room.create(props);
-    // Then
-    expect(Array.isArray(result)).toBe(true);
-    if (Array.isArray(result)) {
-      expect(result[0].field).toBe("capacity");
-      expect(result[0].message).toBe("Capacity 4 is inconsistent with room type single");
-      expect(result[0].code).toBe("inconsistent_capacity");
-    }
-  });
-
-  it("should check equality based on id", () => {
-    // Given
-    const props1 = givenValidRoomProps();
-    const props2 = givenValidRoomProps({
-      id: props1.id,
-      number: givenValidRoomNumber(), // Diferente número pero mismo ID
+describe("Room", () => {
+  describe("create", () => {
+    it("should create a room with valid properties", () => {
+      // Given
+      const props = givenValidRoomProps();
+      // When
+      const result = Room.create(props);
+      // Then
+      expect(Array.isArray(result)).toBe(false);
+      const room = result as Room;
+      expect(room.id.equals(props.id)).toBe(true);
+      expect(room.number.equals(props.number)).toBe(true);
+      expect(room.type.equals(props.type)).toBe(true);
+      expect(room.price.equals(props.price)).toBe(true);
+      expect(room.capacity.equals(props.capacity)).toBe(true);
+      expect(room.status.isAvailable()).toBe(true);
     });
-    // When
-    const roomOrError1 = Room.create(props1);
-    const roomOrError2 = Room.create(props2);
-    expect(Array.isArray(roomOrError1)).toBe(false);
-    expect(Array.isArray(roomOrError2)).toBe(false);
-    const room1 = roomOrError1 as Room;
-    const room2 = roomOrError2 as Room;
 
-    // When
-    const areEqual = room1.equals(room2);
+    it("should create a room with provided status", () => {
+      // Given
+      const props = {
+        ...givenValidRoomProps(),
+        status: RoomStatus.occupied(),
+      };
+      // When
+      const result = Room.create(props);
+      // Then
+      expect(Array.isArray(result)).toBe(false);
+      const room = result as Room;
+      expect(room.status.isOccupied()).toBe(true);
+    });
 
-    // Then
-    expect(areEqual).toBe(true);
+    describe("capacity validation", () => {
+      const capacityTestCases = [
+        { type: "single", maxCapacity: 2, invalidCapacity: 3 },
+        { type: "double", maxCapacity: 4, invalidCapacity: 5 },
+        { type: "suite", maxCapacity: 4, invalidCapacity: 5 },
+        { type: "triple", maxCapacity: 3, invalidCapacity: 4 },
+        { type: "quad", maxCapacity: 4, invalidCapacity: 5 },
+        { type: "family", maxCapacity: 5, invalidCapacity: 6 },
+      ];
+      for (const { type, maxCapacity, invalidCapacity } of capacityTestCases) {
+        it(`should allow ${type} room with capacity up to ${maxCapacity}`, () => {
+          // Given
+          const props = {
+            ...givenValidRoomProps(),
+            type: RoomType.create(type) as RoomType,
+            capacity: Capacity.create(maxCapacity) as Capacity,
+          };
+          // When
+          const result = Room.create(props);
+          // Then
+          expect(result).toBeInstanceOf(Room);
+        });
+
+        it(`should return error for ${type} room with capacity ${invalidCapacity}`, () => {
+          // Given
+          const props = {
+            ...givenValidRoomProps(),
+            type: RoomType.create(type) as RoomType,
+            capacity: Capacity.create(invalidCapacity) as Capacity,
+          };
+          // When
+          const result = Room.create(props);
+          // Then
+          expect(result).toBeInstanceOf(Array);
+          if (Array.isArray(result)) {
+            expect(result[0].name).toBe("InconsistentCapacityForTypeError");
+            expect(result[0].field).toBe("capacity");
+          }
+        });
+      }
+    });
+  });
+
+  describe("status transitions", () => {
+    describe("markAsOccupied", () => {
+      it("should change status from available to occupied and emit event", () => {
+        // Given
+        const room = Room.create(givenValidRoomProps()) as Room;
+        expect(room.status.isAvailable()).toBe(true);
+        // When
+        room.markAsOccupied();
+        // Then
+        expect(room.status.isOccupied()).toBe(true);
+        const events = room.pullDomainEvents();
+        expect(events).toHaveLength(1);
+        expect(events[0]).toBeInstanceOf(RoomStatusChangedEvent);
+
+        const event = events[0] as RoomStatusChangedEvent;
+        expect(event.previousStatus).toBe(RoomStatusValue.AVAILABLE);
+        expect(event.newStatus).toBe(RoomStatusValue.OCCUPIED);
+        expect(event.roomId.equals(room.id)).toBe(true);
+      });
+
+      it("should not emit event when already occupied", () => {
+        // Given
+        const room = Room.create({
+          ...givenValidRoomProps(),
+          status: RoomStatus.occupied(),
+        }) as Room;
+        // When
+        room.markAsOccupied();
+        // Then
+        expect(room.status.isOccupied()).toBe(true);
+        const events = room.pullDomainEvents();
+        expect(events).toHaveLength(0);
+      });
+
+      it("should change status from maintenance to occupied", () => {
+        // Given
+        const room = Room.create({
+          ...givenValidRoomProps(),
+          status: RoomStatus.maintenance(),
+        }) as Room;
+        // When
+        room.markAsOccupied();
+        // Then
+        expect(room.status.isOccupied()).toBe(true);
+        const events = room.pullDomainEvents();
+        expect(events).toHaveLength(1);
+
+        const event = events[0] as RoomStatusChangedEvent;
+        expect(event.previousStatus).toBe(RoomStatusValue.MAINTENANCE);
+        expect(event.newStatus).toBe(RoomStatusValue.OCCUPIED);
+      });
+    });
+
+    describe("markAsAvailable", () => {
+      it("should change status from occupied to available and emit event", () => {
+        // Given
+        const room = Room.create({
+          ...givenValidRoomProps(),
+          status: RoomStatus.occupied(),
+        }) as Room;
+        // When
+        room.markAsAvailable();
+        // Then
+        expect(room.status.isAvailable()).toBe(true);
+        const events = room.pullDomainEvents();
+        expect(events).toHaveLength(1);
+        expect(events[0]).toBeInstanceOf(RoomStatusChangedEvent);
+
+        const event = events[0] as RoomStatusChangedEvent;
+        expect(event.previousStatus).toBe(RoomStatusValue.OCCUPIED);
+        expect(event.newStatus).toBe(RoomStatusValue.AVAILABLE);
+      });
+
+      it("should not emit event when already available", () => {
+        // Given
+        const room = Room.create(givenValidRoomProps()) as Room;
+        // When
+        room.markAsAvailable();
+        // Then
+        expect(room.status.isAvailable()).toBe(true);
+        const events = room.pullDomainEvents();
+        expect(events).toHaveLength(0);
+      });
+
+      it("should change status from maintenance to available", () => {
+        // Given
+        const room = Room.create({
+          ...givenValidRoomProps(),
+          status: RoomStatus.maintenance(),
+        }) as Room;
+        // When
+        room.markAsAvailable();
+        // Then
+        expect(room.status.isAvailable()).toBe(true);
+        const events = room.pullDomainEvents();
+        expect(events).toHaveLength(1);
+
+        const event = events[0] as RoomStatusChangedEvent;
+        expect(event.previousStatus).toBe(RoomStatusValue.MAINTENANCE);
+        expect(event.newStatus).toBe(RoomStatusValue.AVAILABLE);
+      });
+    });
+
+    describe("markForMaintenance", () => {
+      it("should change status to maintenance and emit events", () => {
+        // Given
+        const room = Room.create(givenValidRoomProps()) as Room;
+        const reason = "Deep cleaning required";
+        // When
+        room.markForMaintenance(reason);
+        // Then
+        expect(room.status.isInMaintenance()).toBe(true);
+        const events = room.pullDomainEvents();
+        expect(events).toHaveLength(2);
+
+        expect(events[0]).toBeInstanceOf(RoomStatusChangedEvent);
+        const statusEvent = events[0] as RoomStatusChangedEvent;
+        expect(statusEvent.previousStatus).toBe(RoomStatusValue.AVAILABLE);
+        expect(statusEvent.newStatus).toBe(RoomStatusValue.MAINTENANCE);
+
+        expect(events[1]).toBeInstanceOf(RoomMarkedForMaintenanceEvent);
+        const maintenanceEvent = events[1] as RoomMarkedForMaintenanceEvent;
+        expect(maintenanceEvent.reason).toBe(reason);
+        expect(maintenanceEvent.roomId.equals(room.id)).toBe(true);
+      });
+
+      it("should emit events without reason", () => {
+        // Given
+        const room = Room.create(givenValidRoomProps()) as Room;
+        // When
+        room.markForMaintenance();
+        // Then
+        expect(room.status.isInMaintenance()).toBe(true);
+        const events = room.pullDomainEvents();
+        expect(events).toHaveLength(2);
+
+        const maintenanceEvent = events[1] as RoomMarkedForMaintenanceEvent;
+        expect(maintenanceEvent.reason).toBeUndefined();
+      });
+
+      it("should not emit events when already in maintenance", () => {
+        // Given
+        const room = Room.create({
+          ...givenValidRoomProps(),
+          status: RoomStatus.maintenance(),
+        }) as Room;
+        // When
+        room.markForMaintenance("Some reason");
+        // Then
+        expect(room.status.isInMaintenance()).toBe(true);
+        const events = room.pullDomainEvents();
+        expect(events).toHaveLength(0);
+      });
+
+      it("should change from occupied to maintenance", () => {
+        // Given
+        const room = Room.create({
+          ...givenValidRoomProps(),
+          status: RoomStatus.occupied(),
+        }) as Room;
+        // When
+        room.markForMaintenance();
+        // Then
+        expect(room.status.isInMaintenance()).toBe(true);
+        const events = room.pullDomainEvents();
+        const statusEvent = events[0] as RoomStatusChangedEvent;
+        expect(statusEvent.previousStatus).toBe(RoomStatusValue.OCCUPIED);
+        expect(statusEvent.newStatus).toBe(RoomStatusValue.MAINTENANCE);
+      });
+    });
+  });
+
+  describe("status queries", () => {
+    it("should return true when room is available", () => {
+      // Given
+      const room = Room.create(givenValidRoomProps()) as Room;
+      // When & Then
+      expect(room.isAvailable()).toBe(true);
+    });
+
+    it("should return false when room is occupied", () => {
+      // Given
+      const room = Room.create({
+        ...givenValidRoomProps(),
+        status: RoomStatus.occupied(),
+      }) as Room;
+      // When & Then
+      expect(room.isAvailable()).toBe(false);
+    });
+
+    it("should return false when room is in maintenance", () => {
+      // Given
+      const room = Room.create({
+        ...givenValidRoomProps(),
+        status: RoomStatus.maintenance(),
+      }) as Room;
+      // When & Then
+      expect(room.isAvailable()).toBe(false);
+    });
+  });
+
+  describe("equality", () => {
+    it("should return true for rooms with same id", () => {
+      // Given
+      const room1 = Room.create(givenValidRoomProps()) as Room;
+      const room2 = Room.create({
+        ...givenValidRoomProps(),
+        id: room1.id, // Same ID
+        price: Price.create(200) as Price, // Different price
+      }) as Room;
+
+      // When & Then
+      expect(room1.equals(room2)).toBe(true);
+    });
+
+    it("should return false for rooms with different ids", () => {
+      // Given
+      const room1 = Room.create(givenValidRoomProps()) as Room;
+      const room2 = Room.create({
+        ...givenValidRoomProps(),
+        id: RoomId.generate() as RoomId, // Different ID
+        price: Price.create(200) as Price, // Different price
+      }) as Room;
+
+      // When & Then
+      expect(room1.equals(room2)).toBe(false);
+    });
+  });
+
+  describe("toString", () => {
+    it("should return formatted string representation", () => {
+      // Given
+      const room = Room.create(givenValidRoomProps()) as Room;
+      // When
+      const result = room.toString();
+      // Then
+      expect(result).toBe("Room 101A (double) - Price: 99.25 - Capacity: 2 - Status: available");
+    });
+
+    it("should reflect current status in string representation", () => {
+      // Given
+      const room = Room.create({
+        ...givenValidRoomProps(),
+        status: RoomStatus.maintenance(),
+      }) as Room;
+      // When
+      const result = room.toString();
+      // Then
+      expect(result).toContain("Status: maintenance");
+    });
+  });
+
+  describe("domain events management", () => {
+    it("should accumulate multiple events", () => {
+      // Given
+      const room = Room.create(givenValidRoomProps()) as Room;
+      // When
+      room.markAsOccupied();
+      room.markForMaintenance("Repair needed");
+      // Then
+      const events = room.pullDomainEvents();
+      expect(events).toHaveLength(3); // 1 status change + 1 status change + 1 maintenance event
+    });
+
+    it("should clear events after pulling", () => {
+      // Given
+      const room = Room.create(givenValidRoomProps()) as Room;
+      room.markAsOccupied();
+      // When
+      const firstPull = room.pullDomainEvents();
+      const secondPull = room.pullDomainEvents();
+      // Then
+      expect(firstPull).toHaveLength(1);
+      expect(secondPull).toHaveLength(0);
+    });
   });
 });

@@ -1,9 +1,13 @@
+import { AggregateRoot } from "../../../shared/domain/aggregate-root";
 import type { ValidationError } from "../../../shared/validation/validation-error";
 import { InconsistentCapacityForTypeError } from "../errors/invalid-room.error";
+import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
+import { RoomStatusChangedEvent } from "../events/room-status-changed.event";
 import type { Capacity } from "../value-objects/capacity";
 import type { Price } from "../value-objects/price";
 import type { RoomId } from "../value-objects/room-id";
 import type { RoomNumber } from "../value-objects/room-number";
+import { RoomStatus, RoomStatusValue } from "../value-objects/room-status";
 import type { RoomType } from "../value-objects/room-type";
 
 export interface RoomProps {
@@ -12,6 +16,7 @@ export interface RoomProps {
   type: RoomType;
   price: Price;
   capacity: Capacity;
+  status?: RoomStatus;
 }
 
 const ROOM_TYPE_MAX_CAPACITY: Record<string, number> = {
@@ -23,14 +28,17 @@ const ROOM_TYPE_MAX_CAPACITY: Record<string, number> = {
   family: 5,
 };
 
-export class Room {
+export class Room extends AggregateRoot {
   private constructor(
     public readonly id: RoomId,
     public readonly number: RoomNumber,
     public readonly type: RoomType,
     public readonly price: Price,
     public readonly capacity: Capacity,
-  ) {}
+    private _status: RoomStatus,
+  ) {
+    super();
+  }
 
   static create(props: RoomProps): Room | ValidationError[] {
     const errors: ValidationError[] = [];
@@ -38,11 +46,47 @@ export class Room {
     const allowedMax = ROOM_TYPE_MAX_CAPACITY[props.type.value];
     if (allowedMax && props.capacity.value > allowedMax) {
       errors.push(new InconsistentCapacityForTypeError(props.type.value, props.capacity.value));
+      return errors;
     }
 
-    if (errors.length > 0) return errors;
+    const status = props.status || RoomStatus.available();
+    return new Room(props.id, props.number, props.type, props.price, props.capacity, status);
+  }
 
-    return new Room(props.id, props.number, props.type, props.price, props.capacity);
+  get status(): RoomStatus {
+    return this._status;
+  }
+
+  markAsOccupied(): void {
+    if (this._status.isOccupied()) {
+      return;
+    }
+    const previousStatus = this._status.value;
+    this._status = RoomStatus.occupied();
+    this.addDomainEvent(new RoomStatusChangedEvent(this.id, previousStatus, RoomStatusValue.OCCUPIED));
+  }
+
+  markAsAvailable(): void {
+    if (this._status.isAvailable()) {
+      return;
+    }
+    const previousStatus = this._status.value;
+    this._status = RoomStatus.available();
+    this.addDomainEvent(new RoomStatusChangedEvent(this.id, previousStatus, RoomStatusValue.AVAILABLE));
+  }
+
+  markForMaintenance(reason?: string): void {
+    if (this._status.isInMaintenance()) {
+      return;
+    }
+    const previousStatus = this._status.value;
+    this._status = RoomStatus.maintenance();
+    this.addDomainEvent(new RoomStatusChangedEvent(this.id, previousStatus, RoomStatusValue.MAINTENANCE));
+    this.addDomainEvent(new RoomMarkedForMaintenanceEvent(this.id, reason));
+  }
+
+  isAvailable(): boolean {
+    return this._status.isAvailable();
   }
 
   equals(other: Room): boolean {
@@ -50,6 +94,6 @@ export class Room {
   }
 
   toString(): string {
-    return `Room ${this.number.value} (${this.type.value}) - Price: ${this.price.value} - Capacity: ${this.capacity.value}`;
+    return `Room ${this.number.value} (${this.type.value}) - Price: ${this.price.value} - Capacity: ${this.capacity.value} - Status: ${this._status.value}`;
   }
 }
