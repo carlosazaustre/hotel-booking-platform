@@ -1,17 +1,18 @@
 {
   "name": "hotel-booking-platform",
   "private": true,
-  "type": "module",
   "version": "1.0.0",
   "description": "Booking platform for hotels applying Clean Architecture principles, DDD, and TDD/BDD. Vertically sliced and monorepo.",
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "prepare": "husky",
-    "format": "npm run format --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present",
-    "test": "npm test --workspaces --if-present",
-    "test:coverage": "npm test -- --coverage --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present"
+    "format": "npm run format --workspaces",
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test --workspaces",
+    "test:coverage": "npm run test:coverage --workspaces",
+    "build": "npm run build --workspaces"
   },
   "keywords": [],
   "author": "Carlos Azaustre <cazaustre@gmail.com> (https://carlosazaustre.es)",
@@ -20,10 +21,20 @@
     "@biomejs/biome": "^1.9.4",
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
+    "@types/jest": "^29.5.14",
     "husky": "^9.1.7",
     "lint-staged": "^16.0.0",
     "ts-node": "^10.9.2",
+    "tsc-alias": "^1.8.16",
     "typescript": "^5.8.3",
     "vitest": "^3.1.4"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/carlosazaustre/hotel-booking-platform.git"
+  },
+  "bugs": {
+    "url": "https://github.com/carlosazaustre/hotel-booking-platform/issues"
+  },
+  "homepage": "https://github.com/carlosazaustre/hotel-booking-platform#readme"
 }
