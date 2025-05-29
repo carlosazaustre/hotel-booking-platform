@@ -1,3 +1,4 @@
+import { AggregateRoot } from "../../../shared/domain/aggregate-root";
 import type { ValidationError } from "../../../shared/validation/validation-error";
 import { InvalidUserNameError } from "../errors/invalid-user-name.error";
 import { InvalidUserRoleError } from "../errors/invalid-user-role.error";
@@ -16,17 +17,16 @@ export interface UserProps {
   role: UserRole;
 }
 
-export class User {
-  // biome-ignore lint/suspicious/noExplicitAny: <Reason: in a big project, domain events should be specific types>
-  private domainEvents: any[] = [];
-
+export class User extends AggregateRoot {
   constructor(
     public readonly id: UserId,
     public readonly name: string,
     public readonly email: Email,
     public readonly password: Password,
     public readonly role: UserRole,
-  ) {}
+  ) {
+    super();
+  }
 
   static create(props: UserProps): User | ValidationError[] {
     const errors: ValidationError[] = [];
@@ -45,18 +45,6 @@ export class User {
 
     user.addDomainEvent(new UserRegisteredDomainEvent(user.id, user.email, user.role));
     return user;
-  }
-
-  // biome-ignore lint/suspicious/noExplicitAny: <Reason: in a big project, domain events should be specific types>
-  private addDomainEvent(event: any): void {
-    this.domainEvents.push(event);
-  }
-
-  // biome-ignore lint/suspicious/noExplicitAny: <Reason: in a big project, domain events should be specific types>
-  public pullDomainEvents(): any[] {
-    const events = [...this.domainEvents];
-    this.domainEvents = [];
-    return events;
   }
 
   equals(other: User): boolean {

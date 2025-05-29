@@ -119,8 +119,9 @@ describe("User Entity", () => {
     // Then
     expect(events).toHaveLength(1);
     expect(events[0]).toBeInstanceOf(UserRegisteredDomainEvent);
-    expect(events[0].userId.equals(props.id)).toBe(true);
-    expect(events[0].email.equals(props.email)).toBe(true);
-    expect(events[0].occurredAt).toBeInstanceOf(Date);
+    const event = events[0] as UserRegisteredDomainEvent;
+    expect(event.userId.equals(props.id)).toBe(true);
+    expect(event.email.equals(props.email)).toBe(true);
+    expect(event.occurredOn).toBeInstanceOf(Date);
   });
 });
