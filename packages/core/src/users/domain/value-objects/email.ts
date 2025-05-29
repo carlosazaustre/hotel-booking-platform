@@ -1,8 +1,11 @@
+import { ValueObject } from "../../../shared/domain/value-object";
 import type { ValidationError } from "../../../shared/validation/validation-error";
 import { EmailRequiredError, InvalidEmailError } from "../errors/invalid-email.error";
 
-export class Email {
-  private constructor(private readonly _value: string) {}
+export class Email extends ValueObject<string> {
+  private constructor(value: string) {
+    super(value);
+  }
 
   static create(email: string): Email | ValidationError[] {
     const errors: ValidationError[] = [];
@@ -22,17 +25,5 @@ export class Email {
     }
 
     return new Email(normalizedEmail);
-  }
-
-  get value(): string {
-    return this._value;
-  }
-
-  equals(other: Email): boolean {
-    return this._value === other.value;
-  }
-
-  toString(): string {
-    return this._value;
   }
 }

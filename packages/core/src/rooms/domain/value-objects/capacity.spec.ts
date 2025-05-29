@@ -38,10 +38,10 @@ describe("Capacity - Value Object", () => {
     // Then
     expect(Array.isArray(result)).toBe(true);
     if (Array.isArray(result)) {
-      expect(result[0].name).toBe("CapacityNotIntegerError");
+      expect(result[0].name).toBe("CapacityRequiredError");
       expect(result[0].field).toBe("capacity");
-      expect(result[0].message).toBe("Capacity must be an integer");
-      expect(result[0].code).toBe("not_integer");
+      expect(result[0].message).toBe("Capacity is required");
+      expect(result[0].code).toBe("required");
     }
   });
 

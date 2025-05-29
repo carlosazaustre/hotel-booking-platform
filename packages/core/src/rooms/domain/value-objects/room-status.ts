@@ -1,3 +1,4 @@
+import { ValueObject } from "../../../shared/domain/value-object";
 import type { ValidationError } from "../../../shared/validation/validation-error";
 import { InvalidRoomStatusError } from "../errors/invalid-room-status.error";
 
@@ -7,10 +8,12 @@ export enum RoomStatusValue {
   MAINTENANCE = "maintenance",
 }
 
-export class RoomStatus {
+export class RoomStatus extends ValueObject<RoomStatusValue> {
   private static readonly VALID_STATUSES = Object.values(RoomStatusValue);
 
-  private constructor(private readonly _value: RoomStatusValue) {}
+  private constructor(value: RoomStatusValue) {
+    super(value);
+  }
 
   static create(status: string): RoomStatus | ValidationError[] {
     const errors: ValidationError[] = [];
@@ -43,27 +46,15 @@ export class RoomStatus {
     return RoomStatus.VALID_STATUSES.includes(value as RoomStatusValue);
   }
 
-  get value(): RoomStatusValue {
-    return this._value;
-  }
-
   isAvailable(): boolean {
-    return this.value === RoomStatusValue.AVAILABLE;
+    return this._value === RoomStatusValue.AVAILABLE;
   }
 
   isOccupied(): boolean {
-    return this.value === RoomStatusValue.OCCUPIED;
+    return this._value === RoomStatusValue.OCCUPIED;
   }
 
   isInMaintenance(): boolean {
-    return this.value === RoomStatusValue.MAINTENANCE;
-  }
-
-  equals(other: RoomStatus): boolean {
-    return this.value === other.value;
-  }
-
-  toString(): string {
-    return this.value;
+    return this._value === RoomStatusValue.MAINTENANCE;
   }
 }

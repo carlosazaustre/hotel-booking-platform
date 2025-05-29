@@ -60,6 +60,7 @@ if (user1.id.equals(user2.id)) {
 }
 ```
 ---
+
 ### Recomendaciones de uso
 - Siempre utiliza el Value Object `Id` en vez de pasar strings UUID sueltos entre entidades, repositorios, usecases y adaptadores.
 - Los tests de entidades y use cases deben siempre trabajar con UserId, no con strings.
@@ -71,3 +72,48 @@ La validación y generación de nuevos IDs debe hacerse solo en el VO.
 - Refuerza la separación de capas: la infraestructura (ej: Mongo, Postgres, etc.) nunca debe dictar el formato del identificador a la capa de dominio.
 - El dominio es autónomo: puede decidir la política de identificación sin depender de decisiones técnicas externas.
 - Los repositorios y agregados son más seguros y explícitos.
+
+---
+
+## Value Object Base Class
+
+Todos los Value Objects del dominio extienden de la clase base `ValueObject<T>` que proporciona:
+
+- **Inmutabilidad**: Los Value Objects se congelan en el constructor
+- **Getter `value`**: Acceso al valor interno
+- **Método `equals()`**: Comparación por valor
+- **Método `toString()`**: Representación en string
+- **Patrón factory `create()`**: Validación y creación con manejo de errores
+
+### Creación de nuevos Value Objects
+
+Para crear un nuevo Value Object:
+
+1. Extender de `ValueObject<T>` donde T es el tipo del valor interno
+2. Constructor privado que llama a `super(value)`
+3. Implementar método estático `create()` con validaciones
+4. Opcionalmente override `equals()` o `toString()` si se necesita lógica especial
+
+Ejemplo:
+```ts
+export class Money extends ValueObject<number> {
+  private constructor(value: number) {
+    super(value);
+  }
+
+  static create(amount: number): Money | ValidationError[] {
+    const errors: ValidationError[] = [];
+    
+    if (amount < 0) {
+      errors.push(new NegativeAmountError());
+      return errors;
+    }
+
+    return new Money(Math.round(amount * 100) / 100);
+  }
+
+  toString(): string {
+    return `€${this._value.toFixed(2)}`;
+  }
+}
+```

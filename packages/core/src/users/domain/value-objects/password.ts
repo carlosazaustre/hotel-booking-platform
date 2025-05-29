@@ -1,19 +1,20 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { randomBytes, scryptSync } from "node:crypto";
+import { ValueObject } from "../../../shared/domain/value-object";
 import type { ValidationError } from "../../../shared/validation/validation-error";
 import { InvalidPasswordError } from "../errors/invalid-password.error";
 
-export class Password {
-  private constructor(
-    private readonly _value: string, // hash:salt format
-  ) {}
+export class Password extends ValueObject<string> {
+  private constructor(value: string) {
+    super(value);
+  }
 
   static create(password: string): Password | ValidationError[] {
     const errors: ValidationError[] = [];
 
     if (!Password.isValid(password)) {
       errors.push(new InvalidPasswordError());
+      return errors;
     }
-    if (errors.length > 0) return errors;
 
     const salt = randomBytes(16).toString("hex");
     const hash = Password.hashPassword(password, salt);
@@ -37,43 +38,24 @@ export class Password {
     return scryptSync(password, salt, 64).toString("hex");
   }
 
-  getStoredValue(): string {
-    return this._value;
-  }
-
-  private extractHashAndSalt(): { hash: string; salt: string } {
-    const [hash, salt] = this._value.split(":");
-    if (!hash || !salt) {
-      throw new Error("Invalid password format");
-    }
-    return { hash, salt };
-  }
-
-  /**
-   * Compares this password with another Password instance.
-   * NOTE: This NOT verifies if represent the same plain password,
-   * but if they are the same instance of stored password
-   * @param other The Password instance to compare with.
-   * @returns true if the passwords match, false otherwise.
-   */
-  equals(other: Password): boolean {
-    if (!(other instanceof Password)) {
-      return false;
-    }
-
-    return timingSafeEqual(Buffer.from(this.getStoredValue(), "hex"), Buffer.from(other.getStoredValue(), "hex"));
-  }
-
-  /**
-   * Verifies if the provided plain password matches the hashed password.
-   * Uses timingSafeEqual to prevent timing attacks.
-   * @param plainPassword The plain password to verify.
-   * @returns true if the passwords match, false otherwise.
-   */
   verify(plainPassword: string): boolean {
-    const { hash, salt } = this.extractHashAndSalt();
-    const hashToCompare = Password.hashPassword(plainPassword, salt);
+    const [hash, salt] = this._value.split(":");
+    const compareHash = Password.hashPassword(plainPassword, salt);
+    return hash === compareHash;
+  }
 
-    return timingSafeEqual(Buffer.from(hashToCompare, "hex"), Buffer.from(hash, "hex"));
+  getStoredValue(): string {
+    return this._value; // Returns the stored value in "hash:salt" format
+  }
+
+  // Override equals to prevent comparison of hashed passwords
+  equals(other: Password): boolean {
+    // Passwords should not be compared directly
+    throw new Error("Passwords cannot be compared directly. Use verify() method instead.");
+  }
+
+  // Override toString to prevent accidental exposure of password hash
+  toString(): string {
+    return "[PROTECTED]";
   }
 }

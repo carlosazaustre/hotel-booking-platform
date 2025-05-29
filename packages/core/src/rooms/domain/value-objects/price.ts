@@ -1,8 +1,11 @@
+import { ValueObject } from "../../../shared/domain/value-object";
 import type { ValidationError } from "../../../shared/validation/validation-error";
 import { NegativeOrZeroPriceError } from "../errors/invalid-price.error";
 
-export class Price {
-  private constructor(private readonly _value: number) {}
+export class Price extends ValueObject<number> {
+  private constructor(value: number) {
+    super(value);
+  }
 
   static create(value: number): Price | ValidationError[] {
     const errors: ValidationError[] = [];
@@ -15,14 +18,6 @@ export class Price {
     const normalized = Math.round(value * 100) / 100;
 
     return new Price(normalized);
-  }
-
-  get value(): number {
-    return this._value;
-  }
-
-  equals(other: Price): boolean {
-    return this._value === other.value;
   }
 
   toString(): string {

@@ -1,8 +1,11 @@
+import { ValueObject } from "../../../shared/domain/value-object";
 import type { ValidationError } from "../../../shared/validation/validation-error";
 import { InvalidRoomNumberFormatError, RoomNumberRequiredError } from "../errors/invalid-room-number.error";
 
-export class RoomNumber {
-  private constructor(private readonly _value: string) {}
+export class RoomNumber extends ValueObject<string> {
+  private constructor(value: string) {
+    super(value);
+  }
 
   static create(number: string): RoomNumber | ValidationError[] {
     const errors: ValidationError[] = [];
@@ -20,17 +23,5 @@ export class RoomNumber {
     }
 
     return new RoomNumber(normalized);
-  }
-
-  get value(): string {
-    return this._value;
-  }
-
-  equals(other: RoomNumber): boolean {
-    return this._value === other.value;
-  }
-
-  toString(): string {
-    return this._value;
   }
 }

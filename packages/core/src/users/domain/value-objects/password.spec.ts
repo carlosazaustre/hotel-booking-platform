@@ -73,14 +73,16 @@ describe("Password - Value Object", () => {
     expect(isMatch).toBe(false);
   });
 
-  it("Should not be equal when comparing different stored values", () => {
+  it("Should throw an error when comparing passwords", () => {
     // Given
     const password1 = Password.create(givenValidPassword()) as Password;
     const password2 = Password.create("DifferentPassword123!") as Password;
     // When & Then
     expect(Array.isArray(password1)).toBe(false);
     expect(Array.isArray(password2)).toBe(false);
-    expect(password1.equals(password2)).toBe(false);
+    expect(() => password1.equals(password2)).toThrow(
+      "Passwords cannot be compared directly. Use verify() method instead.",
+    );
   });
 
   it("Should be equal when created with the same plain text (different salt)", () => {
@@ -89,7 +91,6 @@ describe("Password - Value Object", () => {
     const password1 = Password.create(passwordStr) as Password;
     const password2 = Password.create(passwordStr) as Password;
     // When & Then
-    expect(password1.equals(password2)).toBe(false); // Different salts, so not equal
     expect(password1.verify(passwordStr)).toBe(true);
     expect(password2.verify(passwordStr)).toBe(true); // Both should verify with the same plain password
   });
@@ -102,7 +103,6 @@ describe("Password - Value Object", () => {
     // When
     const reconstructedPassword = Password.fromStoredValue(storedValue);
     // Then
-    expect(reconstructedPassword.equals(originalPassword)).toBe(true);
     expect(reconstructedPassword.verify(passwordStr)).toBe(true);
   });
 

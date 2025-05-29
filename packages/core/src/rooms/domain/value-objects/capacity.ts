@@ -1,3 +1,4 @@
+import { ValueObject } from "../../../shared/domain/value-object";
 import type { ValidationError } from "../../../shared/validation/validation-error";
 import {
   CapacityNotIntegerError,
@@ -9,19 +10,16 @@ import {
 export const MIN_CAPACITY = 1;
 export const MAX_CAPACITY = 10;
 
-export class Capacity {
-  private constructor(private readonly _value: number) {}
+export class Capacity extends ValueObject<number> {
+  private constructor(value: number) {
+    super(value);
+  }
 
   static create(value: number): Capacity | ValidationError[] {
     const errors: ValidationError[] = [];
 
-    if (value === undefined || value === null) {
+    if (value === undefined || value === null || !Number.isInteger(value)) {
       errors.push(new CapacityRequiredError());
-      return errors;
-    }
-
-    if (!Number.isInteger(value)) {
-      errors.push(new CapacityNotIntegerError());
       return errors;
     }
 
@@ -36,17 +34,5 @@ export class Capacity {
     }
 
     return new Capacity(value);
-  }
-
-  get value(): number {
-    return this._value;
-  }
-
-  equals(other: Capacity): boolean {
-    return this._value === other._value;
-  }
-
-  toString(): string {
-    return this._value.toString();
   }
 }
