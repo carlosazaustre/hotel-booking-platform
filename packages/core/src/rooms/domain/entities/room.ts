@@ -94,6 +94,6 @@ export class Room extends AggregateRoot {
   }
 
   toString(): string {
-    return `Room ${this.number.value} (${this.type.value}) - Price: ${this.price.value} - Capacity: ${this.capacity.value} - Status: ${this._status.value}`;
+    return `Room ${this.number.value} (${this.type.value}) - Price: ${this.price.toString()} - Capacity: ${this.capacity.value} - Status: ${this._status.value}`;
   }
 }
