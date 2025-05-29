@@ -12,7 +12,7 @@
     "test": "vitest && concurrently \"tsc-alias -w\"",
     "test:coverage": "vitest --coverage",
     "build": "tsc && tsc-alias",
-    "build:watch": "tsc && concurrently \"tsc -w\" \"tsc-alias -w\")"
+    "build:watch": "tsc && concurrently \"tsc -w\" \"tsc-alias -w\""
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
