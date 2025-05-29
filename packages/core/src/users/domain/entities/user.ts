@@ -1,10 +1,10 @@
-import type { UserId } from "../value-objects/user-id";
-import type { Email } from "../value-objects/email";
-import type { Password } from "../value-objects/password";
+import type { ValidationError } from "../../../shared/validation/validation-error";
 import { InvalidUserNameError } from "../errors/invalid-user-name.error";
 import { InvalidUserRoleError } from "../errors/invalid-user-role.error";
-import type { ValidationError } from "../../../shared/validation/validation-error";
 import { UserRegisteredDomainEvent } from "../events/user-registered.event";
+import type { Email } from "../value-objects/email";
+import type { Password } from "../value-objects/password";
+import type { UserId } from "../value-objects/user-id";
 
 export type UserRole = "guest" | "admin";
 

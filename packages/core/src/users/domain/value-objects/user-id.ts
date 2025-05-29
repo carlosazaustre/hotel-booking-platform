@@ -1,5 +1,5 @@
-import { Id } from "../../../shared/value-objects/id";
 import type { InvalidIdError } from "../../../shared/errors/invalid-id.error";
+import { Id } from "../../../shared/value-objects/id";
 
 export class UserId extends Id {
   private constructor(_value: string) {

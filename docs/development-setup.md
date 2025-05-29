@@ -226,9 +226,9 @@ Los scripts del proyecto se definen en el `package.json` principal:
 
 ## Próximos Pasos
 
-- [ ] Configurar CI/CD con GitHub Actions
+- [x] Configurar CI/CD con GitHub Actions
 - [ ] Añadir configuración de Docker
-- [ ] Documentar arquitectura del proyecto
+- [x] Documentar arquitectura del proyecto
 - [ ] Añadir guías de contribución
 
 ---

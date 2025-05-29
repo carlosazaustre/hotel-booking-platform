@@ -1,6 +1,6 @@
 import type { User } from "../entities/user";
-import type { UserId } from "../../../shared/value-objects/id";
 import type { Email } from "../value-objects/email";
+import type { UserId } from "../value-objects/user-id";
 
 export interface UserRepository {
   /**

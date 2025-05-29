@@ -1,10 +1,10 @@
-import { User, type UserRole } from "./user";
-import { UserId } from "../value-objects/user-id";
-import { Email } from "../value-objects/email";
-import { Password } from "../value-objects/password";
 import type { InvalidUserNameError } from "../errors/invalid-user-name.error";
 import type { InvalidUserRoleError } from "../errors/invalid-user-role.error";
 import { UserRegisteredDomainEvent } from "../events/user-registered.event";
+import { Email } from "../value-objects/email";
+import { Password } from "../value-objects/password";
+import { UserId } from "../value-objects/user-id";
+import { User, type UserRole } from "./user";
 
 // Test data builders
 function givenValidUserId(): UserId {
