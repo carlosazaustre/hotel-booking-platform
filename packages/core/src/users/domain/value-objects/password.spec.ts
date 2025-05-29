@@ -1,4 +1,3 @@
-import type { InvalidEmailError } from "../errors/invalid-email.error";
 import type { InvalidPasswordError } from "../errors/invalid-password.error";
 import { Password } from "./password";
 
@@ -56,10 +55,8 @@ describe("Password - Value Object", () => {
     // Given
     const passwordStr = givenValidPassword();
     const password = Password.create(passwordStr) as Password;
-
     // When
     const isMatch = password.verify(passwordStr);
-
     // Then
     expect(Array.isArray(password)).toBe(false);
     expect(isMatch).toBe(true);
@@ -69,10 +66,8 @@ describe("Password - Value Object", () => {
     // Given
     const passwordStr = givenValidPassword();
     const password = Password.create(passwordStr) as Password;
-
     // When
     const isMatch = password.verify("WrongPassword123!");
-
     // Then
     expect(Array.isArray(password)).toBe(false);
     expect(isMatch).toBe(false);
@@ -82,7 +77,6 @@ describe("Password - Value Object", () => {
     // Given
     const password1 = Password.create(givenValidPassword()) as Password;
     const password2 = Password.create("DifferentPassword123!") as Password;
-
     // When & Then
     expect(Array.isArray(password1)).toBe(false);
     expect(Array.isArray(password2)).toBe(false);
@@ -94,33 +88,10 @@ describe("Password - Value Object", () => {
     const passwordStr = givenValidPassword();
     const password1 = Password.create(passwordStr) as Password;
     const password2 = Password.create(passwordStr) as Password;
-
     // When & Then
     expect(password1.equals(password2)).toBe(false); // Different salts, so not equal
     expect(password1.verify(passwordStr)).toBe(true);
     expect(password2.verify(passwordStr)).toBe(true); // Both should verify with the same plain password
-  });
-
-  it("Should verify a plain password matches the hashed password", () => {
-    // Given
-    const passwordStr = givenValidPassword();
-    const password = Password.create(passwordStr) as Password;
-    // When
-    const isMatch = password.verify(passwordStr);
-    // Then
-    expect(Array.isArray(password)).toBe(false);
-    expect(isMatch).toBe(true);
-  });
-
-  it("Should not verify when plain password does not match", () => {
-    // Given
-    const passwordStr = givenValidPassword();
-    const password = Password.create(passwordStr) as Password;
-    // When
-    const isMatch = password.verify("WrongPassword123!");
-    // Then
-    expect(Array.isArray(password)).toBe(false);
-    expect(isMatch).toBe(false);
   });
 
   it("Should reconstruct password from stored value", () => {
@@ -128,10 +99,8 @@ describe("Password - Value Object", () => {
     const passwordStr = givenValidPassword();
     const originalPassword = Password.create(passwordStr) as Password;
     const storedValue = originalPassword.getStoredValue();
-
     // When
     const reconstructedPassword = Password.fromStoredValue(storedValue);
-
     // Then
     expect(reconstructedPassword.equals(originalPassword)).toBe(true);
     expect(reconstructedPassword.verify(passwordStr)).toBe(true);

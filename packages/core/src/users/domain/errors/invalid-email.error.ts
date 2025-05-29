@@ -3,7 +3,7 @@ import { ValidationError } from "../../../shared/validation/validation-error";
 export class InvalidEmailError extends ValidationError {
   constructor(message = "Invalid email format") {
     super({ field: "email", message, code: "invalid_email" });
-    this.name = "InvaldEmailError";
+    this.name = "InvalidEmailError";
   }
 }
 

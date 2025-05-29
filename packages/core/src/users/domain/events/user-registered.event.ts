@@ -1,5 +1,4 @@
-import { User } from "./../entities/user";
-import type { UserId } from "../../../shared/value-objects/id";
+import type { UserId } from "../value-objects/user-id";
 import type { Email } from "../value-objects/email";
 
 export class UserRegisteredDomainEvent {
@@ -8,7 +7,7 @@ export class UserRegisteredDomainEvent {
   constructor(
     public readonly userId: UserId,
     public readonly email: Email,
-    public readonly UserRole: string,
+    public readonly userRole: string,
   ) {
     this.occurredAt = new Date();
   }
