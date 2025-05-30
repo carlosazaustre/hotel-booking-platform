@@ -1,4 +1,4 @@
-import { ValidationError } from "../../../shared/validation/validation-error";
+import { ValidationError } from "../../../_shared/validation/validation-error";
 
 export class InvalidUserRoleError extends ValidationError {
   constructor(message = "Invalid user role") {

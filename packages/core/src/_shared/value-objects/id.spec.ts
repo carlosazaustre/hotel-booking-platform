@@ -1,5 +1,3 @@
-import type { InvalidIdTypeError } from "../errors/invalid-id-type.error";
-import type { InvalidIdError } from "../errors/invalid-id.error";
 import { Id } from "./id";
 
 // Test Builder Helpers
@@ -18,14 +16,13 @@ describe("Id - Value Object", () => {
     // Given
     const validUuid = givenValidUuid();
     // When
-    const userId = Id.create({ type: "user", id: validUuid });
+    const result = Id.create({ type: "user", id: validUuid });
     // Then
-    expect(Array.isArray(userId)).toBe(false);
-    if (!Array.isArray(userId)) {
-      expect(userId).toBeInstanceOf(Id);
-      expect(userId.type).toBe("user");
-      expect(userId.value).toBe(validUuid);
-    }
+    expect(result.isRight()).toBe(true);
+    const userId = result.getOrThrow();
+    expect(userId).toBeInstanceOf(Id);
+    expect(userId.type).toBe("user");
+    expect(userId.value).toBe(validUuid);
   });
 
   it("Should not be equals if types are different", () => {
@@ -34,11 +31,11 @@ describe("Id - Value Object", () => {
     const userResult = Id.create({ type: "user", id: sameUuid });
     const roomResult = Id.create({ type: "room", id: sameUuid });
     // When & Then
-    expect(Array.isArray(userResult)).toBe(false);
-    expect(Array.isArray(roomResult)).toBe(false);
+    expect(userResult.isRight()).toBe(true);
+    expect(roomResult.isRight()).toBe(true);
 
-    const userId = userResult as Id;
-    const roomId = roomResult as Id;
+    const userId = userResult.getOrThrow();
+    const roomId = roomResult.getOrThrow();
 
     expect(userId.equals(roomId)).toBe(false);
     expect(roomId.equals(userId)).toBe(false);
@@ -48,8 +45,8 @@ describe("Id - Value Object", () => {
     // Given & When
     const result = Id.create({ type: "user" });
     // Then
-    expect(Array.isArray(result)).toBe(false);
-    const userId = result as Id;
+    expect(result.isRight()).toBe(true);
+    const userId = result.getOrThrow();
     expect(userId).toBeInstanceOf(Id);
     expect(userId.type).toBe("user");
     expect(userId.value).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
@@ -61,11 +58,11 @@ describe("Id - Value Object", () => {
     const result1 = Id.create({ type: "user", id: sameUuid });
     const result2 = Id.create({ type: "user", id: sameUuid });
     // When & Then
-    expect(Array.isArray(result1)).toBe(false);
-    expect(Array.isArray(result2)).toBe(false);
+    expect(result1.isRight()).toBe(true);
+    expect(result2.isRight()).toBe(true);
 
-    const userId1 = result1 as Id;
-    const userId2 = result2 as Id;
+    const userId1 = result1.getOrThrow();
+    const userId2 = result2.getOrThrow();
     expect(userId1.equals(userId2)).toBe(true);
     expect(userId2.equals(userId1)).toBe(true);
   });
@@ -75,10 +72,11 @@ describe("Id - Value Object", () => {
     const result1 = Id.create({ type: "user", id: givenValidUuid() });
     const result2 = Id.create({ type: "user", id: givenAnotherValidUuid() });
     // Then
-    expect(Array.isArray(result1)).toBe(false);
-    expect(Array.isArray(result2)).toBe(false);
-    const userId1 = result1 as Id;
-    const userId2 = result2 as Id;
+    expect(result1.isRight()).toBe(true);
+    expect(result2.isRight()).toBe(true);
+
+    const userId1 = result1.getOrThrow();
+    const userId2 = result2.getOrThrow();
     expect(userId1.equals(userId2)).toBe(false);
     expect(userId2.equals(userId1)).toBe(false);
   });
@@ -89,11 +87,11 @@ describe("Id - Value Object", () => {
     // When
     const result = Id.create({ type: "user", id: invalidUuid });
     // Then
-    expect(Array.isArray(result)).toBe(true);
-    const errors = result as InvalidIdError[];
-    expect(errors[0].field).toBe("id");
-    expect(errors[0].message).toBe("Invalid user id format");
-    expect(errors[0].code).toBe("invalid_user_id");
+    expect(result.isLeft()).toBe(true);
+    const error = result.getLeft();
+    expect(error.field).toBe("id");
+    expect(error.message).toBe("Invalid user id format");
+    expect(error.code).toBe("invalid_user_id");
   });
 
   it("Should not be created if the type is not valid", () => {
@@ -103,11 +101,11 @@ describe("Id - Value Object", () => {
     // biome-ignore lint/suspicious/noExplicitAny: <It to test invalid type>
     const result = Id.create({ type: "novalid" as any, id: validId });
     // Then
-    expect(Array.isArray(result)).toBe(true);
-    const errors = result as InvalidIdTypeError[];
-    expect(errors[0].field).toBe("id_type");
-    expect(errors[0].message).toBe("Invalid id type: novalid");
-    expect(errors[0].code).toBe("invalid_id_novalid");
+    expect(result.isLeft()).toBe(true);
+    const error = result.getLeft();
+    expect(error.field).toBe("id_type");
+    expect(error.message).toBe("Invalid id type: novalid");
+    expect(error.code).toBe("invalid_id_novalid");
   });
 
   it("Should return the value of the Id as String", () => {
@@ -115,8 +113,8 @@ describe("Id - Value Object", () => {
     const validId = givenValidUuid();
     const result = Id.create({ type: "user", id: validId });
     // When & Then
-    expect(Array.isArray(result)).toBe(false);
-    const userId = result;
+    expect(result.isRight()).toBe(true);
+    const userId = result.getOrThrow();
     expect(userId).toBeInstanceOf(Id);
     expect(userId.toString()).toBe(validId);
   });

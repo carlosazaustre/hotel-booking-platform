@@ -1,36 +1,28 @@
-import type { EmailRequiredError, InvalidEmailError } from "../errors/invalid-email.error";
+import { givenInvalidEmailString, givenValidEmailString } from "../../../_shared/fixtures";
 import { Email } from "./email";
-
-// Test data builders
-function givenValidEmail() {
-  return "user@example.com";
-}
-function givenInvalidEmail() {
-  return "invalid-email";
-}
 
 describe("Email - Value Object", () => {
   it("should create a valid email", () => {
     // Given
-    const emailStr = givenValidEmail();
+    const emailStr = givenValidEmailString();
     // When
     const result = Email.create(emailStr);
     // Then
-    expect(Array.isArray(result)).toBe(false);
-    expect((result as Email).value).toBe(emailStr);
+    expect(result.isRight()).toBe(true);
+    expect(result.getOrThrow().value).toBe(emailStr);
   });
 
   it("should return InvalidEmailError if format is invalid", () => {
     // Given
-    const emailStr = givenInvalidEmail();
+    const emailStr = givenInvalidEmailString();
     // When
     const result = Email.create(emailStr);
     // Then
-    expect(Array.isArray(result)).toBe(true);
-    const error = result as InvalidEmailError[];
-    expect(error[0]).toBeInstanceOf(Error);
-    expect(error[0].field).toBe("email");
-    expect(error[0].message).toBe("Invalid email format");
+    expect(result.isLeft()).toBe(true);
+    const error = result.getLeft();
+    expect(error.name).toBe("InvalidEmailError");
+    expect(error.field).toBe("email");
+    expect(error.message).toBe("Invalid email format");
   });
 
   it("should return EmailRequiredError if email is empty", () => {
@@ -39,11 +31,11 @@ describe("Email - Value Object", () => {
     // When
     const result = Email.create(emailStr);
     // Then
-    expect(Array.isArray(result)).toBe(true);
-    const error = result as EmailRequiredError[];
-    expect(error[0]).toBeInstanceOf(Error);
-    expect(error[0].field).toBe("email");
-    expect(error[0].message).toBe("Email is required");
+    expect(result.isLeft()).toBe(true);
+    const error = result.getLeft();
+    expect(error.name).toBe("EmailRequiredError");
+    expect(error.field).toBe("email");
+    expect(error.message).toBe("Email is required");
   });
 
   it("should normalize email to lowercase", () => {
@@ -52,14 +44,20 @@ describe("Email - Value Object", () => {
     // When
     const result = Email.create(emailStr);
     // Then
-    expect(Array.isArray(result)).toBe(false);
-    expect((result as Email).value).toBe(emailStr.toLowerCase());
+    expect(result.isRight()).toBe(true);
+    expect(result.getOrThrow().value).toBe(emailStr.toLowerCase());
   });
 
   it("should compare equality of emails", () => {
     // Given
-    const email1 = Email.create("test@example.com") as Email;
-    const email2 = Email.create("test@example.com") as Email;
+    const email1Result = Email.create("test@example.com");
+    const email2Result = Email.create("test@example.com");
+
+    expect(email1Result.isRight()).toBe(true);
+    expect(email2Result.isRight()).toBe(true);
+
+    const email1 = email1Result.getOrThrow();
+    const email2 = email2Result.getOrThrow();
     // When
     const areEqual = email1.equals(email2);
     // Then
@@ -69,7 +67,10 @@ describe("Email - Value Object", () => {
   it("should return the value as a string", () => {
     // Given
     const emailStr = "test@example.com";
-    const email = Email.create(emailStr) as Email;
+    const emailResult = Email.create(emailStr);
+
+    expect(emailResult.isRight()).toBe(true);
+    const email = emailResult.getOrThrow();
     // When
     const result = email.toString();
     // Then

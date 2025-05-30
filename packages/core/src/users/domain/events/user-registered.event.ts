@@ -1,4 +1,4 @@
-import type { DomainEvent } from "../../../shared/domain/domain-event";
+import type { DomainEvent } from "../../../_shared/domain/domain-event";
 import type { Email } from "../value-objects/email";
 import type { UserId } from "../value-objects/user-id";
 

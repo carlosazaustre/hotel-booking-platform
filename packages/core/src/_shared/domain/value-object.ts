@@ -1,4 +1,5 @@
 import type { ValidationError } from "../validation/validation-error";
+import type { Either } from "./either";
 
 /**
  * Base class for all Value Objects in the domain.
@@ -7,7 +8,13 @@ import type { ValidationError } from "../validation/validation-error";
  * @template T The type of the internal value
  */
 export abstract class ValueObject<T> {
-  protected constructor(protected readonly _value: T) {
+  protected constructor(protected readonly _value: T) {}
+
+  /**
+   * Freeze the Value Object instance to make it immutable.
+   * Must be called by subclasses after completing their construction.
+   */
+  protected freeze(): void {
     Object.freeze(this);
   }
 
@@ -43,9 +50,8 @@ export abstract class ValueObject<T> {
    * Factory method that must be implemented by subclasses
    * Should validate input and return either a Value Object instance or validation errors
    */
-
   // biome-ignore lint/suspicious/noExplicitAny: <Could be any type because this is a base class>
-  static create(...args: any[]): ValueObject<any> | ValidationError[] {
+  static create(...args: any[]): Either<ValidationError, ValueObject<any>> {
     throw new Error("Create method must be implemented by subclasses");
   }
 }

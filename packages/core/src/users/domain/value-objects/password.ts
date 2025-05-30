@@ -1,6 +1,7 @@
 import { randomBytes, scryptSync } from "node:crypto";
-import { ValueObject } from "../../../shared/domain/value-object";
-import type { ValidationError } from "../../../shared/validation/validation-error";
+import { Either } from "../../../_shared/domain/either";
+import { ValueObject } from "../../../_shared/domain/value-object";
+import type { ValidationError } from "../../../_shared/validation/validation-error";
 import { InvalidPasswordError } from "../errors/invalid-password.error";
 
 export class Password extends ValueObject<string> {
@@ -8,18 +9,15 @@ export class Password extends ValueObject<string> {
     super(value);
   }
 
-  static create(password: string): Password | ValidationError[] {
-    const errors: ValidationError[] = [];
-
+  static create(password: string): Either<ValidationError, Password> {
     if (!Password.isValid(password)) {
-      errors.push(new InvalidPasswordError());
-      return errors;
+      return Either.left(new InvalidPasswordError());
     }
 
     const salt = randomBytes(16).toString("hex");
     const hash = Password.hashPassword(password, salt);
 
-    return new Password(`${hash}:${salt}`);
+    return Either.right(new Password(`${hash}:${salt}`));
   }
 
   static fromStoredValue(storedValue: string): Password {
@@ -40,22 +38,25 @@ export class Password extends ValueObject<string> {
 
   verify(plainPassword: string): boolean {
     const [hash, salt] = this._value.split(":");
-    const compareHash = Password.hashPassword(plainPassword, salt);
-    return hash === compareHash;
+    const hashToVerify = Password.hashPassword(plainPassword, salt);
+    return hash === hashToVerify;
   }
 
+  get value(): string {
+    // Return a placeholder for security reasons
+    return "[PROTECTED]";
+  }
+
+  // Used to store in persistence layers
   getStoredValue(): string {
-    return this._value; // Returns the stored value in "hash:salt" format
+    return this._value;
   }
 
-  // Override equals to prevent comparison of hashed passwords
-  equals(other: Password): boolean {
-    // Passwords should not be compared directly
+  equals(_other: ValueObject<string>): boolean {
     throw new Error("Passwords cannot be compared directly. Use verify() method instead.");
   }
 
-  // Override toString to prevent accidental exposure of password hash
   toString(): string {
-    return "[PROTECTED]";
+    return "[PROTECTED]"; // Do not expose the actual password value
   }
 }

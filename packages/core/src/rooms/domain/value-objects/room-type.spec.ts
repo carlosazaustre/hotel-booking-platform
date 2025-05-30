@@ -1,71 +1,90 @@
-import { InvalidRoomTypeError, RoomTypeRequiredError } from "../errors/invalid-room-type.error";
+import {
+  givenEmptyString,
+  givenInvalidRoomTypeString,
+  givenValidRoomTypeString,
+  givenValidRoomTypeUpperCaseString,
+} from "../../../_shared/fixtures";
 import { RoomType } from "./room-type";
-
-// Test Data Builders
-function givenValidRoomType(): string {
-  return "single";
-}
-function givenInvalidRoomType(): string {
-  return "invalidType";
-}
-function givenEmptyRoomType(): string {
-  return "";
-}
-function givenValidROomTypeUpperCase(): string {
-  return "DOUBLE";
-}
 
 describe("RoomType - Value Object", () => {
   it("should create a valid room type", () => {
     // Given
-    const validRoomType = givenValidRoomType();
+    const validRoomType = givenValidRoomTypeString();
     // When
     const result = RoomType.create(validRoomType);
     // Then
-    expect(Array.isArray(result)).toBe(false);
-    const roomType = result as RoomType;
+    expect(result.isRight()).toBe(true);
+    const roomType = result.getOrThrow();
     expect(roomType).toBeInstanceOf(RoomType);
-    expect(roomType.value).toBeDefined();
-    expect(roomType.value).toBe("single");
+    expect(roomType.value).toBe("double");
   });
 
   it("should return an error for invalid room type", () => {
     // Given
-    const invalidRoomType = givenInvalidRoomType();
+    const invalidRoomType = givenInvalidRoomTypeString();
     // When
     const result = RoomType.create(invalidRoomType);
     // Then
-    expect(result).toEqual([new InvalidRoomTypeError()]);
+    expect(result.isLeft()).toBe(true);
+    const error = result.getLeft();
+    expect(error.name).toBe("InvalidRoomTypeError");
+    expect(error.field).toBe("roomType");
+    expect(error.message).toBe("Invalid room type");
   });
 
   it("should return an error for empty room type", () => {
     // Given
-    const emptyRoomType = givenEmptyRoomType();
+    const emptyRoomType = givenEmptyString();
     // When
     const result = RoomType.create(emptyRoomType);
     // Then
-    expect(result).toEqual([new RoomTypeRequiredError()]);
+    expect(result.isLeft()).toBe(true);
+    const error = result.getLeft();
+    expect(error.name).toBe("RoomTypeRequiredError");
+    expect(error.field).toBe("roomType");
+    expect(error.message).toBe("Room type is required");
   });
 
   it("should normalize room type to lowercase", () => {
     // Given
-    const validUpperCaseRoomType = givenValidROomTypeUpperCase();
+    const validUpperCaseRoomType = givenValidRoomTypeUpperCaseString();
     // When
     const result = RoomType.create(validUpperCaseRoomType);
     // Then
-    expect(Array.isArray(result)).toBe(false);
-    const roomType = result as RoomType;
+    expect(result.isRight()).toBe(true);
+    const roomType = result.getOrThrow();
     expect(roomType).toBeInstanceOf(RoomType);
     expect(roomType.value).toBe("double");
   });
 
   it("should compare equality of room types", () => {
-    // Given & When
-    const roomType1 = RoomType.create(givenValidRoomType()) as RoomType;
-    const roomType2 = RoomType.create(givenValidRoomType()) as RoomType;
-    const roomType3 = RoomType.create("double") as RoomType;
-    // Then
+    // Given
+    const roomType1 = RoomType.create(givenValidRoomTypeString()).getOrThrow();
+    const roomType2 = RoomType.create(givenValidRoomTypeString()).getOrThrow();
+    const roomType3 = RoomType.create("suite").getOrThrow();
+    // When & Then
     expect(roomType1.equals(roomType2)).toBe(true);
     expect(roomType1.equals(roomType3)).toBe(false);
+  });
+
+  it("should accept all valid room types", () => {
+    // Given
+    const validTypes = ["single", "double", "suite", "triple", "quad", "family"];
+    // When & Then
+    for (const type of validTypes) {
+      const result = RoomType.create(type);
+      expect(result.isRight()).toBe(true);
+      const roomType = result.getOrThrow();
+      expect(roomType.value).toBe(type);
+    }
+  });
+
+  it("should return string representation", () => {
+    // Given
+    const result = RoomType.create("suite");
+    // When & Then
+    expect(result.isRight()).toBe(true);
+    const roomType = result.getOrThrow();
+    expect(roomType.toString()).toBe("suite");
   });
 });
