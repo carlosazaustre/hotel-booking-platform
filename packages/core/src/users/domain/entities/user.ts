@@ -1,6 +1,6 @@
-import { AggregateRoot } from "../../../shared/domain/aggregate-root";
-import { Either } from "../../../shared/domain/either";
-import type { ValidationError } from "../../../shared/validation/validation-error";
+import { AggregateRoot } from "../../../_shared/domain/aggregate-root";
+import { Either } from "../../../_shared/domain/either";
+import type { ValidationError } from "../../../_shared/validation/validation-error";
 import { InvalidUserNameError } from "../errors/invalid-user-name.error";
 import { InvalidUserRoleError } from "../errors/invalid-user-role.error";
 import { UserRegisteredDomainEvent } from "../events/user-registered.event";

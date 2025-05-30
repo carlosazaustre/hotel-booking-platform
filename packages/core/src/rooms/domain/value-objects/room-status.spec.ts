@@ -25,26 +25,19 @@ describe("RoomStatus - Value Object", () => {
       // Given
       const validStatus = givenValidRoomStatus();
       // When
-      const result = RoomStatus.create(validStatus);
-      // Then
-      expect(Array.isArray(result)).toBe(false);
-      const status = result as RoomStatus;
-      expect(status).toBeInstanceOf(RoomStatus);
-      expect(status.value).toBeDefined();
-      expect(status.value).toBe(RoomStatusValue.AVAILABLE);
+      const room = RoomStatus.create(validStatus).getOrThrow();
+      // Then;
+      expect(room.value).toBe(RoomStatusValue.AVAILABLE);
     });
 
     it("should create a room status from a string", () => {
       // Given
       const validStatus = givenValidRoomStatusLowerCase();
       // When
-      const result = RoomStatus.create(validStatus);
+      const room = RoomStatus.create(validStatus).getOrThrow();
       // Then
-      expect(Array.isArray(result)).toBe(false);
-      const status = result as RoomStatus;
-      expect(status).toBeInstanceOf(RoomStatus);
-      expect(status.value).toBeDefined();
-      expect(status.value).toBe(RoomStatusValue.MAINTENANCE);
+      expect(room).toBeInstanceOf(RoomStatus);
+      expect(room.value).toBe(RoomStatusValue.MAINTENANCE);
     });
 
     it("should return error for invalid status", () => {
@@ -53,20 +46,33 @@ describe("RoomStatus - Value Object", () => {
       // When
       const result = RoomStatus.create(invalidStatus);
       // Then
-      expect(Array.isArray(result)).toBe(true);
-      if (Array.isArray(result)) {
-        expect(result.length).toBe(1);
-        expect(result[0].name).toBe("InvalidRoomStatusError");
-        expect(result[0].field).toBe("status");
-        expect(result[0].message).toBe("invalid");
-      }
+      expect(result.isLeft()).toBe(true);
+      const error = result.getLeft();
+      expect(error.name).toBe("InvalidRoomStatusError");
+      expect(error.field).toBe("status");
+      expect(error.message).toBe("invalid");
+    });
+
+    it("should return error for empty status", () => {
+      // Given
+      const emptyStatus = givenEmptyRoomStatus();
+      // When
+      const result = RoomStatus.create(emptyStatus);
+      // Then
+      expect(result.isLeft()).toBe(true);
+      const error = result.getLeft();
+      expect(error.name).toBe("InvalidRoomStatusError");
+      expect(error.field).toBe("status");
     });
 
     it("should accept all valid status values", () => {
+      // Given
       const validStatuses = ["available", "occupied", "maintenance"];
-
+      // When & Then
       for (const value of validStatuses) {
-        const status = RoomStatus.create(value);
+        const result = RoomStatus.create(value);
+        expect(result.isRight()).toBe(true);
+        const status = result.getOrThrow();
         expect(status).toBeInstanceOf(RoomStatus);
       }
     });
@@ -74,19 +80,25 @@ describe("RoomStatus - Value Object", () => {
 
   describe("factory methods", () => {
     it("should create available status", () => {
+      // Given & When
       const status = RoomStatus.available();
+      // Then
       expect(status.value).toBe(RoomStatusValue.AVAILABLE);
       expect(status.isAvailable()).toBe(true);
     });
 
     it("should create occupied status", () => {
+      // Given & When
       const status = RoomStatus.occupied();
+      // Then
       expect(status.value).toBe(RoomStatusValue.OCCUPIED);
       expect(status.isOccupied()).toBe(true);
     });
 
     it("should create maintenance status", () => {
+      // Given & When
       const status = RoomStatus.maintenance();
+      // Then
       expect(status.value).toBe(RoomStatusValue.MAINTENANCE);
       expect(status.isInMaintenance()).toBe(true);
     });
@@ -94,21 +106,27 @@ describe("RoomStatus - Value Object", () => {
 
   describe("status checks", () => {
     it("should correctly identify available status", () => {
+      // Given
       const status = RoomStatus.available();
+      // When & Then
       expect(status.isAvailable()).toBe(true);
       expect(status.isOccupied()).toBe(false);
       expect(status.isInMaintenance()).toBe(false);
     });
 
     it("should correctly identify occupied status", () => {
+      // Given
       const status = RoomStatus.occupied();
+      // When & Then
       expect(status.isAvailable()).toBe(false);
       expect(status.isOccupied()).toBe(true);
       expect(status.isInMaintenance()).toBe(false);
     });
 
     it("should correctly identify maintenance status", () => {
+      // Given
       const status = RoomStatus.maintenance();
+      // When & Then
       expect(status.isAvailable()).toBe(false);
       expect(status.isOccupied()).toBe(false);
       expect(status.isInMaintenance()).toBe(true);
@@ -117,24 +135,45 @@ describe("RoomStatus - Value Object", () => {
 
   describe("equals", () => {
     it("should return true for same status", () => {
+      // Given
       const status1 = RoomStatus.available();
       const status2 = RoomStatus.available();
-
+      // When & Then
       expect(status1.equals(status2)).toBe(true);
     });
 
     it("should return false for different status", () => {
+      // Given
       const status1 = RoomStatus.available();
       const status2 = RoomStatus.occupied();
-
+      // When & Then
       expect(status1.equals(status2)).toBe(false);
+    });
+
+    it("should compare created and factory method statuses", () => {
+      // Given
+      const result = RoomStatus.create("available");
+      // When & Then
+      expect(result.isRight()).toBe(true);
+      const createdStatus = result.getOrThrow();
+      const factoryStatus = RoomStatus.available();
+      expect(createdStatus.equals(factoryStatus)).toBe(true);
     });
   });
 
   describe("toString", () => {
     it("should return the status value as string", () => {
+      // Given
       const status = RoomStatus.available();
+      // When & Then
       expect(status.toString()).toBe("available");
+    });
+
+    it("should return correct string for all statuses", () => {
+      // Given & When & Then
+      expect(RoomStatus.available().toString()).toBe("available");
+      expect(RoomStatus.occupied().toString()).toBe("occupied");
+      expect(RoomStatus.maintenance().toString()).toBe("maintenance");
     });
   });
 });

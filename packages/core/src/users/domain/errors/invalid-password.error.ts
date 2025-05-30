@@ -1,4 +1,4 @@
-import { ValidationError } from "../../../shared/validation/validation-error";
+import { ValidationError } from "../../../_shared/validation/validation-error";
 
 export class InvalidPasswordError extends ValidationError {
   constructor(message = "Password does not meet complexity requirements") {

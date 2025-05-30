@@ -1,5 +1,6 @@
-import { AggregateRoot } from "../../../shared/domain/aggregate-root";
-import type { ValidationError } from "../../../shared/validation/validation-error";
+import { AggregateRoot } from "../../../_shared/domain/aggregate-root";
+import { Either } from "../../../_shared/domain/either";
+import type { ValidationError } from "../../../_shared/validation/validation-error";
 import { InconsistentCapacityForTypeError } from "../errors/invalid-room.error";
 import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
 import { RoomStatusChangedEvent } from "../events/room-status-changed.event";
@@ -40,17 +41,14 @@ export class Room extends AggregateRoot {
     super();
   }
 
-  static create(props: RoomProps): Room | ValidationError[] {
-    const errors: ValidationError[] = [];
-
+  static create(props: RoomProps): Either<ValidationError, Room> {
     const allowedMax = ROOM_TYPE_MAX_CAPACITY[props.type.value];
     if (allowedMax && props.capacity.value > allowedMax) {
-      errors.push(new InconsistentCapacityForTypeError(props.type.value, props.capacity.value));
-      return errors;
+      return Either.left(new InconsistentCapacityForTypeError(props.type.value, props.capacity.value));
     }
 
     const status = props.status || RoomStatus.available();
-    return new Room(props.id, props.number, props.type, props.price, props.capacity, status);
+    return Either.right(new Room(props.id, props.number, props.type, props.price, props.capacity, status));
   }
 
   get status(): RoomStatus {

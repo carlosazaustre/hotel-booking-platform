@@ -1,5 +1,6 @@
-import { ValueObject } from "../../../shared/domain/value-object";
-import type { ValidationError } from "../../../shared/validation/validation-error";
+import { Either } from "../../../_shared/domain/either";
+import { ValueObject } from "../../../_shared/domain/value-object";
+import type { ValidationError } from "../../../_shared/validation/validation-error";
 import { InvalidRoomStatusError } from "../errors/invalid-room-status.error";
 
 export enum RoomStatusValue {
@@ -13,21 +14,19 @@ export class RoomStatus extends ValueObject<RoomStatusValue> {
 
   private constructor(value: RoomStatusValue) {
     super(value);
+    this.freeze();
   }
 
-  static create(status: string): RoomStatus | ValidationError[] {
-    const errors: ValidationError[] = [];
+  static create(status: string): Either<ValidationError, RoomStatus> {
     if (status === undefined || status === null || status.trim() === "") {
-      errors.push(new InvalidRoomStatusError());
-      return errors;
+      return Either.left(new InvalidRoomStatusError());
     }
 
     if (!RoomStatus.isValidStatus(status)) {
-      errors.push(new InvalidRoomStatusError(status));
-      return errors;
+      return Either.left(new InvalidRoomStatusError(status));
     }
 
-    return new RoomStatus(status as RoomStatusValue);
+    return Either.right(new RoomStatus(status as RoomStatusValue));
   }
 
   static available(): RoomStatus {

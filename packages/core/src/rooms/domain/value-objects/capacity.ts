@@ -1,5 +1,6 @@
-import { ValueObject } from "../../../shared/domain/value-object";
-import type { ValidationError } from "../../../shared/validation/validation-error";
+import { Either } from "../../../_shared/domain/either";
+import { ValueObject } from "../../../_shared/domain/value-object";
+import type { ValidationError } from "../../../_shared/validation/validation-error";
 import {
   CapacityNotIntegerError,
   CapacityRequiredError,
@@ -15,28 +16,23 @@ export class Capacity extends ValueObject<number> {
     super(value);
   }
 
-  static create(value: number): Capacity | ValidationError[] {
-    const errors: ValidationError[] = [];
-
+  static create(value: number): Either<ValidationError, Capacity> {
     if (value === undefined || value === null) {
-      errors.push(new CapacityRequiredError());
-      return errors;
+      return Either.left(new CapacityRequiredError());
     }
 
     if (!Number.isInteger(value)) {
-      errors.push(new CapacityNotIntegerError());
-      return errors;
+      return Either.left(new CapacityNotIntegerError());
     }
+
     if (value < MIN_CAPACITY) {
-      errors.push(new CapacityTooLowError());
-      return errors;
+      return Either.left(new CapacityTooLowError());
     }
 
     if (value > MAX_CAPACITY) {
-      errors.push(new CapacityTooHighError());
-      return errors;
+      return Either.left(new CapacityTooHighError());
     }
 
-    return new Capacity(value);
+    return Either.right(new Capacity(value));
   }
 }

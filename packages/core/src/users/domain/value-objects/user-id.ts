@@ -1,6 +1,6 @@
-import { Either } from "../../../shared/domain/either";
-import type { ValidationError } from "../../../shared/validation/validation-error";
-import { Id } from "../../../shared/value-objects/id";
+import { Either } from "../../../_shared/domain/either";
+import type { ValidationError } from "../../../_shared/validation/validation-error";
+import { Id } from "../../../_shared/value-objects/id";
 
 export class UserId extends Id {
   private constructor(_value: string) {

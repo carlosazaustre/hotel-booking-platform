@@ -1,4 +1,4 @@
-import type { DomainEvent } from "../../../shared/domain/domain-event";
+import type { DomainEvent } from "../../../_shared/domain/domain-event";
 import type { RoomId } from "../value-objects/room-id";
 
 export class RoomMarkedForMaintenanceEvent implements DomainEvent {
