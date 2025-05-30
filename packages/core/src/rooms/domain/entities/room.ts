@@ -1,0 +1,97 @@
+import { AggregateRoot } from "../../../_shared/domain/aggregate-root";
+import { Either } from "../../../_shared/domain/either";
+import type { ValidationError } from "../../../_shared/validation/validation-error";
+import { InconsistentCapacityForTypeError } from "../errors/invalid-room.error";
+import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
+import { RoomStatusChangedEvent } from "../events/room-status-changed.event";
+import type { Capacity } from "../value-objects/capacity";
+import type { Price } from "../value-objects/price";
+import type { RoomId } from "../value-objects/room-id";
+import type { RoomNumber } from "../value-objects/room-number";
+import { RoomStatus, RoomStatusValue } from "../value-objects/room-status";
+import type { RoomType, RoomTypeValue } from "../value-objects/room-type";
+
+export interface RoomProps {
+  id: RoomId;
+  number: RoomNumber;
+  type: RoomType;
+  price: Price;
+  capacity: Capacity;
+  status?: RoomStatus;
+}
+
+const ROOM_TYPE_MAX_CAPACITY: Record<RoomTypeValue, number> = {
+  single: 2,
+  double: 4,
+  suite: 4,
+  triple: 3,
+  quad: 4,
+  family: 5,
+};
+
+export class Room extends AggregateRoot {
+  private constructor(
+    public readonly id: RoomId,
+    public readonly number: RoomNumber,
+    public readonly type: RoomType,
+    public readonly price: Price,
+    public readonly capacity: Capacity,
+    private _status: RoomStatus,
+  ) {
+    super();
+  }
+
+  static create(props: RoomProps): Either<ValidationError, Room> {
+    const allowedMax = ROOM_TYPE_MAX_CAPACITY[props.type.value as RoomTypeValue];
+    if (allowedMax !== undefined && props.capacity.value > allowedMax) {
+      return Either.left(new InconsistentCapacityForTypeError(props.type.value, props.capacity.value));
+    }
+
+    const status = props.status || RoomStatus.available();
+    return Either.right(new Room(props.id, props.number, props.type, props.price, props.capacity, status));
+  }
+
+  get status(): RoomStatus {
+    return this._status;
+  }
+
+  markAsOccupied(): void {
+    if (this._status.isOccupied()) {
+      return;
+    }
+    const previousStatus = this._status.value;
+    this._status = RoomStatus.occupied();
+    this.addDomainEvent(new RoomStatusChangedEvent(this.id, previousStatus, RoomStatusValue.OCCUPIED));
+  }
+
+  markAsAvailable(): void {
+    if (this._status.isAvailable()) {
+      return;
+    }
+    const previousStatus = this._status.value;
+    this._status = RoomStatus.available();
+    this.addDomainEvent(new RoomStatusChangedEvent(this.id, previousStatus, RoomStatusValue.AVAILABLE));
+  }
+
+  markForMaintenance(reason?: string): void {
+    if (this._status.isInMaintenance()) {
+      return;
+    }
+    const previousStatus = this._status.value;
+    this._status = RoomStatus.maintenance();
+    this.addDomainEvent(new RoomStatusChangedEvent(this.id, previousStatus, RoomStatusValue.MAINTENANCE));
+    this.addDomainEvent(new RoomMarkedForMaintenanceEvent(this.id, reason));
+  }
+
+  isAvailable(): boolean {
+    return this._status.isAvailable();
+  }
+
+  equals(other: Room): boolean {
+    return this.id.equals(other.id);
+  }
+
+  toString(): string {
+    return `Room ${this.number.value} (${this.type.value}) - Price: ${this.price.toString()} - Capacity: ${this.capacity.value} - Status: ${this._status.value}`;
+  }
+}

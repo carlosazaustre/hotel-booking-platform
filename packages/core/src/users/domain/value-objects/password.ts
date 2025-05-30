@@ -1,24 +1,23 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import type { ValidationError } from "../../../shared/validation/validation-error";
+import { randomBytes, scryptSync } from "node:crypto";
+import { Either } from "../../../_shared/domain/either";
+import { ValueObject } from "../../../_shared/domain/value-object";
+import type { ValidationError } from "../../../_shared/validation/validation-error";
 import { InvalidPasswordError } from "../errors/invalid-password.error";
 
-export class Password {
-  private constructor(
-    private readonly _value: string, // hash:salt format
-  ) {}
+export class Password extends ValueObject<string> {
+  private constructor(value: string) {
+    super(value);
+  }
 
-  static create(password: string): Password | ValidationError[] {
-    const errors: ValidationError[] = [];
-
+  static create(password: string): Either<ValidationError, Password> {
     if (!Password.isValid(password)) {
-      errors.push(new InvalidPasswordError());
+      return Either.left(new InvalidPasswordError());
     }
-    if (errors.length > 0) return errors;
 
     const salt = randomBytes(16).toString("hex");
     const hash = Password.hashPassword(password, salt);
 
-    return new Password(`${hash}:${salt}`);
+    return Either.right(new Password(`${hash}:${salt}`));
   }
 
   static fromStoredValue(storedValue: string): Password {
@@ -37,43 +36,27 @@ export class Password {
     return scryptSync(password, salt, 64).toString("hex");
   }
 
+  verify(plainPassword: string): boolean {
+    const [hash, salt] = this._value.split(":");
+    const hashToVerify = Password.hashPassword(plainPassword, salt);
+    return hash === hashToVerify;
+  }
+
+  get value(): string {
+    // Return a placeholder for security reasons
+    return "[PROTECTED]";
+  }
+
+  // Used to store in persistence layers
   getStoredValue(): string {
     return this._value;
   }
 
-  private extractHashAndSalt(): { hash: string; salt: string } {
-    const [hash, salt] = this._value.split(":");
-    if (!hash || !salt) {
-      throw new Error("Invalid password format");
-    }
-    return { hash, salt };
+  equals(_other: ValueObject<string>): boolean {
+    throw new Error("Passwords cannot be compared directly. Use verify() method instead.");
   }
 
-  /**
-   * Compares this password with another Password instance.
-   * NOTE: This NOT verifies if represent the same plain password,
-   * but if they are the same instance of stored password
-   * @param other The Password instance to compare with.
-   * @returns true if the passwords match, false otherwise.
-   */
-  equals(other: Password): boolean {
-    if (!(other instanceof Password)) {
-      return false;
-    }
-
-    return timingSafeEqual(Buffer.from(this.getStoredValue(), "hex"), Buffer.from(other.getStoredValue(), "hex"));
-  }
-
-  /**
-   * Verifies if the provided plain password matches the hashed password.
-   * Uses timingSafeEqual to prevent timing attacks.
-   * @param plainPassword The plain password to verify.
-   * @returns true if the passwords match, false otherwise.
-   */
-  verify(plainPassword: string): boolean {
-    const { hash, salt } = this.extractHashAndSalt();
-    const hashToCompare = Password.hashPassword(plainPassword, salt);
-
-    return timingSafeEqual(Buffer.from(hashToCompare, "hex"), Buffer.from(hash, "hex"));
+  toString(): string {
+    return "[PROTECTED]"; // Do not expose the actual password value
   }
 }
