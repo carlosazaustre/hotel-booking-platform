@@ -1,18 +1,10 @@
+import {
+  givenHighPrecisionNumber,
+  givenNegativeNumber,
+  givenValidPrice,
+  givenZeroPrice,
+} from "../../../_shared/fixtures";
 import { Price } from "./price";
-
-// Test data builders
-function givenValidPrice(): number {
-  return 100.0;
-}
-function givenZeroPrice(): number {
-  return 0;
-}
-function givenNegativePrice(): number {
-  return -10;
-}
-function givenHighPrecisionPrice(): number {
-  return 12.34567;
-}
 
 describe("Price - Value Object", () => {
   it("should create a valid price", () => {
@@ -40,7 +32,7 @@ describe("Price - Value Object", () => {
 
   it("should return an error for negative price", () => {
     // Given
-    const priceValue = givenNegativePrice();
+    const priceValue = givenNegativeNumber();
     // When
     const result = Price.create(priceValue);
     // Then
@@ -53,7 +45,7 @@ describe("Price - Value Object", () => {
 
   it("should create a Price with a value provided for high precision decimals", () => {
     // Given
-    const priceValue = givenHighPrecisionPrice();
+    const priceValue = givenHighPrecisionNumber();
     // When
     const result = Price.create(priceValue);
     // Then

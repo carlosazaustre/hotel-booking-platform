@@ -1,29 +1,16 @@
-import { describe, expect, it } from "vitest";
-import { InvalidRoomStatusError } from "../errors/invalid-room-status.error";
+import {
+  givenAnotherValidRoomStatusString,
+  givenEmptyString,
+  givenInvalidRoomStatusString,
+  givenValidRoomStatusString,
+} from "../../../_shared/fixtures";
 import { RoomStatus, RoomStatusValue } from "./room-status";
-
-// Test Data Builders
-function givenValidRoomStatus(): string {
-  return "available";
-}
-function givenInvalidRoomStatus(): string {
-  return "invalid";
-}
-function givenEmptyRoomStatus(): string {
-  return "";
-}
-function givenValidRoomStatusUpperCase(): string {
-  return "OCCUPIED";
-}
-function givenValidRoomStatusLowerCase(): string {
-  return "maintenance";
-}
 
 describe("RoomStatus - Value Object", () => {
   describe("create", () => {
     it("should create a valid room status", () => {
       // Given
-      const validStatus = givenValidRoomStatus();
+      const validStatus = givenValidRoomStatusString();
       // When
       const room = RoomStatus.create(validStatus).getOrThrow();
       // Then;
@@ -32,7 +19,7 @@ describe("RoomStatus - Value Object", () => {
 
     it("should create a room status from a string", () => {
       // Given
-      const validStatus = givenValidRoomStatusLowerCase();
+      const validStatus = givenAnotherValidRoomStatusString();
       // When
       const room = RoomStatus.create(validStatus).getOrThrow();
       // Then
@@ -42,7 +29,7 @@ describe("RoomStatus - Value Object", () => {
 
     it("should return error for invalid status", () => {
       // Given
-      const invalidStatus = givenInvalidRoomStatus();
+      const invalidStatus = givenInvalidRoomStatusString();
       // When
       const result = RoomStatus.create(invalidStatus);
       // Then
@@ -55,7 +42,7 @@ describe("RoomStatus - Value Object", () => {
 
     it("should return error for empty status", () => {
       // Given
-      const emptyStatus = givenEmptyRoomStatus();
+      const emptyStatus = givenEmptyString();
       // When
       const result = RoomStatus.create(emptyStatus);
       // Then

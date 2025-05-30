@@ -1,51 +1,12 @@
-import { Either } from "../../../_shared/domain/either";
-import type { ValidationError } from "../../../_shared/validation/validation-error";
-import { InconsistentCapacityForTypeError } from "../errors/invalid-room.error";
+import { givenValidRoomProps } from "../../../_shared/fixtures";
 import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
 import { RoomStatusChangedEvent } from "../events/room-status-changed.event";
 import { Capacity } from "../value-objects/capacity";
 import { Price } from "../value-objects/price";
 import { RoomId } from "../value-objects/room-id";
-import { RoomNumber } from "../value-objects/room-number";
 import { RoomStatus, RoomStatusValue } from "../value-objects/room-status";
 import { RoomType } from "../value-objects/room-type";
 import { Room } from "./room";
-
-// Test Builder Helpers
-function givenValidRoomId(): RoomId {
-  return RoomId.generate().getOrThrow();
-}
-
-function givenValidRoomNumber(): RoomNumber {
-  return RoomNumber.create("101A").getOrThrow();
-}
-
-function givenValidRoomType(): RoomType {
-  return RoomType.create("double").getOrThrow();
-}
-
-function givenValidPrice(): Price {
-  return Price.create(99.25).getOrThrow();
-}
-
-function givenValidCapacity(): Capacity {
-  return Capacity.create(2).getOrThrow();
-}
-
-function givenValidRoomStatus(): RoomStatus {
-  return RoomStatus.available();
-}
-
-function givenValidRoomProps() {
-  return {
-    id: givenValidRoomId(),
-    number: givenValidRoomNumber(),
-    type: givenValidRoomType(),
-    price: givenValidPrice(),
-    capacity: givenValidCapacity(),
-    status: givenValidRoomStatus(),
-  };
-}
 
 describe("Room", () => {
   describe("create", () => {

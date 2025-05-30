@@ -1,36 +1,27 @@
-import { InvalidRoomTypeError, RoomTypeRequiredError } from "../errors/invalid-room-type.error";
+import {
+  givenEmptyString,
+  givenInvalidRoomTypeString,
+  givenValidRoomTypeString,
+  givenValidRoomTypeUpperCaseString,
+} from "../../../_shared/fixtures";
 import { RoomType } from "./room-type";
-
-// Test Data Builders
-function givenValidRoomType(): string {
-  return "single";
-}
-function givenInvalidRoomType(): string {
-  return "invalidType";
-}
-function givenEmptyRoomType(): string {
-  return "";
-}
-function givenValidRoomTypeUpperCase(): string {
-  return "DOUBLE";
-}
 
 describe("RoomType - Value Object", () => {
   it("should create a valid room type", () => {
     // Given
-    const validRoomType = givenValidRoomType();
+    const validRoomType = givenValidRoomTypeString();
     // When
     const result = RoomType.create(validRoomType);
     // Then
     expect(result.isRight()).toBe(true);
     const roomType = result.getOrThrow();
     expect(roomType).toBeInstanceOf(RoomType);
-    expect(roomType.value).toBe("single");
+    expect(roomType.value).toBe("double");
   });
 
   it("should return an error for invalid room type", () => {
     // Given
-    const invalidRoomType = givenInvalidRoomType();
+    const invalidRoomType = givenInvalidRoomTypeString();
     // When
     const result = RoomType.create(invalidRoomType);
     // Then
@@ -43,7 +34,7 @@ describe("RoomType - Value Object", () => {
 
   it("should return an error for empty room type", () => {
     // Given
-    const emptyRoomType = givenEmptyRoomType();
+    const emptyRoomType = givenEmptyString();
     // When
     const result = RoomType.create(emptyRoomType);
     // Then
@@ -56,7 +47,7 @@ describe("RoomType - Value Object", () => {
 
   it("should normalize room type to lowercase", () => {
     // Given
-    const validUpperCaseRoomType = givenValidRoomTypeUpperCase();
+    const validUpperCaseRoomType = givenValidRoomTypeUpperCaseString();
     // When
     const result = RoomType.create(validUpperCaseRoomType);
     // Then
@@ -68,18 +59,10 @@ describe("RoomType - Value Object", () => {
 
   it("should compare equality of room types", () => {
     // Given
-    const result1 = RoomType.create(givenValidRoomType());
-    const result2 = RoomType.create(givenValidRoomType());
-    const result3 = RoomType.create("double");
+    const roomType1 = RoomType.create(givenValidRoomTypeString()).getOrThrow();
+    const roomType2 = RoomType.create(givenValidRoomTypeString()).getOrThrow();
+    const roomType3 = RoomType.create("suite").getOrThrow();
     // When & Then
-    expect(result1.isRight()).toBe(true);
-    expect(result2.isRight()).toBe(true);
-    expect(result3.isRight()).toBe(true);
-
-    const roomType1 = result1.getOrThrow();
-    const roomType2 = result2.getOrThrow();
-    const roomType3 = result3.getOrThrow();
-
     expect(roomType1.equals(roomType2)).toBe(true);
     expect(roomType1.equals(roomType3)).toBe(false);
   });

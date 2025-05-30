@@ -1,17 +1,10 @@
+import { givenAnotherValidUuid, givenValidUuid } from "../../../_shared/fixtures";
 import { RoomId } from "./room-id";
-
-// Test builder helpers
-function givenValidRoomId() {
-  return "123e4567-e89b-12d3-a456-426614174000";
-}
-function givenOtherValidRoomId() {
-  return "123e4567-e89b-12d3-a456-426614174001";
-}
 
 describe("RoomId - Value Object", () => {
   it("should create a valid RoomId", () => {
     // Given
-    const validUuid = givenValidRoomId();
+    const validUuid = givenValidUuid();
     // When
     const result = RoomId.generate(validUuid);
     // Then
@@ -45,9 +38,9 @@ describe("RoomId - Value Object", () => {
 
   it("should compare equality with another RoomId instance", () => {
     // Given
-    const result1 = RoomId.generate(givenValidRoomId());
-    const result2 = RoomId.generate(givenValidRoomId());
-    const result3 = RoomId.generate(givenOtherValidRoomId());
+    const result1 = RoomId.generate(givenValidUuid());
+    const result2 = RoomId.generate(givenValidUuid());
+    const result3 = RoomId.generate(givenAnotherValidUuid());
     // When & Then
     expect(result1.isRight()).toBe(true);
     expect(result2.isRight()).toBe(true);

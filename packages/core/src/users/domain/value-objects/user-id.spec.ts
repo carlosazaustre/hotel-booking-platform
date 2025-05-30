@@ -1,20 +1,10 @@
+import { givenAnotherValidUuid, givenInvalidUuid, givenValidUuid } from "../../../_shared/fixtures";
 import { UserId } from "./user-id";
-
-// Test builder helpers
-function givenValidUserId() {
-  return "123e4567-e89b-12d3-a456-426614174000";
-}
-function givenOtherValidUserId() {
-  return "123e4567-e89b-12d3-a456-426614174001";
-}
-function givenInvalidUserId() {
-  return "invalid-uuid-format";
-}
 
 describe("UserId - Value Object", () => {
   it("should create a valid UserId", () => {
     // Given
-    const validUuid = givenValidUserId();
+    const validUuid = givenValidUuid();
     // When
     const result = UserId.generate(validUuid);
     // Then
@@ -26,7 +16,7 @@ describe("UserId - Value Object", () => {
 
   it("should return an error for invalid UUID format", () => {
     // Given
-    const invalidUuid = givenInvalidUserId();
+    const invalidUuid = givenInvalidUuid();
     // When
     const result = UserId.generate(invalidUuid);
     // Then
@@ -48,9 +38,9 @@ describe("UserId - Value Object", () => {
 
   it("should compare equality with another UserId instance", () => {
     // Given
-    const userId1Result = UserId.generate(givenValidUserId());
-    const userId2Result = UserId.generate(givenValidUserId());
-    const userId3Result = UserId.generate(givenOtherValidUserId());
+    const userId1Result = UserId.generate(givenValidUuid());
+    const userId2Result = UserId.generate(givenValidUuid());
+    const userId3Result = UserId.generate(givenAnotherValidUuid());
 
     expect(userId1Result.isRight()).toBe(true);
     expect(userId2Result.isRight()).toBe(true);
@@ -67,7 +57,7 @@ describe("UserId - Value Object", () => {
 
   it("should return a string representation", () => {
     // Given
-    const validUuid = givenValidUserId();
+    const validUuid = givenValidUuid();
     const userIdResult = UserId.generate(validUuid);
 
     expect(userIdResult.isRight()).toBe(true);

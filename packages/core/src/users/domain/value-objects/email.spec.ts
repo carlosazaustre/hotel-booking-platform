@@ -1,17 +1,10 @@
+import { givenInvalidEmailString, givenValidEmailString } from "../../../_shared/fixtures";
 import { Email } from "./email";
-
-// Test data builders
-function givenValidEmail() {
-  return "user@example.com";
-}
-function givenInvalidEmail() {
-  return "invalid-email";
-}
 
 describe("Email - Value Object", () => {
   it("should create a valid email", () => {
     // Given
-    const emailStr = givenValidEmail();
+    const emailStr = givenValidEmailString();
     // When
     const result = Email.create(emailStr);
     // Then
@@ -21,7 +14,7 @@ describe("Email - Value Object", () => {
 
   it("should return InvalidEmailError if format is invalid", () => {
     // Given
-    const emailStr = givenInvalidEmail();
+    const emailStr = givenInvalidEmailString();
     // When
     const result = Email.create(emailStr);
     // Then

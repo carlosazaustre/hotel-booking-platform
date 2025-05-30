@@ -1,20 +1,10 @@
-import type { InvalidRoomNumberFormatError, RoomNumberRequiredError } from "../errors/invalid-room-number.error";
+import { givenEmptyString, givenInvalidRoomNumberString, givenValidRoomNumberString } from "../../../_shared/fixtures";
 import { RoomNumber } from "./room-number";
-
-function givenValidRoomNumber(): string {
-  return "101A";
-}
-function givenInvalidRoomNumber(): string {
-  return "##11--@@$";
-}
-function givenEmptyRoomNumber(): string {
-  return "";
-}
 
 describe("RoomNumber - Value Object", () => {
   it("should create a valid RoomNumber", () => {
     // Given
-    const validRoomNumber = givenValidRoomNumber();
+    const validRoomNumber = givenValidRoomNumberString();
     // When
     const result = RoomNumber.create(validRoomNumber);
     // Then
@@ -26,7 +16,7 @@ describe("RoomNumber - Value Object", () => {
 
   it("should return an error for invalid room number format", () => {
     // Given
-    const invalidRoomNumber = givenInvalidRoomNumber();
+    const invalidRoomNumber = givenInvalidRoomNumberString();
     // When
     const result = RoomNumber.create(invalidRoomNumber);
     // Then
@@ -38,7 +28,7 @@ describe("RoomNumber - Value Object", () => {
 
   it("should return an error for empty room number", () => {
     // Given
-    const emptyRoomNumber = givenEmptyRoomNumber();
+    const emptyRoomNumber = givenEmptyString();
     // When
     const result = RoomNumber.create(emptyRoomNumber);
     // Then
@@ -61,8 +51,8 @@ describe("RoomNumber - Value Object", () => {
 
   it("should compare equality with another RoomNumber instance", () => {
     // Given
-    const result1 = RoomNumber.create(givenValidRoomNumber());
-    const result2 = RoomNumber.create(givenValidRoomNumber());
+    const result1 = RoomNumber.create(givenValidRoomNumberString());
+    const result2 = RoomNumber.create(givenValidRoomNumberString());
     const result3 = RoomNumber.create("202B");
     // When & Then
     expect(result1.isRight()).toBe(true);

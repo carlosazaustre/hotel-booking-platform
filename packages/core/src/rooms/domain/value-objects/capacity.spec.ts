@@ -1,26 +1,16 @@
+import {
+  givenCapacityNegative,
+  givenCapacityTooHigh,
+  givenCapacityZero,
+  givenNonIntegerCapacity,
+  givenValidCapacityNumber,
+} from "../../../_shared/fixtures";
 import { Capacity } from "./capacity";
-
-// Test Data Builders
-function givenValidCapacity() {
-  return 2;
-}
-function givenCapacityZero() {
-  return 0;
-}
-function givenCapacityNegative() {
-  return -1;
-}
-function givenCapacityTooHigh() {
-  return 100;
-}
-function givenNonIntegerCapacity() {
-  return 2.5;
-}
 
 describe("Capacity - Value Object", () => {
   it("should create a valid capacity", () => {
     // Given
-    const capacity = givenValidCapacity();
+    const capacity = givenValidCapacityNumber();
     // When
     const result = Capacity.create(capacity);
     // Then
@@ -86,8 +76,8 @@ describe("Capacity - Value Object", () => {
 
   it("should compare two equal capacities", () => {
     // Given
-    const result1 = Capacity.create(givenValidCapacity());
-    const result2 = Capacity.create(givenValidCapacity());
+    const result1 = Capacity.create(givenValidCapacityNumber());
+    const result2 = Capacity.create(givenValidCapacityNumber());
     // When & Then
     expect(result1.isRight()).toBe(true);
     expect(result2.isRight()).toBe(true);
@@ -99,7 +89,7 @@ describe("Capacity - Value Object", () => {
 
   it("should compare two different capacities", () => {
     // Given
-    const result1 = Capacity.create(givenValidCapacity());
+    const result1 = Capacity.create(givenValidCapacityNumber());
     const result2 = Capacity.create(3);
     // When & Then
     expect(result1.isRight()).toBe(true);
@@ -112,10 +102,10 @@ describe("Capacity - Value Object", () => {
 
   it("should convert to string representation", () => {
     // Given
-    const capacityResult = Capacity.create(givenValidCapacity());
+    const capacityResult = Capacity.create(givenValidCapacityNumber());
     // When & Then
     expect(capacityResult.isRight()).toBe(true);
     const capacity = capacityResult.getOrThrow();
-    expect(capacity.toString()).toBe(givenValidCapacity().toString());
+    expect(capacity.toString()).toBe(givenValidCapacityNumber().toString());
   });
 });

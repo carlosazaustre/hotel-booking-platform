@@ -1,50 +1,7 @@
-import { InvalidUserNameError } from "../errors/invalid-user-name.error";
-import { InvalidUserRoleError } from "../errors/invalid-user-role.error";
+import { givenEmptyNameUserProps, givenInvalidRoleUserProps, givenValidUserProps } from "../../../_shared/fixtures";
 import { UserRegisteredDomainEvent } from "../events/user-registered.event";
-import { Email } from "../value-objects/email";
-import { Password } from "../value-objects/password";
 import { UserId } from "../value-objects/user-id";
 import { User, type UserRole } from "./user";
-
-// Test data builders
-function givenValidUserId(): UserId {
-  return UserId.generate("123e4567-e89b-12d3-a456-426614174000").getOrThrow();
-}
-
-function givenValidEmail(): Email {
-  return Email.create("user@example.com").getOrThrow();
-}
-
-function givenValidPassword(): Password {
-  return Password.create("Password123").getOrThrow();
-}
-
-function givenValidUserProps(
-  overrides: Partial<{
-    id: UserId;
-    name: string;
-    email: Email;
-    password: Password;
-    role: UserRole;
-  }> = {},
-) {
-  return {
-    id: givenValidUserId(),
-    name: "Test User",
-    email: givenValidEmail(),
-    password: givenValidPassword(),
-    role: "guest" as UserRole,
-    ...overrides,
-  };
-}
-
-function givenEmptyNameUserProps() {
-  return givenValidUserProps({ name: "" });
-}
-
-function givenInvalidRoleUserProps() {
-  return givenValidUserProps({ role: "invalid_role" as UserRole });
-}
 
 describe("User Entity", () => {
   it("should create a valid user", () => {

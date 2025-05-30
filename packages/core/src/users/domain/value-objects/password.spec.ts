@@ -1,20 +1,14 @@
+import {
+  givenPasswordsWithoutComplexity,
+  givenValidPasswordString,
+  givenWeakPasswordString,
+} from "../../../_shared/fixtures";
 import { Password } from "./password";
-
-// Test data builders
-function givenValidPassword() {
-  return "ValidPassword123!";
-}
-function givenInvalidPasswordTooShort() {
-  return "short";
-}
-function givenInvalidPasswordNoComplexity() {
-  return ["alllowercase", "ALLUPPERCASE", "12345678"];
-}
 
 describe("Password - Value Object", () => {
   it("should create a valid password", () => {
     // Given
-    const passwordStr = givenValidPassword();
+    const passwordStr = givenValidPasswordString();
     // When
     const result = Password.create(passwordStr);
     // Then
@@ -26,7 +20,7 @@ describe("Password - Value Object", () => {
 
   it("should return InvalidPasswordError if password is too short", () => {
     // Given
-    const passwordStr = givenInvalidPasswordTooShort();
+    const passwordStr = givenWeakPasswordString();
     // When
     const result = Password.create(passwordStr);
     // Then
@@ -39,7 +33,7 @@ describe("Password - Value Object", () => {
 
   it("should return InvalidPasswordError if complexity fails", () => {
     // Given
-    const passwords = givenInvalidPasswordNoComplexity();
+    const passwords = givenPasswordsWithoutComplexity();
     // When & Then
     for (const passwordStr of passwords) {
       const result = Password.create(passwordStr);
@@ -53,7 +47,7 @@ describe("Password - Value Object", () => {
 
   it("should verify a plain password matches the hashed password", () => {
     // Given
-    const passwordStr = givenValidPassword();
+    const passwordStr = givenValidPasswordString();
     const passwordResult = Password.create(passwordStr);
     expect(passwordResult.isRight()).toBe(true);
     const password = passwordResult.getOrThrow();
@@ -65,7 +59,7 @@ describe("Password - Value Object", () => {
 
   it("should not verify when plain password does not match", () => {
     // Given
-    const passwordStr = givenValidPassword();
+    const passwordStr = givenValidPasswordString();
     const passwordResult = Password.create(passwordStr);
     expect(passwordResult.isRight()).toBe(true);
     const password = passwordResult.getOrThrow();
@@ -77,7 +71,7 @@ describe("Password - Value Object", () => {
 
   it("should throw an error when comparing passwords", () => {
     // Given
-    const password1Result = Password.create(givenValidPassword());
+    const password1Result = Password.create(givenValidPasswordString());
     const password2Result = Password.create("DifferentPassword123!");
 
     expect(password1Result.isRight()).toBe(true);
@@ -93,7 +87,7 @@ describe("Password - Value Object", () => {
 
   it("should be equal when created with the same plain text (different salt)", () => {
     // Given
-    const passwordStr = givenValidPassword();
+    const passwordStr = givenValidPasswordString();
     const password1Result = Password.create(passwordStr);
     const password2Result = Password.create(passwordStr);
 
@@ -109,7 +103,7 @@ describe("Password - Value Object", () => {
 
   it("should reconstruct password from stored value", () => {
     // Given
-    const passwordStr = givenValidPassword();
+    const passwordStr = givenValidPasswordString();
     const originalPasswordResult = Password.create(passwordStr);
     expect(originalPasswordResult.isRight()).toBe(true);
 
