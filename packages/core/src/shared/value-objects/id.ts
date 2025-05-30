@@ -1,44 +1,42 @@
 import { randomUUID } from "node:crypto";
+import { Either } from "../domain/either";
+import { ValueObject } from "../domain/value-object";
 import { InvalidIdTypeError } from "../errors/invalid-id-type.error";
 import { InvalidIdError } from "../errors/invalid-id.error";
 import type { ValidationError } from "../validation/validation-error";
 
 type IdType = "user" | "room" | "booking" | "payment";
 
+const VALID_ID_REGEXP = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 interface IdProps {
   type: IdType;
   id?: string;
 }
 
-export class Id {
-  protected constructor(
-    public readonly _type: IdType,
-    private readonly _value: string,
-  ) {}
+export class Id extends ValueObject<string> {
+  public readonly type: IdType;
 
-  static create({ type, id }: IdProps): Id | ValidationError[] {
-    const errors: ValidationError[] = [];
+  protected constructor(type: IdType, value: string) {
+    super(value);
+    this.type = type;
+    this.freeze(); // Congelar después de asignar todas las propiedades
+  }
+
+  static create({ type, id }: IdProps): Either<ValidationError, Id> {
     if (!type || !["user", "room", "booking", "payment"].includes(type)) {
-      errors.push(new InvalidIdTypeError(type));
-      return errors;
+      return Either.left(new InvalidIdTypeError(type));
     }
 
-    if (!id) return new Id(type, randomUUID());
-
-    const uuidV4Regex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!uuidV4Regex.test(id)) {
-      return [new InvalidIdError(type)];
+    if (!id) {
+      return Either.right(new Id(type, randomUUID()));
     }
 
-    return new Id(type, id);
-  }
+    if (!VALID_ID_REGEXP.test(id)) {
+      return Either.left(new InvalidIdError(type));
+    }
 
-  get value(): string {
-    return this._value;
-  }
-
-  get type(): IdType {
-    return this._type;
+    return Either.right(new Id(type, id));
   }
 
   /**
@@ -50,7 +48,7 @@ export class Id {
     if (!(other instanceof Id)) {
       return false;
     }
-    return this._value === other.value && this._type === other.type;
+    return this._value === other._value && this.type === other.type;
   }
 
   toString(): string {

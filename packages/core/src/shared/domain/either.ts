@@ -112,3 +112,14 @@ export class Either<L, R> {
     );
   }
 }
+
+// Helper function to create a Left instance
+export const left = <L, R>(value: L): Either<L, R> => Either.left(value);
+
+// Helper function to create a Right instance
+export const right = <L, R>(value: R): Either<L, R> => Either.right(value);
+
+// Type guard to check if a value is an Either
+export const isEither = <L, R>(value: unknown): value is Either<L, R> => {
+  return value instanceof Either;
+};
