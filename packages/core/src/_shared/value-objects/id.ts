@@ -20,7 +20,7 @@ export class Id extends ValueObject<string> {
   protected constructor(type: IdType, value: string) {
     super(value);
     this.type = type;
-    this.freeze(); // Congelar después de asignar todas las propiedades
+    this.freeze(); // Freeze the instance to prevent further modifications
   }
 
   static create({ type, id }: IdProps): Either<ValidationError, Id> {

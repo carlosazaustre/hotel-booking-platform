@@ -29,8 +29,8 @@ export function givenNewUserId(): UserId {
 export function givenValidEmail(email?: string): Email {
   return Email.create(email || givenValidEmailString()).getOrThrow();
 }
-export function givenInvalidEmail(email?: string): Email {
-  return Email.create(email || "invalid-email").getOrThrow();
+export function givenInvalidEmail(email?: string): unknown {
+  return Email.create(email || "invalid-email").getLeft();
 }
 
 export function givenAnotherEmail(email?: string): Email {

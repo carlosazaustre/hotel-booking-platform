@@ -30,6 +30,19 @@ describe("Price - Value Object", () => {
     expect(price.value).toBe(0);
   });
 
+  it("should return an error for undefined price", () => {
+    // Given
+    const priceValue = null;
+    // When
+    const result = Price.create(priceValue as unknown as number);
+    // Then
+    expect(result.isLeft()).toBe(true);
+    const error = result.getLeft();
+    expect(error.name).toBe("PriceRequiredError");
+    expect(error.field).toBe("price");
+    expect(error.message).toBe("Price is required");
+  });
+
   it("should return an error for negative price", () => {
     // Given
     const priceValue = givenNegativeNumber();
