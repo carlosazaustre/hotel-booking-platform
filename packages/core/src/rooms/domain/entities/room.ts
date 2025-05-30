@@ -9,7 +9,7 @@ import type { Price } from "../value-objects/price";
 import type { RoomId } from "../value-objects/room-id";
 import type { RoomNumber } from "../value-objects/room-number";
 import { RoomStatus, RoomStatusValue } from "../value-objects/room-status";
-import type { RoomType } from "../value-objects/room-type";
+import type { RoomType, RoomTypeValue } from "../value-objects/room-type";
 
 export interface RoomProps {
   id: RoomId;
@@ -20,7 +20,7 @@ export interface RoomProps {
   status?: RoomStatus;
 }
 
-const ROOM_TYPE_MAX_CAPACITY: Record<string, number> = {
+const ROOM_TYPE_MAX_CAPACITY: Record<RoomTypeValue, number> = {
   single: 2,
   double: 4,
   suite: 4,
@@ -42,8 +42,8 @@ export class Room extends AggregateRoot {
   }
 
   static create(props: RoomProps): Either<ValidationError, Room> {
-    const allowedMax = ROOM_TYPE_MAX_CAPACITY[props.type.value];
-    if (allowedMax && props.capacity.value > allowedMax) {
+    const allowedMax = ROOM_TYPE_MAX_CAPACITY[props.type.value as RoomTypeValue];
+    if (allowedMax !== undefined && props.capacity.value > allowedMax) {
       return Either.left(new InconsistentCapacityForTypeError(props.type.value, props.capacity.value));
     }
 

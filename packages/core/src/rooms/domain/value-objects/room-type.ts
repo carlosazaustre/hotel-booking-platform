@@ -3,7 +3,9 @@ import { ValueObject } from "../../../_shared/domain/value-object";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
 import { InvalidRoomTypeError, RoomTypeRequiredError } from "../errors/invalid-room-type.error";
 
-const ALLOWED_ROOM_TYPES = ["single", "double", "suite", "triple", "quad", "family"];
+export type RoomTypeValue = "single" | "double" | "suite" | "triple" | "quad" | "family";
+
+const ALLOWED_ROOM_TYPES: RoomTypeValue[] = ["single", "double", "suite", "triple", "quad", "family"];
 
 export class RoomType extends ValueObject<string> {
   private constructor(value: string) {
@@ -16,7 +18,7 @@ export class RoomType extends ValueObject<string> {
     }
 
     const normalized = type.trim().toLowerCase();
-    if (!ALLOWED_ROOM_TYPES.includes(normalized)) {
+    if (!ALLOWED_ROOM_TYPES.includes(normalized as RoomTypeValue)) {
       return Either.left(new InvalidRoomTypeError());
     }
 
