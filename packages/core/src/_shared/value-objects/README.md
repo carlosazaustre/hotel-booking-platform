@@ -1,89 +1,218 @@
-# Id Value Object
-## Documentación de diseño y uso
-### ¿Qué es Id?
+# Shared Module Documentation
 
-`Id` es un Value Object (VO) que encapsula el identificador único de una entidad (ej: `User`, `Room`,...). Implementa internamente una cadena UUID v4 válida, y proporciona una API explícita y segura para trabajar con identificadores de usuario dentro del dominio.
+Este módulo contiene los componentes compartidos fundamentales para la implementación de Clean Architecture y DDD en el proyecto.
+
+## Estructura del Módulo
+
+```
+_shared/
+├── domain/
+│   ├── aggregate-root.ts
+│   ├── domain-event.ts
+│   ├── either.ts
+│   └── value-object.ts
+├── errors/
+│   ├── invalid-id-type.error.ts
+│   └── invalid-id.error.ts
+├── fixtures/
+│   ├── id.ts
+│   ├── index.ts
+│   ├── primitives.ts
+│   ├── rooms.ts
+│   └── users.ts
+├── validation/
+│   └── validation-error.ts
+└── value-objects/
+    ├── id.spec.ts
+    ├── id.ts
+    └── README.md
+```
 
 ---
 
-### ¿Por qué usamos un Value Object para el identificador de una entidad?
-1. **Explicita el dominio y refuerza el Ubiquitous Language**
-   - Al usar `Id` en vez de un `string` suelto, todos los desarrolladores y tests tienen claro cuándo están tratando con identificadores de entidad y no con otros datos.
-   - Ayuda a comunicar claramente la intención en todo el código y refuerza la semántica del dominio.
+## Domain Components
 
-2. **Seguridad y validación**
-- Garantiza que los identificadores siempre sean UUID v4 válidos: previene errores y ataques por uso de IDs malformados o manipulados.
-- Toda validación y normalización de IDs queda centralizada en el Value Object, evitando duplicar lógica por todo el código.
+### AggregateRoot
 
-3. **Inmutabilidad y comparaciones**
-- El VO es inmutable y provee un método `equals()` para comparar correctamente por valor, no por referencia.
-- Permite comparar Ids de forma clara y segura: `user.id.equals(otherUser.id)`.
+Clase base para todos los Aggregate Roots del dominio. Proporciona funcionalidad para gestión de eventos de dominio.
 
-4. **Desacoplamiento y futuro**
-- Si en el futuro se decide migrar de UUID a otro tipo de identificador (por ejemplo, IDs compuestos o snowflake), solo se debe modificar la implementación del VO, no todo el dominio.
-- Aísla los detalles de implementación del identificador de las reglas de negocio y de la infraestructura.
-
-5. **Integridad entre capas**
-- El VO viaja por el dominio, la aplicación y la infraestructura (DTOs, persistencia), garantizando que solo IDs válidos llegan a las entidades y repositorios.
-- Facilita la serialización/deserialización segura entre capas y hacia el exterior (APIs, DB).
-
----
-
-### Interfaz pública de Id
-- `static create(type: T, id?: string): Id<T> | ValidationError[]`:
-  
-  Crea un nuevo Id a partir de un UUID existente o genera uno nuevo aleatorio si no se proporciona argumento. Hay que indicar siempre el tipo (ej: `user`, `room`,...);
-
-- `get value(): string`
-  
-  Devuelve la representación en string del identificador.
-
-- `equals(other: Id<string>): boolean`
-
-  Compara por valor y tipo dos Ids.
-
-- `toString(): string`
-  
-  Devuelve el valor en string (para logs, serialization, etc).
-
-### Ejemplo de uso
 ```ts
-// Crear nuevo UserId generado automáticamente
-const userId = Id.create("user") as UserId;
-
-// Crear a partir de un string recibido (ejemplo, desde un repositorio o DTO)
-const userIdFromRepo = Id.create('user', 'da0b8c0f-11ea-43c2-9b8a-7b4c5c2d3e9f');
-
-// Comparar UserIds
-if (user1.id.equals(user2.id)) {
-  // Son el mismo usuario
+export abstract class AggregateRoot {
+  private domainEvents: DomainEvent[] = [];
+  
+  protected addDomainEvent(event: DomainEvent): void
+  pullDomainEvents(): DomainEvent[]
 }
 ```
----
 
-### Recomendaciones de uso
-- Siempre utiliza el Value Object `Id` en vez de pasar strings UUID sueltos entre entidades, repositorios, usecases y adaptadores.
-- Los tests de entidades y use cases deben siempre trabajar con UserId, no con strings.
-- No expongas UserId en la API pública como VO, sino como string serializado.
+### DomainEvent
 
-La validación y generación de nuevos IDs debe hacerse solo en el VO.
+Interface que define la estructura de los eventos de dominio:
 
-### Ventajas en Clean Architecture y DDD
-- Refuerza la separación de capas: la infraestructura (ej: Mongo, Postgres, etc.) nunca debe dictar el formato del identificador a la capa de dominio.
-- El dominio es autónomo: puede decidir la política de identificación sin depender de decisiones técnicas externas.
-- Los repositorios y agregados son más seguros y explícitos.
+```ts
+export interface DomainEvent {
+  occurredOn: Date;
+  eventName(): string;
+  aggregateId(): string;
+}
+```
 
----
+### Either
 
-## Value Object Base Class
+Implementación del patrón Either para manejo funcional de errores, permitiendo retornar valores o errores de forma explícita.
 
-Todos los Value Objects del dominio extienden de la clase base `ValueObject<T>` que proporciona:
+### ValueObject
+
+Clase base para todos los Value Objects del dominio que proporciona:
 
 - **Inmutabilidad**: Los Value Objects se congelan en el constructor
 - **Getter `value`**: Acceso al valor interno
 - **Método `equals()`**: Comparación por valor
 - **Método `toString()`**: Representación en string
 - **Patrón factory `create()`**: Validación y creación con manejo de errores
+
+---
+
+## Value Objects
+
+### Id Value Object
+
+`Id` es un Value Object genérico que encapsula identificadores únicos para cualquier entidad del dominio. Utiliza un sistema de tipos genérico para garantizar type safety.
+
+#### Características:
+
+- Genera y valida UUID v4
+- Sistema de tipos genérico: `Id<T>` donde T es el tipo de entidad
+- Inmutable y comparable por valor
+- Factory pattern con validación
+
+#### Uso:
+
+```ts
+// Tipos específicos por entidad
+type UserId = Id<"user">;
+type RoomId = Id<"room">;
+
+// Crear nuevo ID generado automáticamente
+const userId = Id.generate("user");
+
+// Crear desde string existente
+const roomId = Id.generate("room", "123e4567-e89b-12d3-a456-426614174000");
+
+// Comparación
+if (user1.id.equals(user2.id)) {
+  // Son el mismo usuario
+}
+```
+
+---
+
+## Errors
+
+### InvalidIdError
+
+Error lanzado cuando se intenta crear un ID con formato UUID inválido.
+
+### InvalidIdTypeError  
+
+Error lanzado cuando se intenta crear un ID sin especificar el tipo de entidad.
+
+---
+
+## Validation
+
+### ValidationError
+
+Clase base para todos los errores de validación del dominio. Extiende de `Error` y proporciona una estructura consistente para errores de validación.
+
+---
+
+## Fixtures (Test Builders)
+
+Builders para facilitar la creación de datos de prueba siguiendo el patrón Given-When-Then.
+
+### Primitives
+
+Builders para tipos primitivos comunes:
+
+```ts
+// UUIDs
+givenValidUuid(): string
+givenAnotherValidUuid(): string
+givenInvalidUuid(): string
+
+// Strings
+givenEmptyString(): string
+givenWhitespaceString(): string
+
+// Emails
+givenValidEmailString(): string
+givenInvalidEmailString(): string
+
+// Passwords
+givenValidPasswordString(): string
+givenWeakPasswordString(): string
+
+// Numbers
+givenValidPrice(): number
+givenZeroPrice(): number
+givenNegativeNumber(): number
+
+// Room specific
+givenValidRoomNumberString(): string
+givenValidRoomTypeString(): string
+givenValidCapacityNumber(): number
+```
+
+### ID Fixtures
+
+Builders específicos para IDs:
+
+```ts
+givenValidId(type: string, uuid?: string): Id<string>
+givenInvalidId(type: string): Either<ValidationError[], never>
+```
+
+### Room Fixtures
+
+Builders para entidades y value objects del dominio Room:
+
+```ts
+// Value Objects
+givenValidRoomId(uuid?: string): RoomId
+givenValidRoomNumber(number?: string): RoomNumber
+givenValidRoomType(type?: string): RoomType
+givenValidRoomPrice(price?: number): Price
+givenValidCapacity(capacity?: number): Capacity
+
+// Room Status
+givenAvailableRoomStatus(): RoomStatus
+givenOccupiedRoomStatus(): RoomStatus
+givenMaintenanceRoomStatus(): RoomStatus
+
+// Room Props
+givenValidRoomProps(overrides?: RoomPropsOverrides): RoomProps
+givenSingleRoomProps(overrides?: RoomPropsOverrides): RoomProps
+givenDoubleRoomProps(overrides?: RoomPropsOverrides): RoomProps
+givenSuiteRoomProps(overrides?: RoomPropsOverrides): RoomProps
+givenOccupiedRoomProps(overrides?: RoomPropsOverrides): RoomProps
+givenMaintenanceRoomProps(overrides?: RoomPropsOverrides): RoomProps
+```
+
+### User Fixtures
+
+Builders para el dominio User:
+
+```ts
+givenValidUserProps(overrides?: UserPropsOverrides): UserProps
+givenAdminUserProps(overrides?: UserPropsOverrides): UserProps
+givenEmptyNameUserProps(overrides?: UserPropsOverrides): UserProps
+givenInvalidRoleUserProps(overrides?: UserPropsOverrides): UserProps
+```
+
+---
+
+## Guías de Uso
 
 ### Creación de nuevos Value Objects
 
@@ -92,24 +221,23 @@ Para crear un nuevo Value Object:
 1. Extender de `ValueObject<T>` donde T es el tipo del valor interno
 2. Constructor privado que llama a `super(value)`
 3. Implementar método estático `create()` con validaciones
-4. Opcionalmente override `equals()` o `toString()` si se necesita lógica especial
+4. Retornar `Either<ValidationError[], ValueObject>`
+5. Opcionalmente override `equals()` o `toString()` si se necesita lógica especial
 
 Ejemplo:
+
 ```ts
 export class Money extends ValueObject<number> {
   private constructor(value: number) {
     super(value);
   }
 
-  static create(amount: number): Money | ValidationError[] {
-    const errors: ValidationError[] = [];
-    
+  static create(amount: number): Either<ValidationError[], Money> {
     if (amount < 0) {
-      errors.push(new NegativeAmountError());
-      return errors;
+      return left([new NegativeAmountError()]);
     }
 
-    return new Money(Math.round(amount * 100) / 100);
+    return right(new Money(Math.round(amount * 100) / 100));
   }
 
   toString(): string {
@@ -117,3 +245,44 @@ export class Money extends ValueObject<number> {
   }
 }
 ```
+
+### Escritura de Tests
+
+Usar los fixtures para mantener los tests limpios y expresivos:
+
+```ts
+describe("Room", () => {
+  it("should create a valid room", () => {
+    // Given
+    const props = givenValidRoomProps();
+    
+    // When
+    const result = Room.create(props);
+    
+    // Then
+    expect(result.isRight()).toBe(true);
+  });
+  
+  it("should not create room with invalid capacity", () => {
+    // Given
+    const props = givenValidRoomProps({
+      capacity: givenCapacityNegative()
+    });
+    
+    // When
+    const result = Room.create(props);
+    
+    // Then
+    expect(result.isLeft()).toBe(true);
+  });
+});
+```
+
+### Ventajas en Clean Architecture y DDD
+
+- **Separación de capas**: La infraestructura nunca dicta formatos al dominio
+- **Dominio autónomo**: Política de identificación independiente de decisiones técnicas
+- **Type Safety**: Sistema de tipos robusto que previene errores en tiempo de compilación
+- **Testabilidad**: Fixtures facilitan la escritura de tests expresivos y mantenibles
+- **Inmutabilidad**: Value Objects garantizan consistencia del estado
+- **Manejo de errores explícito**: Either pattern hace visible el manejo de errores
