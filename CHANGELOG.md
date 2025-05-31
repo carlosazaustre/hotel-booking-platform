@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.5.0](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.4.1...v1.5.0) (2025-05-31)
+
+
+### Features
+
+* **booking:** integrate Money value object for totalPrice handling ([c2f98e5](https://github.com/carlosazaustre/hotel-booking-platform/commit/c2f98e5b8b7926dc6bfbeddbe113deddc9fca189))
+
 ### [1.4.1](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.4.0...v1.4.1) (2025-05-31)
 
 
