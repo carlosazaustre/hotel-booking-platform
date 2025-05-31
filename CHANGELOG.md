@@ -1,0 +1,145 @@
+# Changelog
+
+All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+
+### [1.5.1](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.5.0...v1.5.1) (2025-05-31)
+
+
+### Code Refactoring
+
+* **booking:** update totalPrice handling in booking props ([72cccd7](https://github.com/carlosazaustre/hotel-booking-platform/commit/72cccd7da2ab43f109022c623bbbf89e18b71815))
+
+## [1.5.0](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.4.1...v1.5.0) (2025-05-31)
+
+
+### Features
+
+* **booking:** integrate Money value object for totalPrice handling ([c2f98e5](https://github.com/carlosazaustre/hotel-booking-platform/commit/c2f98e5b8b7926dc6bfbeddbe113deddc9fca189))
+
+### [1.4.1](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.4.0...v1.4.1) (2025-05-31)
+
+
+### Code Refactoring
+
+* **core:** simplify build scripts in package.json ([851225e](https://github.com/carlosazaustre/hotel-booking-platform/commit/851225e997ebace9d03cb0ed34ba674fb8b74f7f))
+
+## 1.4.0 (2025-05-31)
+
+
+### Features
+
+* add changelog generation script and release management commands ([48d0b86](https://github.com/carlosazaustre/hotel-booking-platform/commit/48d0b861f2f602c262bc8b8f3a509c05e0c99036))
+* **booking:** implement booking domain with validation and events ([608f828](https://github.com/carlosazaustre/hotel-booking-platform/commit/608f828f30a398c5a3847395c09dab2ace4245bb))
+* **booking:** integrate Money value object for pricing and add booking events ([8b12f0f](https://github.com/carlosazaustre/hotel-booking-platform/commit/8b12f0fcadeff18dc754aa2e422574140aaa3293))
+* **devcontainer:** add initial devcontainer configuration for Node.js and TypeScript ([7fed056](https://github.com/carlosazaustre/hotel-booking-platform/commit/7fed0567af9ceb1b5e2d5d865b8b389b791eb5ea))
+* **devcontainer:** configure Dockerfile and devcontainer settings for Node.js and TypeScript ([54a66df](https://github.com/carlosazaustre/hotel-booking-platform/commit/54a66df4f851e4672eb934958f0c14714c48c642))
+* **money:** add validation errors and money value object implementation ([c90930a](https://github.com/carlosazaustre/hotel-booking-platform/commit/c90930aaa8e40e52c901b219dd5587547153fb29))
+* **users:** :wrench: add typescript config and central module to repo ([#1](https://github.com/carlosazaustre/hotel-booking-platform/issues/1)) ([6d4c7fb](https://github.com/carlosazaustre/hotel-booking-platform/commit/6d4c7fbbcaf0850b78f5319ac5353f0850117deb))
+
+
+### Documentation
+
+* actualizar README y agregar documento de arquitectura con índice y secciones clave ([eeff576](https://github.com/carlosazaustre/hotel-booking-platform/commit/eeff5764c0bf7aaafd5c7e1d36a2c0815aa75665))
+* **docs:** add issue templates and contributing guidelines ([4e419ae](https://github.com/carlosazaustre/hotel-booking-platform/commit/4e419ae92ce87d7063244dd3d381ea107a4a9d2c))
+* reorganize documentation and remove outdated files ([a510e92](https://github.com/carlosazaustre/hotel-booking-platform/commit/a510e9240b0bb16de8ab79b3b1cef0e3217c9e33))
+
+## 1.3.0 (2025-05-31)
+
+
+### Features
+
+* add changelog generation script and release management commands ([48d0b86](https://github.com/carlosazaustre/hotel-booking-platform/commit/48d0b861f2f602c262bc8b8f3a509c05e0c99036))
+* **booking:** implement booking domain with validation and events ([608f828](https://github.com/carlosazaustre/hotel-booking-platform/commit/608f828f30a398c5a3847395c09dab2ace4245bb))
+* **booking:** integrate Money value object for pricing and add booking events ([8b12f0f](https://github.com/carlosazaustre/hotel-booking-platform/commit/8b12f0fcadeff18dc754aa2e422574140aaa3293))
+* **devcontainer:** add initial devcontainer configuration for Node.js and TypeScript ([7fed056](https://github.com/carlosazaustre/hotel-booking-platform/commit/7fed0567af9ceb1b5e2d5d865b8b389b791eb5ea))
+* **devcontainer:** configure Dockerfile and devcontainer settings for Node.js and TypeScript ([54a66df](https://github.com/carlosazaustre/hotel-booking-platform/commit/54a66df4f851e4672eb934958f0c14714c48c642))
+* **money:** add validation errors and money value object implementation ([c90930a](https://github.com/carlosazaustre/hotel-booking-platform/commit/c90930aaa8e40e52c901b219dd5587547153fb29))
+* **users:** :wrench: add typescript config and central module to repo ([#1](https://github.com/carlosazaustre/hotel-booking-platform/issues/1)) ([6d4c7fb](https://github.com/carlosazaustre/hotel-booking-platform/commit/6d4c7fbbcaf0850b78f5319ac5353f0850117deb))
+
+
+### Documentation
+
+* actualizar README y agregar documento de arquitectura con índice y secciones clave ([eeff576](https://github.com/carlosazaustre/hotel-booking-platform/commit/eeff5764c0bf7aaafd5c7e1d36a2c0815aa75665))
+* **docs:** add issue templates and contributing guidelines ([4e419ae](https://github.com/carlosazaustre/hotel-booking-platform/commit/4e419ae92ce87d7063244dd3d381ea107a4a9d2c))
+* reorganize documentation and remove outdated files ([a510e92](https://github.com/carlosazaustre/hotel-booking-platform/commit/a510e9240b0bb16de8ab79b3b1cef0e3217c9e33))
+
+## 1.2.0 (2025-05-31)
+
+
+### Features
+
+* add changelog generation script and release management commands ([48d0b86](https://github.com/carlosazaustre/hotel-booking-platform/commit/48d0b861f2f602c262bc8b8f3a509c05e0c99036))
+* **booking:** implement booking domain with validation and events ([608f828](https://github.com/carlosazaustre/hotel-booking-platform/commit/608f828f30a398c5a3847395c09dab2ace4245bb))
+* **booking:** integrate Money value object for pricing and add booking events ([8b12f0f](https://github.com/carlosazaustre/hotel-booking-platform/commit/8b12f0fcadeff18dc754aa2e422574140aaa3293))
+* **devcontainer:** add initial devcontainer configuration for Node.js and TypeScript ([7fed056](https://github.com/carlosazaustre/hotel-booking-platform/commit/7fed0567af9ceb1b5e2d5d865b8b389b791eb5ea))
+* **devcontainer:** configure Dockerfile and devcontainer settings for Node.js and TypeScript ([54a66df](https://github.com/carlosazaustre/hotel-booking-platform/commit/54a66df4f851e4672eb934958f0c14714c48c642))
+* **money:** add validation errors and money value object implementation ([c90930a](https://github.com/carlosazaustre/hotel-booking-platform/commit/c90930aaa8e40e52c901b219dd5587547153fb29))
+* **users:** :wrench: add typescript config and central module to repo ([#1](https://github.com/carlosazaustre/hotel-booking-platform/issues/1)) ([6d4c7fb](https://github.com/carlosazaustre/hotel-booking-platform/commit/6d4c7fbbcaf0850b78f5319ac5353f0850117deb))
+
+
+### Documentation
+
+* actualizar README y agregar documento de arquitectura con índice y secciones clave ([eeff576](https://github.com/carlosazaustre/hotel-booking-platform/commit/eeff5764c0bf7aaafd5c7e1d36a2c0815aa75665))
+* **docs:** add issue templates and contributing guidelines ([4e419ae](https://github.com/carlosazaustre/hotel-booking-platform/commit/4e419ae92ce87d7063244dd3d381ea107a4a9d2c))
+* reorganize documentation and remove outdated files ([a510e92](https://github.com/carlosazaustre/hotel-booking-platform/commit/a510e9240b0bb16de8ab79b3b1cef0e3217c9e33))
+
+## 1.1.0 (2025-05-31)
+
+
+### Features
+
+* add changelog generation script and release management commands ([48d0b86](https://github.com/carlosazaustre/hotel-booking-platform/commit/48d0b861f2f602c262bc8b8f3a509c05e0c99036))
+* **booking:** implement booking domain with validation and events ([608f828](https://github.com/carlosazaustre/hotel-booking-platform/commit/608f828f30a398c5a3847395c09dab2ace4245bb))
+* **booking:** integrate Money value object for pricing and add booking events ([8b12f0f](https://github.com/carlosazaustre/hotel-booking-platform/commit/8b12f0fcadeff18dc754aa2e422574140aaa3293))
+* **devcontainer:** add initial devcontainer configuration for Node.js and TypeScript ([7fed056](https://github.com/carlosazaustre/hotel-booking-platform/commit/7fed0567af9ceb1b5e2d5d865b8b389b791eb5ea))
+* **devcontainer:** configure Dockerfile and devcontainer settings for Node.js and TypeScript ([54a66df](https://github.com/carlosazaustre/hotel-booking-platform/commit/54a66df4f851e4672eb934958f0c14714c48c642))
+* **money:** add validation errors and money value object implementation ([c90930a](https://github.com/carlosazaustre/hotel-booking-platform/commit/c90930aaa8e40e52c901b219dd5587547153fb29))
+* **users:** :wrench: add typescript config and central module to repo ([#1](https://github.com/carlosazaustre/hotel-booking-platform/issues/1)) ([6d4c7fb](https://github.com/carlosazaustre/hotel-booking-platform/commit/6d4c7fbbcaf0850b78f5319ac5353f0850117deb))
+
+
+### Documentation
+
+* actualizar README y agregar documento de arquitectura con índice y secciones clave ([eeff576](https://github.com/carlosazaustre/hotel-booking-platform/commit/eeff5764c0bf7aaafd5c7e1d36a2c0815aa75665))
+* **docs:** add issue templates and contributing guidelines ([4e419ae](https://github.com/carlosazaustre/hotel-booking-platform/commit/4e419ae92ce87d7063244dd3d381ea107a4a9d2c))
+* reorganize documentation and remove outdated files ([a510e92](https://github.com/carlosazaustre/hotel-booking-platform/commit/a510e9240b0bb16de8ab79b3b1cef0e3217c9e33))
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased] - 2025-05-31
+
+### 📊 Summary
+- Total commits: 16
+- Contributors: 1
+
+### Features
+
+- **booking**: integrate Money value object for pricing and add booking events ([8b12f0f])
+- **money**: add validation errors and money value object implementation ([c90930a])
+- **booking**: implement booking domain with validation and events ([608f828])
+- Implement room management features with validation and events (#7) ([8470d17])
+- Add devcontainer configuration for Node.js and TypeScript (#6) ([312048d])
+- **devcontainer**: configure Dockerfile and devcontainer settings for Node.js and TypeScript ([54a66df])
+- **devcontainer**: add initial devcontainer configuration for Node.js and TypeScript ([7fed056])
+- **users**: :wrench: add typescript config and central module to repo (#1) ([6d4c7fb])
+
+### Documentation
+
+- **docs**: add issue templates and contributing guidelines ([4e419ae])
+- reorganize documentation and remove outdated files ([a510e92])
+- actualizar README y agregar documento de arquitectura con índice y secciones clave ([eeff576])
+
+### Chores
+
+- **deps**: update dependencies in package-lock.json ([dca6938])
+- Merge branch 'development/devcontainer' --force ([fa14647])
+- **devcontainer**: optimize Dockerfile and update postCreateCommand ([7cacd80])
+- add commitlint to pre-commit hook for linting commit messages ([b4bcc96])
+- initialize hotel booking platform with monorepo structure ([2629c95])
+
+
+[Unreleased]: https://github.com/yourusername/hotel-booking-platform/compare/main...HEAD

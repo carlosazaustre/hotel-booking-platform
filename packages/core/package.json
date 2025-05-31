@@ -11,8 +11,7 @@
     "format": "biome format",
     "test": "vitest",
     "test:coverage": "vitest --coverage",
-    "build": "tsc && tsc-alias",
-    "build:watch": "tsc && concurrently \"tsc -w\" \"tsc-alias -w\""
+    "build": "tsc"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

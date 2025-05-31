@@ -1,11 +1,11 @@
 import { AggregateRoot } from "../../../_shared/domain/aggregate-root";
 import { Either } from "../../../_shared/domain/either";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
+import type { Money } from "../../../_shared/value-objects/money";
 import { InconsistentCapacityForTypeError } from "../errors/invalid-room.error";
 import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
 import { RoomStatusChangedEvent } from "../events/room-status-changed.event";
 import type { Capacity } from "../value-objects/capacity";
-import type { Price } from "../value-objects/price";
 import type { RoomId } from "../value-objects/room-id";
 import type { RoomNumber } from "../value-objects/room-number";
 import { RoomStatus, RoomStatusValue } from "../value-objects/room-status";
@@ -15,7 +15,7 @@ export interface RoomProps {
   id: RoomId;
   number: RoomNumber;
   type: RoomType;
-  price: Price;
+  price: Money;
   capacity: Capacity;
   status?: RoomStatus;
 }
@@ -34,7 +34,7 @@ export class Room extends AggregateRoot {
     public readonly id: RoomId,
     public readonly number: RoomNumber,
     public readonly type: RoomType,
-    public readonly price: Price,
+    public readonly price: Money,
     public readonly capacity: Capacity,
     private _status: RoomStatus,
   ) {
@@ -42,13 +42,16 @@ export class Room extends AggregateRoot {
   }
 
   static create(props: RoomProps): Either<ValidationError, Room> {
+    // Validates that room capacity doesn't exceed the maximum allowed for its type.
     const allowedMax = ROOM_TYPE_MAX_CAPACITY[props.type.value as RoomTypeValue];
     if (allowedMax !== undefined && props.capacity.value > allowedMax) {
       return Either.left(new InconsistentCapacityForTypeError(props.type.value, props.capacity.value));
     }
 
     const status = props.status || RoomStatus.available();
-    return Either.right(new Room(props.id, props.number, props.type, props.price, props.capacity, status));
+    const room = new Room(props.id, props.number, props.type, props.price, props.capacity, status);
+
+    return Either.right(room);
   }
 
   get status(): RoomStatus {
