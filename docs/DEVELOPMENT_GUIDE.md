@@ -11,6 +11,7 @@ Esta guía detalla el entorno de desarrollo, herramientas y flujos de trabajo pa
 5. [Guías de Código](#guías-de-código)
 6. [Testing](#testing)
 7. [Debugging](#debugging)
+8. [Gestión de Versiones y Changelog](#gestión-de-versiones-y-changelog)
 
 ## Entorno de Desarrollo
 
@@ -26,9 +27,8 @@ Esta guía detalla el entorno de desarrollo, herramientas y flujos de trabajo pa
 - **IDE**: Visual Studio Code
 - **Extensiones VS Code**:
   - Biome (formateo y linting)
-  - MongoDB for VS Code
-  - Thunder Client (testing de API)
   - GitLens
+  - Conventional Commits
 
 ## Configuración Inicial
 
@@ -145,11 +145,25 @@ npm test -- --watch src/users/domain/User.spec.ts
 ### 3. Commits Semánticos
 
 ```bash
-# Formato: type(scope): message
+# Usar commitizen para commits interactivos
+npm run commit
+
+# O manualmente siguiendo convención
 git commit -m "feat(booking): add availability check"
 git commit -m "fix(users): validate email format"
 git commit -m "test(rooms): add unit tests for Room entity"
 ```
+
+#### Tipos de Commits
+
+- `feat`: Nueva funcionalidad
+- `fix`: Corrección de bug
+- `docs`: Solo documentación
+- `style`: Cambios de formato (no afectan funcionamiento)
+- `refactor`: Refactorización de código
+- `perf`: Mejoras de rendimiento
+- `test`: Añadir o corregir tests
+- `chore`: Tareas de mantenimiento
 
 ### 4. Push y PR
 
@@ -302,6 +316,133 @@ npm run build
 
 # Verificar tsconfig
 npx tsc --showConfig
+```
+
+## Gestión de Versiones y Changelog
+
+### Configuración Inicial
+
+El proyecto usa `standard-version` para automatizar:
+- Actualización del CHANGELOG.md
+- Versionado semántico
+- Creación de tags Git
+
+```bash
+# Ya incluido en package.json
+npm install --save-dev standard-version
+```
+
+### Flujo de Trabajo para Releases
+
+#### 1. Durante el Desarrollo
+
+```bash
+# Siempre usar commits semánticos
+npm run commit  # Commitizen interactivo
+
+# O manualmente con formato correcto:
+git commit -m "feat(users): add password reset functionality"
+git commit -m "fix(booking): correct price calculation"
+git commit -m "docs: update API documentation"
+```
+
+#### 2. Preparar Release
+
+```bash
+# Ver qué cambiaría sin ejecutar (dry run)
+npm run release:dry-run
+
+# Generar release automático (detecta tipo por commits)
+npm run release
+
+# O especificar tipo de release
+npm run release:patch  # 1.0.0 → 1.0.1
+npm run release:minor  # 1.0.0 → 1.1.0
+npm run release:major  # 1.0.0 → 2.0.0
+```
+
+#### 3. Qué hace el comando release
+
+1. **Analiza commits** desde el último tag
+2. **Actualiza CHANGELOG.md** con los cambios agrupados
+3. **Incrementa versión** en package.json
+4. **Crea commit** con mensaje "chore(release): X.X.X"
+5. **Crea tag** con el número de versión
+
+#### 4. Publicar Release
+
+```bash
+# Push commits y tags
+git push --follow-tags origin main
+
+# Esto activará el workflow de GitHub Actions
+# que creará un GitHub Release automáticamente
+```
+
+### Ejemplo de CHANGELOG Generado
+
+```markdown
+## [1.1.0] (2025-06-01)
+
+### Features
+- **booking**: add room availability check ([a1b2c3d])
+- **users**: implement password reset ([d4e5f6g])
+
+### Bug Fixes
+- **rooms**: fix price calculation ([h7i8j9k])
+- **auth**: resolve token expiration issue ([l0m1n2o])
+
+### Documentation
+- update API endpoints documentation ([p3q4r5s])
+```
+
+### Validación de Commits
+
+Los commits son validados automáticamente por Husky:
+
+```bash
+# Si el formato es incorrecto, verás:
+⧗   input: add new feature
+✖   subject may not be empty [subject-empty]
+✖   type may not be empty [type-empty]
+
+# Formato correcto:
+⧗   input: feat(booking): add availability check
+✔   found 0 problems, 0 warnings
+```
+
+### GitHub Actions para Releases
+
+El proyecto incluye un workflow que:
+1. Se activa al pushear tags `v*`
+2. Crea un GitHub Release
+3. Extrae notas del CHANGELOG.md
+4. Publica artefactos si es necesario
+
+### Mejores Prácticas
+
+1. **Commits frecuentes y descriptivos**: Facilitan la generación del changelog
+2. **Scope consistente**: Usa los nombres de módulos (users, booking, rooms)
+3. **Breaking changes**: Incluir `BREAKING CHANGE:` en el body del commit
+4. **Revisar antes de release**: Ejecutar `release:dry-run` primero
+5. **Tags protegidos**: Solo maintainers pueden crear releases
+
+### Comandos Rápidos
+
+```bash
+# Desarrollo diario
+npm run commit          # Commit interactivo
+npm test               # Ejecutar tests
+npm run lint:fix       # Arreglar linting
+
+# Preparar release
+npm run release:dry-run # Preview de cambios
+npm run release        # Crear release
+git push --follow-tags # Publicar
+
+# Rollback si es necesario
+git tag -d v1.2.3      # Eliminar tag local
+git push origin :refs/tags/v1.2.3  # Eliminar tag remoto
 ```
 
 ---

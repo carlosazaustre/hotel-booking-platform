@@ -3,16 +3,22 @@
   "private": true,
   "version": "1.0.0",
   "description": "Booking platform for hotels applying Clean Architecture principles, DDD, and TDD/BDD. Vertically sliced and monorepo.",
-  "workspaces": [
-    "packages/*"
-  ],
+  "workspaces": ["packages/*"],
   "scripts": {
     "prepare": "husky",
     "format": "npm run format --workspaces",
     "lint": "npm run lint --workspaces",
     "test": "npm run test --workspaces",
     "test:coverage": "npm run test:coverage --workspaces",
-    "build": "npm run build --workspaces"
+    "build": "npm run build --workspaces",
+    "release": "standard-version",
+    "release:patch": "standard-version --release-as patch",
+    "release:minor": "standard-version --release-as minor",
+    "release:major": "standard-version --release-as major",
+    "release:dry-run": "standard-version --dry-run",
+    "postrelease": "git push --follow-tags origin main",
+    "changelog:generate": "tsx scripts/generate-changelog-from-history.ts",
+    "changelog:from-history": "tsx scripts/generate-changelog-from-history.ts"
   },
   "keywords": [],
   "author": "Carlos Azaustre <cazaustre@gmail.com> (https://carlosazaustre.es)",
@@ -24,8 +30,9 @@
     "@types/jest": "^29.5.14",
     "husky": "^9.1.7",
     "lint-staged": "^16.0.0",
+    "standard-version": "^9.5.0",
     "ts-node": "^10.9.2",
-    "tsc-alias": "^1.8.16",
+    "tsx": "^4.19.4",
     "typescript": "^5.8.3",
     "vitest": "^3.1.4"
   },
