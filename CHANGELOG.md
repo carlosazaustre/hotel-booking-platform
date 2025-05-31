@@ -1,6 +1,10 @@
 # Changelog
 
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
 
 ### [1.5.1](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.5.0...v1.5.1) (2025-05-31)
 
@@ -103,13 +107,6 @@ All notable changes to this project will be documented in this file. See [standa
 * **docs:** add issue templates and contributing guidelines ([4e419ae](https://github.com/carlosazaustre/hotel-booking-platform/commit/4e419ae92ce87d7063244dd3d381ea107a4a9d2c))
 * reorganize documentation and remove outdated files ([a510e92](https://github.com/carlosazaustre/hotel-booking-platform/commit/a510e9240b0bb16de8ab79b3b1cef0e3217c9e33))
 
-# Changelog
-
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
 ## [Unreleased] - 2025-05-31
 
 ### 📊 Summary
@@ -142,4 +139,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - initialize hotel booking platform with monorepo structure ([2629c95])
 
 
-[Unreleased]: https://github.com/yourusername/hotel-booking-platform/compare/main...HEAD
+[Unreleased]: https://github.com/carlosazaustre/hotel-booking-platform/compare/main...HEAD
