@@ -1,9 +1,11 @@
 {
   "name": "hotel-booking-platform",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.4.0",
   "description": "Booking platform for hotels applying Clean Architecture principles, DDD, and TDD/BDD. Vertically sliced and monorepo.",
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "prepare": "husky",
     "format": "npm run format --workspaces",
