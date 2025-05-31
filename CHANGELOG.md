@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.4.1](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.4.0...v1.4.1) (2025-05-31)
+
+
+### Code Refactoring
+
+* **core:** simplify build scripts in package.json ([851225e](https://github.com/carlosazaustre/hotel-booking-platform/commit/851225e997ebace9d03cb0ed34ba674fb8b74f7f))
+
 ## 1.4.0 (2025-05-31)
 
 
