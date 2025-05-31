@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.5.1](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.5.0...v1.5.1) (2025-05-31)
+
+
+### Code Refactoring
+
+* **booking:** update totalPrice handling in booking props ([72cccd7](https://github.com/carlosazaustre/hotel-booking-platform/commit/72cccd7da2ab43f109022c623bbbf89e18b71815))
+
 ## [1.5.0](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.4.1...v1.5.0) (2025-05-31)
 
 
