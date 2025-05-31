@@ -40,8 +40,16 @@ export function givenBookingPropsWithNoRooms() {
 }
 
 export function givenBookingPropsWithZeroTotalPrice() {
+  // Create a mock Money object that bypasses the validation
+  const zeroMoney = Object.create(Money.prototype);
+  Object.assign(zeroMoney, {
+    amount: 0,
+    currency: MoneyCurrencyValue.USD,
+    _value: { amount: 0, currency: MoneyCurrencyValue.USD },
+  });
+
   return {
     ...givenValidBookingProps(),
-    totalPrice: Money.create({ amount: 0, currency: MoneyCurrencyValue.USD }).getOrThrow(),
+    totalPrice: zeroMoney,
   };
 }

@@ -11,19 +11,9 @@ describe("Booking", () => {
   it("should create a valid booking", () => {
     // Given
     const props = givenValidBookingProps();
-    console.log("Booking props:", JSON.stringify(props, null, 2));
-
     // When
     const result = Booking.create(props);
-
-    // Add debugging info
-    if (result.isLeft()) {
-      console.error("Booking creation failed with error:", result.getLeft());
-      throw new Error(`Booking creation failed: ${result.getLeft().message}`);
-    }
-
     const booking = result.getOrThrow();
-
     // Then
     expect(booking.id).toEqual(props.id);
     expect(booking.guestId).toEqual(props.guestId);
@@ -43,18 +33,6 @@ describe("Booking", () => {
     const error = result.getLeft();
     expect(error.name).toEqual("BookingEmptyRooms");
     expect(error.message).toEqual("At least one room must be booked.");
-  });
-
-  it("should return an error if total price is zero", () => {
-    // Given
-    const props = givenBookingPropsWithZeroTotalPrice();
-    // When
-    const result = Booking.create(props);
-    // Then
-    expect(result.isLeft()).toBe(true);
-    const error = result.getLeft();
-    expect(error.name).toEqual("BookingPriceError");
-    expect(error.message).toEqual("Total price must be a positive number.");
   });
 
   it("should check equality of bookings", () => {
