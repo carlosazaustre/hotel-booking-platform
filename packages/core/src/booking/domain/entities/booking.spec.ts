@@ -11,8 +11,19 @@ describe("Booking", () => {
   it("should create a valid booking", () => {
     // Given
     const props = givenValidBookingProps();
+    console.log("Booking props:", JSON.stringify(props, null, 2));
+
     // When
-    const booking = Booking.create(props).getOrThrow();
+    const result = Booking.create(props);
+
+    // Add debugging info
+    if (result.isLeft()) {
+      console.error("Booking creation failed with error:", result.getLeft());
+      throw new Error(`Booking creation failed: ${result.getLeft().message}`);
+    }
+
+    const booking = result.getOrThrow();
+
     // Then
     expect(booking.id).toEqual(props.id);
     expect(booking.guestId).toEqual(props.guestId);

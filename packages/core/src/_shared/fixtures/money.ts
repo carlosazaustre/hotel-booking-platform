@@ -1,4 +1,4 @@
-import { MoneyCurrencyValue } from "../value-objects/money";
+import { Money, MoneyCurrencyValue } from "../value-objects/money";
 
 // Money specific primitive builders
 export function givenValidMoneyProps() {
@@ -30,4 +30,8 @@ export function givenHighPrecisionMoneyProps() {
     amount: 19.9999,
     currency: MoneyCurrencyValue.USD,
   };
+}
+
+export function givenValidMoney() {
+  return Money.create(givenValidMoneyProps()).getOrThrow();
 }

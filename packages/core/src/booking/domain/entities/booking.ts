@@ -46,7 +46,7 @@ export class Booking extends AggregateRoot {
     }
 
     // Logic Rules: totalPrice must be a positive number.
-    if (typeof props.totalPrice !== "number" || props.totalPrice <= 0) {
+    if (!(props.totalPrice instanceof Money)) {
       return Either.left(new BookingPriceError());
     }
 

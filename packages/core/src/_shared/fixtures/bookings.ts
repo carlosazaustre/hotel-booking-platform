@@ -1,7 +1,8 @@
 import { BookingId } from "../../booking/domain/value-objects/booking-id";
 import { BookingStatus } from "../../booking/domain/value-objects/booking-status";
 import { DateRange } from "../../booking/domain/value-objects/date-range";
-import { givenValidRoomIds, givenValidUserId } from "../fixtures";
+import { givenValidMoney, givenValidRoomIds, givenValidUserId } from "../fixtures";
+import { Money, MoneyCurrencyValue } from "../value-objects/money";
 
 // Value Objects test builders for Booking Domain
 export function givenValidBookingId(uuid?: string): BookingId {
@@ -18,13 +19,15 @@ export function givenValidDateRange(): DateRange {
 
 // biome-ignore lint/suspicious/noExplicitAny: <It is a test fixture, using any is acceptable>
 export function givenValidBookingProps(overrides: Partial<any> = {}) {
+  const validMoney = givenValidMoney();
+
   return {
     id: givenValidBookingId(),
     guestId: givenValidUserId(),
     roomIds: givenValidRoomIds(),
     dateRange: givenValidDateRange(),
     status: givenValidBookingStatus(),
-    totalPrice: 300,
+    totalPrice: validMoney, // Pass the Money value object directly
     ...overrides,
   };
 }
@@ -39,6 +42,6 @@ export function givenBookingPropsWithNoRooms() {
 export function givenBookingPropsWithZeroTotalPrice() {
   return {
     ...givenValidBookingProps(),
-    totalPrice: 0,
+    totalPrice: Money.create({ amount: 0, currency: MoneyCurrencyValue.USD }).getOrThrow(),
   };
 }
