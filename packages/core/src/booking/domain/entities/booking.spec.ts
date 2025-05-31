@@ -4,7 +4,7 @@ import {
   givenValidBookingId,
   givenValidBookingProps,
 } from "../../../_shared/fixtures";
-import type { BookingCreatedEvent } from "../events/booking-created.event";
+import type { BookingCreatedEvent } from "../events/booking-events";
 import { Booking } from "./booking";
 
 describe("Booking", () => {

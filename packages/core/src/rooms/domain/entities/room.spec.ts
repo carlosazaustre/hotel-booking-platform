@@ -1,8 +1,8 @@
 import { givenValidRoomProps } from "../../../_shared/fixtures";
+import { Money, MoneyCurrencyValue } from "../../../_shared/value-objects/money";
 import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
 import { RoomStatusChangedEvent } from "../events/room-status-changed.event";
 import { Capacity } from "../value-objects/capacity";
-import { Price } from "../value-objects/price";
 import { RoomId } from "../value-objects/room-id";
 import { RoomStatus, RoomStatusValue } from "../value-objects/room-status";
 import { RoomType } from "../value-objects/room-type";
@@ -302,7 +302,7 @@ describe("Room", () => {
       const result2 = Room.create({
         ...givenValidRoomProps(),
         id: room1.id, // Same ID
-        price: Price.create(200).getOrThrow(), // Different price
+        price: Money.create({ amount: 200, currency: MoneyCurrencyValue.USD }).getOrThrow(), // Different price
       });
       const room2 = result2.getOrThrow();
 
@@ -316,7 +316,7 @@ describe("Room", () => {
       const room2 = Room.create({
         ...givenValidRoomProps(),
         id: RoomId.generate().getOrThrow(), // Different ID
-        price: Price.create(200).getOrThrow(), // Different price
+        price: Money.create({ amount: 200, currency: MoneyCurrencyValue.USD }).getOrThrow(), // Different price
       }).getOrThrow();
 
       // When & Then
@@ -331,7 +331,7 @@ describe("Room", () => {
       // When
       const result = room.toString();
       // Then
-      expect(result).toBe("Room 101A (double) - Price: 99.25 - Capacity: 2 - Status: available");
+      expect(result).toBe("Room 101A (double) - Price: 99.25 USD - Capacity: 2 - Status: available");
     });
 
     it("should reflect current status in string representation", () => {

@@ -1,10 +1,10 @@
 import type { RoomProps } from "../../rooms/domain/entities/room";
 import { Capacity } from "../../rooms/domain/value-objects/capacity";
-import { Price } from "../../rooms/domain/value-objects/price";
 import { RoomId } from "../../rooms/domain/value-objects/room-id";
 import { RoomNumber } from "../../rooms/domain/value-objects/room-number";
 import { RoomStatus } from "../../rooms/domain/value-objects/room-status";
 import { RoomType } from "../../rooms/domain/value-objects/room-type";
+import { Money, MoneyCurrencyValue } from "../value-objects/money";
 import {
   givenAnotherValidUuid,
   givenValidCapacityNumber,
@@ -55,8 +55,8 @@ export function givenSuiteRoomType(): RoomType {
   return RoomType.create("suite").getOrThrow();
 }
 
-export function givenValidRoomPrice(price?: number): Price {
-  return Price.create(price || givenValidPrice()).getOrThrow();
+export function givenValidRoomPrice(amount?: number): Money {
+  return Money.create({ amount: amount || givenValidPrice(), currency: MoneyCurrencyValue.USD }).getOrThrow();
 }
 
 export function givenValidCapacity(capacity?: number): Capacity {
@@ -83,7 +83,7 @@ export interface RoomPropsOverrides {
   id?: RoomId;
   number?: RoomNumber;
   type?: RoomType;
-  price?: Price;
+  price?: Money;
   capacity?: Capacity;
   status?: RoomStatus;
 }
@@ -112,7 +112,7 @@ export function givenDoubleRoomProps(overrides: RoomPropsOverrides = {}): RoomPr
   return givenValidRoomProps({
     type: givenDoubleRoomType(),
     capacity: givenValidCapacity(2),
-    price: givenValidRoomPrice(99.99),
+    price: givenValidRoomPrice(199.99),
     ...overrides,
   });
 }
