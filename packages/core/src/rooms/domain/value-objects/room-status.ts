@@ -10,7 +10,7 @@ export enum RoomStatusValue {
 }
 
 export class RoomStatus extends ValueObject<RoomStatusValue> {
-  private static readonly VALID_STATUSES = Object.values(RoomStatusValue);
+  private static readonly VALID_STATUSES: string[] = Object.values(RoomStatusValue);
 
   private constructor(value: RoomStatusValue) {
     super(value);

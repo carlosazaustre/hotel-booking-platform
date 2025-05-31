@@ -3,3 +3,4 @@ export * from "./primitives";
 export * from "./id";
 export * from "./users";
 export * from "./rooms";
+export * from "./bookings";

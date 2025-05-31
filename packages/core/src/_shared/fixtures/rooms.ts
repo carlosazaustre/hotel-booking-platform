@@ -21,6 +21,11 @@ import {
 export function givenValidRoomId(uuid?: string): RoomId {
   return RoomId.generate(uuid || givenValidUuid()).getOrThrow();
 }
+export function givenValidRoomIds(): RoomId[] {
+  return Array(3)
+    .fill(null)
+    .map(() => givenValidRoomId());
+}
 
 export function givenAnotherRoomId(uuid?: string): RoomId {
   return RoomId.generate(uuid || givenAnotherValidUuid()).getOrThrow();
