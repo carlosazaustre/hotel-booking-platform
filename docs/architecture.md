@@ -1,202 +1,227 @@
-# Hotel Booking Platform
+# Arquitectura del Sistema - Hotel Booking Platform
 
-## Ubiquitous Language, Domain Context & Business Rules
-## Índice
+## Tabla de Contenidos
 
-1. [Visión General del Producto](#1-visión-general-del-producto)
-2. [Actores Principales y Roles](#2-actores-principales-y-roles)
-3. [Ubiquitous Language (Lenguaje ubicuo)](#3-ubiquitous-language-lenguaje-ubicuo)
-4. [Reglas de negocio y lógica clave (Business Rules)](#4-reglas-de-negocio-y-lógica-clave-business-rules)
-  - [User & Auth](#user--auth)
-  - [Room & Availability](#room--availability)
-  - [Booking](#booking)
-  - [Payment](#payment)
-  - [Admin & Backoffice](#admin--backoffice)
-  - [Seguridad & Integridad](#seguridad--integridad)
-5. [Casos de uso clave (User Stories de referencia)](#5-casos-de-uso-clave-user-stories-de-referencia)
-6. [Diagrama de clases básico (UML simplificado)](#6-diagrama-de-clases-básico-uml-simplificado)
-7. [Value Objects y reglas de validación iniciales](#7-value-objects-y-reglas-de-validación-iniciales)
-8. [Otras consideraciones](#8-otras-consideraciones)
-9. [Ejemplo de flujo de reserva (Happy path)](#9-ejemplo-de-flujo-de-reserva-happy-path)
+1. [Visión General](#visión-general)
+2. [Principios Arquitectónicos](#principios-arquitectónicos)
+3. [Bounded Contexts](#bounded-contexts)
+4. [Estructura de Capas](#estructura-de-capas)
+5. [Patrones y Prácticas](#patrones-y-prácticas)
+6. [Flujo de Datos](#flujo-de-datos)
+7. [Decisiones Técnicas](#decisiones-técnicas)
 
----
-### 1. Visión General del Producto
+## Visión General
 
-**Hotel Booking Platform** es una plataforma SaaS que permite a usuarios particulares reservar habitaciones en uno o varios hoteles gestionados por administradores, realizar pagos online y visualizar/modificar sus reservas.
-
-Los administradores disponen de un panel backoffice donde gestionan habitaciones, disponibilidad, reservas, pagos y usuarios.
-
-El sistema cuenta además con una API REST pública para futuras integraciones (por ejemplo, canales de reservas externas).
-
----
-
-### 2. Actores Principales y Roles
-
-| Actor          | Descripción                                                                                    |
-| -------------- | ---------------------------------------------------------------------------------------------- |
-| **Guest**      | Usuario final, particular, que puede buscar habitaciones, registrarse, reservar y pagar online |
-| **Admin**      | Usuario de backoffice; gestiona habitaciones, usuarios, reservas y ve informes/pagos           |
-| **Owner**      | (Opcional, para multi-hotel) Propietario del hotel que puede consultar métricas y facturación  |
-| **API Client** | Sistema externo integrado vía API (agencias, partners)                                         |
-
----
-
-### 3. Ubiquitous Language (Lenguaje ubicuo)
-
-Aquí se definen los términos y conceptos clave, que deben ser usados de forma consistente por TODO el equipo (tanto técnicos como de negocio):
-
-* **User:** Cualquier persona con cuenta en el sistema (Guest o Admin).
-* **Guest:** Usuario final que puede reservar habitaciones.
-* **Admin:** Usuario interno del hotel con permisos administrativos.
-* **Room:** Espacio individual que puede reservarse; tiene atributos como número, tipo, capacidad, amenities, precio, disponibilidad.
-* **RoomType:** Clasificación de habitaciones (ej: Individual, Doble, Suite, etc.).
-* **Booking:** Reserva realizada por un Guest para una o varias habitaciones, en un periodo de tiempo concreto.
-* **BookingStatus:** Estado de una reserva (Pending, Confirmed, Cancelled, CheckedIn, CheckedOut).
-* **Payment:** Transacción asociada a una Booking, puede estar pendiente, completada, fallida, reembolsada.
-* **Availability:** Estado de una Room en un periodo concreto (disponible/no disponible).
-* **CheckIn/CheckOut:** Fechas/hitos de entrada y salida de la habitación.
-* **Amenity:** Característica o extra de una Room (wifi, parking, desayuno, etc.).
-* **Price:** Valor monetario de una Room para un periodo concreto (puede variar según fechas).
-* **CancellationPolicy:** Reglas sobre cuándo y cómo se puede cancelar una reserva.
-* **Invoice:** Documento de facturación emitido al completar un pago.
-* **PaymentProvider:** Servicio externo que procesa pagos (ej: Stripe).
-* **AuthProvider:** Servicio externo de autenticación (ej: Clerk).
-* **Promotion:** Descuento aplicable bajo ciertas condiciones.
-* **API Key:** Credencial de acceso para API externa.
-
----
-
-### 4. Reglas de negocio y lógica clave (Business Rules)
-
-#### **User & Auth**
-
-* Un User debe registrarse con un email único y contraseña segura (mínimo 8 caracteres, al menos una mayúscula y un número).
-* Los Admins sólo pueden ser creados por otros Admins con permisos.
-* El login y registro se gestiona mediante un AuthProvider externo (Clerk).
-
-#### **Room & Availability**
-
-* Una Room debe tener número identificador único dentro de cada hotel.
-* El RoomType determina la capacidad máxima de huéspedes.
-* Una Room puede tener múltiples amenities asociados.
-* La disponibilidad se gestiona por fecha (no se puede reservar una habitación ya ocupada).
-* El precio puede variar según la temporada (alta/baja, eventos, etc.).
-
-#### **Booking**
-
-* Un Guest puede reservar una o más Rooms para un rango de fechas (check-in/check-out).
-* No se pueden solapar reservas de la misma Room en fechas coincidentes.
-* Al crear una Booking, su estado inicial es `Pending` hasta que el Payment sea `Completed`.
-* Si el Payment falla o expira, la Booking pasa a `Cancelled` automáticamente.
-* Un Guest puede cancelar su Booking bajo la `CancellationPolicy` vigente.
-* El estado de Booking evoluciona: Pending → Confirmed → CheckedIn → CheckedOut o Cancelled.
-
-#### **Payment**
-
-* Cada Booking tiene asociada al menos una transacción Payment.
-* El Payment se procesa mediante Stripe; puede tener estado: Pending, Completed, Failed, Refunded.
-* Al completar el pago, la Booking pasa a Confirmed.
-* Si la Booking es Cancelled antes de la fecha de check-in y cumple condiciones de la `CancellationPolicy`, puede emitirse un Refund.
-* El sistema debe registrar el identificador de la transacción Stripe para cada Payment.
-
-#### **Admin & Backoffice**
-
-* Los Admins pueden ver y gestionar todas las Bookings, Rooms, Users y Payments.
-* Los Admins pueden crear, editar y desactivar Rooms.
-* Los Admins pueden ver informes de ocupación, ingresos, pagos fallidos, etc.
-
-#### **Seguridad & Integridad**
-
-* Todas las acciones administrativas requieren autenticación y autorización.
-* Los endpoints de la API deben protegerse (autenticación JWT + roles).
-* El sistema debe registrar eventos críticos (login, reservas, pagos, cambios de estado).
-
----
-
-### 5. Casos de uso clave (User Stories de referencia)
-
-* Como Guest, quiero buscar habitaciones disponibles para unas fechas y ver precios y amenities.
-* Como Guest, quiero registrarme, iniciar sesión, crear/cancelar mis reservas y gestionar mis pagos.
-* Como Guest, quiero recibir confirmación por email de mi reserva y notificaciones relevantes.
-* Como Admin, quiero gestionar el catálogo de habitaciones, su disponibilidad y precios.
-* Como Admin, quiero consultar, filtrar y exportar el histórico de reservas y pagos.
-* Como Admin, quiero emitir reembolsos según las políticas de cancelación.
-* Como API Client, quiero consultar disponibilidad y crear reservas de forma programática.
-
----
-
-### 6. Diagrama de clases básico (UML simplificado)
+Hotel Booking Platform implementa Clean Architecture con Domain-Driven Design, organizando el código en módulos verticales que encapsulan toda la funcionalidad relacionada con un contexto de negocio específico.
 
 ```mermaid
-classDiagram
-  class User {
-    +UUID id
-    +string name
-    +string email
-    +Password password
-    +UserRole role
-  }
-  
-  class Room {
-    +UUID id
-    +string number
-    +RoomType type
-    +Money price
-    +number capacity
-    +Amenity[] amenities
-  }
-  
-  class Booking {
-    +UUID id
-    +UUID guestId
-    +UUID[] roomIds
-    +BookingStatus status
-    +Date checkIn
-    +Date checkOut
-    +UUID paymentId
-  }
-  
-  class Payment {
-    +UUID id
-    +UUID bookingId
-    +Money amount
-    +PaymentStatus status
-    +string stripeId
-  }
-  
-  User "1" o-- "*" Room : manages
-  User "1" --> "0..*" Booking : creates
-  Booking "1" --> "1" Payment : has
+graph TB
+    subgraph "Presentation Layer"
+        API[REST API]
+        WEB[Web App]
+        ADMIN[Admin Panel]
+    end
+    
+    subgraph "Application Layer"
+        UC[Use Cases]
+        AS[Application Services]
+    end
+    
+    subgraph "Domain Layer"
+        E[Entities]
+        VO[Value Objects]
+        DS[Domain Services]
+        DE[Domain Events]
+    end
+    
+    subgraph "Infrastructure Layer"
+        DB[(MongoDB)]
+        EXT[External Services]
+        REPO[Repositories]
+    end
+    
+    API --> UC
+    WEB --> UC
+    ADMIN --> UC
+    UC --> E
+    UC --> DS
+    E --> VO
+    DS --> DE
+    UC --> REPO
+    REPO --> DB
+    AS --> EXT
 ```
 
-### 7. Value Objects y reglas de validación iniciales
+## Principios Arquitectónicos
 
-* **Email:** formato válido, único, normalizado (lowercase), no puede cambiarse tras el registro.
-* **Password:** mínimo 8 caracteres, al menos una mayúscula, una minúscula y un número, se almacena hasheada.
-* **Money:** cantidad mayor a 0, dos decimales, siempre con currency (EUR, USD, etc.).
-* **DateRange:** check-in < check-out, fechas no pasadas.
+### 1. Dependency Rule
+Las dependencias solo pueden apuntar hacia adentro. Las capas internas no conocen las externas.
+
+### 2. Screaming Architecture
+La estructura de carpetas refleja el dominio del negocio, no los detalles técnicos.
+
+### 3. Ports and Adapters
+Interfaces definidas en el dominio, implementaciones en infraestructura.
+
+### 4. Single Responsibility
+Cada módulo, clase y función tiene una única razón para cambiar.
+
+## Bounded Contexts
+
+### Users Context
+Gestión de usuarios, autenticación y autorización.
+
+**Agregados**:
+- User (Aggregate Root)
+
+**Value Objects**:
+- Email, Password, UserName, UserRole
+
+**Eventos**:
+- UserCreatedEvent, PasswordChangedEvent, ProfileUpdatedEvent
+
+### Rooms Context
+Gestión del inventario de habitaciones.
+
+**Agregados**:
+- Room (Aggregate Root)
+
+**Value Objects**:
+- RoomNumber, RoomType, Capacity, RoomStatus
+
+**Eventos**:
+- RoomCreatedEvent, RoomStatusChangedEvent
+
+### Booking Context
+Core del negocio - gestión de reservas.
+
+**Agregados**:
+- Booking (Aggregate Root)
+
+**Value Objects**:
+- BookingId, BookingStatus, DateRange
+
+**Servicios de Dominio**:
+- AvailabilityService
+
+**Eventos**:
+- BookingCreatedEvent, BookingConfirmedEvent, BookingCancelledEvent
+
+### Payments Context
+Procesamiento de pagos y transacciones.
+
+**Agregados**:
+- Payment (Aggregate Root)
+
+**Value Objects**:
+- PaymentId, PaymentStatus, TransactionReference
+
+**Integración**:
+- Stripe Adapter
+
+## Estructura de Capas
+
+### Domain Layer
+Contiene la lógica de negocio pura:
+- **Entities**: Objetos con identidad y comportamiento
+- **Value Objects**: Objetos inmutables definidos por sus valores
+- **Domain Services**: Lógica que no pertenece a una entidad específica
+- **Domain Events**: Eventos que ocurren en el dominio
+- **Repository Interfaces**: Contratos para persistencia
+
+### Application Layer
+Orquesta casos de uso:
+- **Use Cases**: Flujos de negocio específicos
+- **DTOs**: Objetos de transferencia de datos
+- **Application Services**: Servicios de orquestación
+- **Port Interfaces**: Contratos para servicios externos
+
+### Infrastructure Layer
+Implementaciones técnicas:
+- **Repositories**: Implementaciones de persistencia
+- **External Adapters**: Integraciones (Stripe, Clerk)
+- **Mappers**: Conversión entre modelos
+
+### Presentation Layer
+Puntos de entrada al sistema:
+- **Controllers**: Manejo de requests HTTP
+- **Validators**: Validación de entrada
+- **Presenters**: Formateo de respuestas
+
+## Patrones y Prácticas
+
+### Repository Pattern
+```typescript
+// Dominio define la interfaz
+interface UserRepository {
+  save(user: User): Promise<void>
+  findById(id: UserId): Promise<User | null>
+}
+
+// Infraestructura la implementa
+class MongoUserRepository implements UserRepository {
+  // Implementación específica de MongoDB
+}
+```
+
+### Either Pattern para Manejo de Errores
+```typescript
+type Either<L, R> = Left<L> | Right<R>
+
+// Uso en casos de uso
+async execute(input: CreateUserDTO): Promise<Either<DomainError[], UserDTO>> {
+  // Retorna Left para errores, Right para éxito
+}
+```
+
+### Factory Pattern
+```typescript
+class UserFactory {
+  static create(props: UserProps): Either<ValidationError, User> {
+    // Validación y creación
+  }
+}
+```
+
+### Event Sourcing (Parcial)
+Los agregados emiten eventos de dominio que pueden ser procesados de forma asíncrona.
+
+## Flujo de Datos
+
+1. **Request**: Llega a un controller en la capa de presentación
+2. **Validación**: Se valida la entrada y se convierte a DTO
+3. **Use Case**: Se ejecuta el caso de uso correspondiente
+4. **Domain Logic**: Se aplican las reglas de negocio
+5. **Persistencia**: Se guardan los cambios a través del repositorio
+6. **Response**: Se formatea y retorna la respuesta
+
+## Decisiones Técnicas
+
+### TypeScript
+- Type safety en tiempo de compilación
+- Mejor documentación del código
+- Refactoring más seguro
+
+### MongoDB
+- Flexibilidad en el modelo de datos
+- Escalabilidad horizontal
+- Buen soporte para event sourcing
+
+### Monorepo con npm workspaces
+- Compartir código entre aplicaciones
+- Versionado unificado
+- Desarrollo más ágil
+
+### Vitest
+- Compatibilidad con Jest
+- Mejor performance
+- Soporte nativo de TypeScript
+
+### Biome
+- Linting y formateo en una herramienta
+- Más rápido que ESLint + Prettier
+- Configuración mínima
 
 ---
 
-### 8. Otras consideraciones
-
-* **Internacionalización:** Los textos del sistema deben estar preparados para multi-idioma en la webapp.
-* **Escalabilidad:** El modelo debe soportar varios hoteles, aunque inicialmente sea para uno solo.
-* **Integración:** La API pública se diseña para facilitar la integración con otros canales (tours, agencias).
-
----
-
-### 9. Ejemplo de flujo de reserva (Happy path)
-
-1. Guest busca habitaciones y elige fechas.
-2. Sistema muestra habitaciones disponibles y precios.
-3. Guest selecciona Room(s), introduce datos y realiza el pago.
-4. El Payment se procesa con Stripe.
-5. Si el pago es correcto, se confirma la Booking y se notifica al Guest.
-6. Admin ve la reserva y puede gestionar el check-in/out desde el backoffice.
-
----
-
-Última actualización: Mayo 2025
-
-> 📄 **Este documento debe revisarse y mantenerse actualizado cuando evolucione el negocio o el producto.**
+**Última actualización**: Mayo 2025
