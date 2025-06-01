@@ -7,7 +7,7 @@ import type { RoomId } from "../../../rooms/domain/value-objects/room-id";
 import { BookingRoomNotFoundError, InvalidBookingRoomError } from "../errors/invalid-booking-room.error";
 import { BookingEmptyRooms, BookingPriceError } from "../errors/invalid-booking.error";
 import { BookingCreatedEvent, BookingRoomAddedEvent, BookingRoomRemovedEvent } from "../events/booking-events";
-import type { BookingId } from "../value-objects/booking-id";
+import { BookingId } from "../value-objects/booking-id";
 import type { BookingStatus } from "../value-objects/booking-status";
 import type { DateRange } from "../value-objects/date-range";
 
@@ -26,7 +26,7 @@ import type { DateRange } from "../value-objects/date-range";
 export type GuestId = Id;
 
 export interface BookingProps {
-  id: BookingId;
+  id?: BookingId; // Optional for creation, will be generated if not provided
   guestId: GuestId;
   dateRange: DateRange;
   status: BookingStatus;
@@ -62,8 +62,9 @@ export class Booking extends AggregateRoot {
       return Either.left(new BookingPriceError());
     }
 
+    const bookingId = props.id || BookingId.generate().getOrThrow();
     const booking = new Booking(
-      props.id,
+      bookingId,
       props.guestId,
       props.roomIds,
       props.dateRange,

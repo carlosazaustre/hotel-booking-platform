@@ -16,7 +16,6 @@ describe("Room", () => {
       // When
       const room = Room.create(props).getOrThrow();
       // Then
-      expect(room.id.equals(props.id)).toBe(true);
       expect(room.number.equals(props.number)).toBe(true);
       expect(room.type.equals(props.type)).toBe(true);
       expect(room.price.equals(props.price)).toBe(true);

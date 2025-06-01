@@ -6,7 +6,7 @@ import { InvalidUserRoleError } from "../errors/invalid-user-role.error";
 import { UserRegisteredDomainEvent } from "../events/user-registered.event";
 import type { Email } from "../value-objects/email";
 import type { Password } from "../value-objects/password";
-import type { UserId } from "../value-objects/user-id";
+import { UserId } from "../value-objects/user-id";
 
 /**
  * User entity representing a system user.
@@ -24,7 +24,7 @@ import type { UserId } from "../value-objects/user-id";
 export type UserRole = "guest" | "admin";
 
 export interface UserProps {
-  id: UserId;
+  id?: UserId; // Optional for creation, will be generated if not provided
   name: string;
   email: Email;
   password: Password;
@@ -57,7 +57,8 @@ export class User extends AggregateRoot {
       return Either.left(errors);
     }
 
-    const user = new User(props.id, props.name, props.email, props.password, props.role);
+    const userId = props.id || UserId.generate().getOrThrow();
+    const user = new User(userId, props.name, props.email, props.password, props.role);
 
     user.addDomainEvent(new UserRegisteredDomainEvent(user.id, user.email, user.role));
     return Either.right(user);

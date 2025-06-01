@@ -25,7 +25,7 @@ export interface UserRepository {
    * Removes (soft/hard) an user by its ID.
    * @returns true if the user existed and was removed, false otherwise.
    */
-  removeById(userId: UserId): Promise<boolean>;
+  deleteById(userId: UserId): Promise<boolean>;
 
   /**
    * Retrieves all users.

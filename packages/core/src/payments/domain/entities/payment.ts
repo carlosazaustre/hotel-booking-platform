@@ -9,7 +9,7 @@ import { PaymentCompletedEvent } from "../events/payment-completed.event";
 import { PaymentCreatedEvent } from "../events/payment-created.event";
 import { PaymentFailedEvent } from "../events/payment-failed.event";
 import { PaymentRefundedEvent } from "../events/payment-refunded.event";
-import type { PaymentId } from "../value-objects/payment-id";
+import { PaymentId } from "../value-objects/payment-id";
 import { PaymentStatus } from "../value-objects/payment-status";
 import type { Provider } from "../value-objects/provider";
 
@@ -28,7 +28,7 @@ import type { Provider } from "../value-objects/provider";
  */
 
 export interface PaymentProps {
-  id: PaymentId;
+  id?: PaymentId; // Optional for creation, will be generated if not provided
   bookingId: BookingId;
   userId: UserId;
   provider: Provider;
@@ -58,43 +58,31 @@ export class Payment extends AggregateRoot {
   }
 
   static create(props: PaymentProps): Either<ValidationError, Payment> {
-    const {
-      id,
-      bookingId,
-      userId,
-      provider,
-      providerTransactionId,
-      amount,
-      createdAt,
-      completedAt,
-      failedAt,
-      refundedAt,
-    } = props;
-
-    if (!amount) {
+    if (!props.amount) {
       return Either.left(new InvalidPaymentAmountError());
     }
 
-    if (!id || !bookingId || !userId || !provider) {
+    if (!props.bookingId || !props.userId || !props.provider) {
       return Either.left(new RequiredPaymentPropertiesError());
     }
 
     const status = PaymentStatus.pending();
+    const paymentId = props.id || PaymentId.generate().getOrThrow();
     const validPayment = new Payment(
-      id,
-      bookingId,
-      userId,
-      amount,
+      paymentId,
+      props.bookingId,
+      props.userId,
+      props.amount,
       status,
-      provider,
-      providerTransactionId,
-      createdAt,
-      completedAt,
-      failedAt,
-      refundedAt,
+      props.provider,
+      props.providerTransactionId,
+      props.createdAt,
+      props.completedAt,
+      props.failedAt,
+      props.refundedAt,
     );
 
-    validPayment.addDomainEvent(new PaymentCreatedEvent(id, userId, amount));
+    validPayment.addDomainEvent(new PaymentCreatedEvent(paymentId, props.userId, props.amount));
     return Either.right(validPayment);
   }
 
