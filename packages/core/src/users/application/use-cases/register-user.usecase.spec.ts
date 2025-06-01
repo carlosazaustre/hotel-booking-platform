@@ -21,7 +21,7 @@ describe("RegisterUserUseCase", () => {
     const validEmail = givenValidEmail();
     const dto = {
       email: validEmail.toString(),
-      password: "Password123", // Usar una contraseña válida
+      password: "Password123",
       name: "John Doe",
       role: "guest" as const, // Cambio aquí: usar 'as const' para mejor type safety
     };
