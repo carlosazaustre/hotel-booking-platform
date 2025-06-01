@@ -1,4 +1,4 @@
-import type { BookingId } from "../../../booking/domain/value-objects/booking-id";
+import type { BookingId } from "../../../bookings/domain/value-objects/booking-id";
 import type { UserId } from "../../../users/domain/value-objects/user-id";
 import type { Payment } from "../entities/payment";
 import type { PaymentId } from "../value-objects/payment-id";

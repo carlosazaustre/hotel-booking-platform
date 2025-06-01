@@ -1,5 +1,5 @@
 import type { Money } from "../../_shared/value-objects/money";
-import type { BookingId } from "../../booking/domain/value-objects/booking-id";
+import type { BookingId } from "../../bookings/domain/value-objects/booking-id";
 import { PaymentId } from "../../payments/domain/value-objects/payment-id";
 import { PaymentStatus } from "../../payments/domain/value-objects/payment-status";
 import { Provider } from "../../payments/domain/value-objects/provider";

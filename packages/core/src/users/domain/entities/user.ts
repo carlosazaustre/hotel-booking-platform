@@ -8,6 +8,19 @@ import type { Email } from "../value-objects/email";
 import type { Password } from "../value-objects/password";
 import type { UserId } from "../value-objects/user-id";
 
+/**
+ * User entity representing a system user.
+ * Rules:
+ * 1. A user must have a unique ID.
+ * 2. A user must have a valid name.
+ * 3. A user must have a valid email.
+ * 4. A user must have a valid password.
+ * 5. A user can have a role (e.g., guest, admin).
+ * 6. A user can be created with a name, email, password, and role.
+ * 7. A user can be registered, emitting a UserRegisteredDomainEvent.
+ * 8. A user can be compared for equality based on their ID.
+ */
+
 export type UserRole = "guest" | "admin";
 
 export interface UserProps {

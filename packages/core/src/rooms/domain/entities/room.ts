@@ -11,6 +11,18 @@ import type { RoomNumber } from "../value-objects/room-number";
 import { RoomStatus, RoomStatusValue } from "../value-objects/room-status";
 import type { RoomType, RoomTypeValue } from "../value-objects/room-type";
 
+/**
+ * Room entity representing a hotel room.
+ * Rules:
+ * 1. A room must have a valid type and capacity.
+ * 2. A room's capacity must not exceed the maximum allowed for its type.
+ * 3. A room can have a status (e.g., available, occupied, maintenance).
+ * 4. A room can be marked as occupied, available, or for maintenance.
+ * 5. A room can be created with a specific number, type, price, and capacity.
+ * 6. A room can be marked for maintenance with an optional reason.
+ * 7. A room's status can change, and events are emitted for status changes.
+ */
+
 export interface RoomProps {
   id: RoomId;
   number: RoomNumber;

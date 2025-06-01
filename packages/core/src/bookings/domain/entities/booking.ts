@@ -11,6 +11,18 @@ import type { BookingId } from "../value-objects/booking-id";
 import type { BookingStatus } from "../value-objects/booking-status";
 import type { DateRange } from "../value-objects/date-range";
 
+/**`
+ * Booking entity representing a reservation made by a guest.
+ * Rules:
+ * 1. A booking must have at least one room.
+ * 2. A booking must have a valid total price.
+ * 3. A booking can have a status (e.g., confirmed, cancelled).
+ * 4. A booking can have a date range.
+ * 5. A booking can have multiple rooms associated with it.
+ * 6. A booking can add or remove rooms, updating the total price accordingly.
+ * 7. A booking can only add a room if it is not already included.
+ */
+
 export type GuestId = Id;
 
 export interface BookingProps {
@@ -78,13 +90,13 @@ export class Booking extends AggregateRoot {
 
     this._roomIds.push(roomId);
     const { amount, currency } = this._totalPrice;
-
     const result = Money.create({ amount: amount + roomPrice.amount, currency });
+
     if (result.isLeft()) {
       return Either.left(new BookingPriceError());
     }
-    this._totalPrice = result.getRight();
 
+    this._totalPrice = result.getRight();
     this.addDomainEvent(new BookingRoomAddedEvent(this.id, roomId));
     return Either.right(undefined);
   }
@@ -100,6 +112,7 @@ export class Booking extends AggregateRoot {
       amount: this._totalPrice.amount - roomPrice.amount,
       currency: this._totalPrice.currency,
     });
+
     if (result.isLeft()) {
       return Either.left(new BookingPriceError());
     }

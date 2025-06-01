@@ -2,7 +2,7 @@ import { AggregateRoot } from "../../../_shared/domain/aggregate-root";
 import { Either } from "../../../_shared/domain/either";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
 import type { Money } from "../../../_shared/value-objects/money";
-import type { BookingId } from "../../../booking/domain/value-objects/booking-id";
+import type { BookingId } from "../../../bookings/domain/value-objects/booking-id";
 import type { UserId } from "../../../users/domain/value-objects/user-id";
 import { InvalidPaymentAmountError, RequiredPaymentPropertiesError } from "../errors/invalid-payment.error";
 import { PaymentCompletedEvent } from "../events/payment-completed.event";
@@ -12,6 +12,20 @@ import { PaymentRefundedEvent } from "../events/payment-refunded.event";
 import type { PaymentId } from "../value-objects/payment-id";
 import { PaymentStatus } from "../value-objects/payment-status";
 import type { Provider } from "../value-objects/provider";
+
+/**
+ * Payment entity representing a financial transaction related to a booking.
+ * Rules:
+ * 1. A payment must have a valid amount.
+ * 2. A payment must be associated with a booking and a user.
+ * 3. A payment can have a provider and an optional transaction ID.
+ * 4. A payment can have different statuses: pending, paid, failed, refunded.
+ * 5. A payment must have 'pending' status when created.
+ * 6. A payment can be marked as completed, failed, or refunded.
+ * 7. A payment can only be marked as completed if it is currently pending.
+ * 8. A payment can only be marked as failed if it is currently pending.
+ * 9. A payment can only be refunded if it is currently paid.
+ */
 
 export interface PaymentProps {
   id: PaymentId;

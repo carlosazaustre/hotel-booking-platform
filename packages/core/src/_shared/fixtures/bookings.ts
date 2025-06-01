@@ -1,6 +1,6 @@
-import { BookingId } from "../../booking/domain/value-objects/booking-id";
-import { BookingStatus } from "../../booking/domain/value-objects/booking-status";
-import { DateRange } from "../../booking/domain/value-objects/date-range";
+import { BookingId } from "../../bookings/domain/value-objects/booking-id";
+import { BookingStatus } from "../../bookings/domain/value-objects/booking-status";
+import { DateRange } from "../../bookings/domain/value-objects/date-range";
 import { givenValidMoney, givenValidRoomIds, givenValidUserId } from "../fixtures";
 import { Money, MoneyCurrencyValue } from "../value-objects/money";
 
