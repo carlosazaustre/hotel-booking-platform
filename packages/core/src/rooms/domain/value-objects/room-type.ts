@@ -5,9 +5,16 @@ import { InvalidRoomTypeError, RoomTypeRequiredError } from "../errors/invalid-r
 
 export type RoomTypeValue = "single" | "double" | "suite" | "triple" | "quad" | "family";
 
-const ALLOWED_ROOM_TYPES: RoomTypeValue[] = ["single", "double", "suite", "triple", "quad", "family"];
-
 export class RoomType extends ValueObject<string> {
+  private static readonly ALLOWED_ROOM_TYPES = [
+    "single",
+    "double",
+    "suite",
+    "triple",
+    "quad",
+    "family",
+  ] as RoomTypeValue[];
+
   private constructor(value: string) {
     super(value);
   }
@@ -18,7 +25,7 @@ export class RoomType extends ValueObject<string> {
     }
 
     const normalized = type.trim().toLowerCase();
-    if (!ALLOWED_ROOM_TYPES.includes(normalized as RoomTypeValue)) {
+    if (!RoomType.ALLOWED_ROOM_TYPES.includes(normalized as RoomTypeValue)) {
       return Either.left(new InvalidRoomTypeError());
     }
 
