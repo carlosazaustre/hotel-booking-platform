@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## 1.7.0 (2025-06-01)
+
+
+### Features
+
+* **devcontainer:** add initial devcontainer configuration for Node.js and TypeScript ([7fed056](https://github.com/carlosazaustre/hotel-booking-platform/commit/7fed0567af9ceb1b5e2d5d865b8b389b791eb5ea))
+* **devcontainer:** configure Dockerfile and devcontainer settings for Node.js and TypeScript ([54a66df](https://github.com/carlosazaustre/hotel-booking-platform/commit/54a66df4f851e4672eb934958f0c14714c48c642))
+* **users:** :wrench: add typescript config and central module to repo ([#1](https://github.com/carlosazaustre/hotel-booking-platform/issues/1)) ([6d4c7fb](https://github.com/carlosazaustre/hotel-booking-platform/commit/6d4c7fbbcaf0850b78f5319ac5353f0850117deb))
+
+
+### Documentation
+
+* actualizar README y agregar documento de arquitectura con índice y secciones clave ([eeff576](https://github.com/carlosazaustre/hotel-booking-platform/commit/eeff5764c0bf7aaafd5c7e1d36a2c0815aa75665))
+
 ## 1.6.0 (2025-06-01)
 
 
