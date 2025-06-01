@@ -1,10 +1,31 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## 1.6.0 (2025-06-01)
 
+
+### Features
+
+* **devcontainer:** add initial devcontainer configuration for Node.js and TypeScript ([7fed056](https://github.com/carlosazaustre/hotel-booking-platform/commit/7fed0567af9ceb1b5e2d5d865b8b389b791eb5ea))
+* **devcontainer:** configure Dockerfile and devcontainer settings for Node.js and TypeScript ([54a66df](https://github.com/carlosazaustre/hotel-booking-platform/commit/54a66df4f851e4672eb934958f0c14714c48c642))
+* **payments:** implement payment domain with entities, events, and validation ([948226b](https://github.com/carlosazaustre/hotel-booking-platform/commit/948226bdf407e2f5fcf8f5fa3bbfab39ed3dc80d))
+* **users:** :wrench: add typescript config and central module to repo ([#1](https://github.com/carlosazaustre/hotel-booking-platform/issues/1)) ([6d4c7fb](https://github.com/carlosazaustre/hotel-booking-platform/commit/6d4c7fbbcaf0850b78f5319ac5353f0850117deb))
+
+
+### Bug Fixes
+
+* **payments:** update payment status check to reflect 'paid' state ([611fdd5](https://github.com/carlosazaustre/hotel-booking-platform/commit/611fdd56cbd2c150d70c116dd9c5a2c1ebeec73c))
+
+
+### Documentation
+
+* actualizar README y agregar documento de arquitectura con índice y secciones clave ([eeff576](https://github.com/carlosazaustre/hotel-booking-platform/commit/eeff5764c0bf7aaafd5c7e1d36a2c0815aa75665))
+
+
+### Code Refactoring
+
+* **booking:** remove unused booking props fixture ([b5d6360](https://github.com/carlosazaustre/hotel-booking-platform/commit/b5d63603b5e3fbfb05f3a6a9f256b91559db6e27))
 
 ### [1.5.1](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.5.0...v1.5.1) (2025-05-31)
 
