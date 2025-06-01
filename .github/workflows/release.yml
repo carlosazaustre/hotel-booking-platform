@@ -31,11 +31,10 @@ jobs:
       - name: Generate changelog and release
         env:
           HUSKY: 0
-          CI: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          HUSKY=0 npm run release
+          npm run release
 
       - name: Push changes
         run: |
