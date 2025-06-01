@@ -1,8 +1,10 @@
 import { vi } from "vitest";
+import { givenInvalidUuid, givenValidUuid } from "../../../_shared/fixtures/primitives";
+import { givenValidUserId, givenValidUserProps } from "../../../_shared/fixtures/users";
+import { givenMockedUserRepository } from "../../../_shared/mocks/user-repository.mock";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
-import type { User } from "../../domain/entities/user";
+import { User } from "../../domain/entities/user";
 import type { UserRepository } from "../../domain/repositories/user-repository";
-import { UserId } from "../../domain/value-objects/user-id";
 import { GetUserByIdUseCase } from "./get-user-by-id.usecase";
 
 describe("GetUserByIdUseCase", () => {
@@ -10,24 +12,21 @@ describe("GetUserByIdUseCase", () => {
   let useCase: GetUserByIdUseCase;
 
   beforeEach(() => {
-    userRepository = {
-      findById: vi.fn(),
-      findByEmail: vi.fn(),
-      save: vi.fn(),
-      findAll: vi.fn(),
-      deleteById: vi.fn(),
-    } as unknown as UserRepository;
+    userRepository = givenMockedUserRepository();
     useCase = new GetUserByIdUseCase(userRepository);
   });
 
   it("should return a user by ID", async () => {
     // Given
-    const uuid = "123e4567-e89b-12d3-a456-426614174000";
-    const userId = UserId.generate(uuid).getOrThrow();
-    const user = { id: userId } as unknown as User;
+    const uuid = givenValidUuid();
+    const userId = givenValidUserId(uuid);
+    const userProps = givenValidUserProps({ id: userId });
+    const user = User.create(userProps).getOrThrow();
     vi.mocked(userRepository.findById).mockResolvedValueOnce(user);
+
     // When
     const result = await useCase.execute(uuid);
+
     // Then
     expect(userRepository.findById).toHaveBeenCalledWith(userId);
     expect(result).toEqual(user);
@@ -35,11 +34,13 @@ describe("GetUserByIdUseCase", () => {
 
   it("should return NotFoundError when user does not exist", async () => {
     // Given
-    const uuid = "123e4567-e89b-12d3-a456-426614174000";
-    const userId = UserId.generate(uuid).getOrThrow();
+    const uuid = givenValidUuid();
+    const userId = givenValidUserId(uuid);
     vi.mocked(userRepository.findById).mockResolvedValueOnce(undefined);
+
     // When
     const error = await useCase.execute(uuid);
+
     // Then
     expect(userRepository.findById).toHaveBeenCalledWith(userId);
     expect((error as ValidationError).name).toBe("ApplicationUserNotFoundError");
@@ -48,9 +49,11 @@ describe("GetUserByIdUseCase", () => {
 
   it("should return an error when user ID is invalid", async () => {
     // Given
-    const invalid = "invalid-uuid";
+    const invalidUuid = givenInvalidUuid();
+
     // When
-    const error = await useCase.execute(invalid);
+    const error = await useCase.execute(invalidUuid);
+
     // Then
     expect(userRepository.findById).not.toHaveBeenCalled();
     expect((error as ValidationError).name).toBe("InvalidIdError");
