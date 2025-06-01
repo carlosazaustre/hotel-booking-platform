@@ -25,7 +25,7 @@ describe("Payment Entity", () => {
     payment.markCompleted();
     const events = payment.pullDomainEvents();
     // Then
-    expect(payment.status.equals(givenValidPaymentStatus())).toBe(true);
+    expect(payment.status.value).toBe("paid");
     expect(payment.completedAt).toBeInstanceOf(Date);
     expect(events.length).toBe(2);
     expect(events[0].eventName()).toBe("payment.created");
