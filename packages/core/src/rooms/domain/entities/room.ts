@@ -6,7 +6,7 @@ import { InconsistentCapacityForTypeError } from "../errors/invalid-room.error";
 import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
 import { RoomStatusChangedEvent } from "../events/room-status-changed.event";
 import type { Capacity } from "../value-objects/capacity";
-import type { RoomId } from "../value-objects/room-id";
+import { RoomId } from "../value-objects/room-id";
 import type { RoomNumber } from "../value-objects/room-number";
 import { RoomStatus, RoomStatusValue } from "../value-objects/room-status";
 import type { RoomType, RoomTypeValue } from "../value-objects/room-type";
@@ -24,7 +24,7 @@ import type { RoomType, RoomTypeValue } from "../value-objects/room-type";
  */
 
 export interface RoomProps {
-  id: RoomId;
+  id?: RoomId; // Optional for creation, will be generated if not provided
   number: RoomNumber;
   type: RoomType;
   price: Money;
@@ -61,7 +61,8 @@ export class Room extends AggregateRoot {
     }
 
     const status = props.status || RoomStatus.available();
-    const room = new Room(props.id, props.number, props.type, props.price, props.capacity, status);
+    const roomId = props.id || RoomId.generate().getOrThrow();
+    const room = new Room(roomId, props.number, props.type, props.price, props.capacity, status);
 
     return Either.right(room);
   }
