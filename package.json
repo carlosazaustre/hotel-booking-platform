@@ -7,7 +7,7 @@
     "packages/*"
   ],
   "scripts": {
-    "prepare": "npm install --workspaces && husky",
+    "prepare": "husky",
     "format": "npm run format --workspaces",
     "lint": "npm run lint --workspaces",
     "test": "npm run test --workspaces",
