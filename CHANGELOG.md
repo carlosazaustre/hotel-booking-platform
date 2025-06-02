@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.9.0](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.8.0...v1.9.0) (2025-06-02)
+
+
+### Features
+
+* **ci:** add Copilot setup workflow for GitHub Actions ([170eab7](https://github.com/carlosazaustre/hotel-booking-platform/commit/170eab76a9627a36b4523c5f768821c374426221))
+
+
+### Documentation
+
+* add Copilot usage instructions and coding guidelines ([1f8e8fb](https://github.com/carlosazaustre/hotel-booking-platform/commit/1f8e8fb1280ce7bda722e33c143f77f4402f3a41))
+
 ## [1.8.0](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.7.1...v1.8.0) (2025-06-02)
 
 
