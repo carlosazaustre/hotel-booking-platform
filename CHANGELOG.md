@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.10.0](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.9.0...v1.10.0) (2025-06-02)
+
+
+### Features
+
+* **ci:** update dependency installation to use workspaces ([b8e036f](https://github.com/carlosazaustre/hotel-booking-platform/commit/b8e036f6d4b428b5c2e7fd434845cbd576a294da))
+
+
+### Bug Fixes
+
+* **ci:** remove workspaces flag from npm install command ([1932533](https://github.com/carlosazaustre/hotel-booking-platform/commit/193253377ab47d40c0770f5f1b64585abbd85845))
+* fix formatting in prepare script ([2ab77cb](https://github.com/carlosazaustre/hotel-booking-platform/commit/2ab77cbd3e951c45e373bcd05fa46ced45ebfad3))
+* **scripts:** remove npm install from prepare script ([a336148](https://github.com/carlosazaustre/hotel-booking-platform/commit/a3361488c7f7b87b8621713bdcbcdf2df6650431))
+
 ## [1.9.0](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.8.0...v1.9.0) (2025-06-02)
 
 
