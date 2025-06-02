@@ -1,0 +1,32 @@
+name: Copilot Setup Steps
+
+on: workflow_dispatch
+
+jobs:
+   copilot-setup-steps:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write  # needed to push changes
+      pull-requests: write
+      actions: write  # needed to interact with GitHub Actions
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # ensure all history is fetched
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Disable Husky
+        run: git config --global core.hooksPath /dev/null
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
