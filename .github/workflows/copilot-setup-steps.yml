@@ -25,7 +25,7 @@ jobs:
           echo "HUSKY=0" >> $GITHUB_ENV
 
       - name: Install dependencies (workspaces)
-        run: npm ci --workspaces
+        run: npm ci
 
       - name: Initialize Git
         run: |
