@@ -44,7 +44,8 @@ hotel-booking-platform/
 │   ├── core/                 # Lógica de negocio central
 │   │   └── src/
 │   │       ├── _shared/      # Componentes compartidos (VOs, base classes)
-│   │       ├── users/        # Módulo de usuarios
+│   │       ├── auth/         # Módulo de autenticación (delegación externa)
+│   │       ├── users/        # Módulo de usuarios (perfiles y roles)
 │   │       ├── rooms/        # Módulo de habitaciones
 │   │       ├── booking/      # Módulo de reservas
 │   │       └── payments/     # Módulo de pagos
@@ -72,7 +73,8 @@ module/
 ### Core Modules
 
 - **[Shared](packages/core/src/_shared/README.md)**: Componentes base y value objects compartidos
-- **[Users](packages/core/src/users/README.md)**: Gestión de usuarios y autenticación
+- **[Auth](packages/core/src/auth/README.md)**: Autenticación delegada a proveedores externos
+- **[Users](packages/core/src/users/README.md)**: Gestión de perfiles de usuario y roles
 - **[Rooms](packages/core/src/rooms/README.md)**: Gestión de habitaciones del hotel
 - **[Booking](packages/core/src/booking/README.md)**: Sistema de reservas
 

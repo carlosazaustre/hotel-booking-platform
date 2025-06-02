@@ -1,19 +1,22 @@
 import { vi } from "vitest";
-import { givenInvalidEmailString, givenWeakPasswordString } from "../../../_shared/fixtures/primitives";
+import { givenInvalidEmailString } from "../../../_shared/fixtures/primitives";
 import { givenValidEmail, givenValidUserProps } from "../../../_shared/fixtures/users";
 import { givenMockedUserRepository } from "../../../_shared/mocks/user-repository.mock";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
+import { MockAuthProvider } from "../../../auth/infrastructure/providers/mock-auth-provider";
 import { User } from "../../domain/entities/user";
 import type { UserRepository } from "../../domain/repositories/user-repository";
 import { RegisterUserUseCase } from "./register-user.usecase";
 
 describe("RegisterUserUseCase", () => {
   let userRepository: UserRepository;
+  let authProvider: MockAuthProvider;
   let useCase: RegisterUserUseCase;
 
   beforeEach(() => {
     userRepository = givenMockedUserRepository();
-    useCase = new RegisterUserUseCase(userRepository);
+    authProvider = new MockAuthProvider();
+    useCase = new RegisterUserUseCase(userRepository, authProvider);
   });
 
   it("should register a new user when email is unique", async () => {
@@ -23,7 +26,7 @@ describe("RegisterUserUseCase", () => {
       email: validEmail.toString(),
       password: "Password123",
       name: "John Doe",
-      role: "guest" as const, // Cambio aquí: usar 'as const' para mejor type safety
+      role: "guest" as const,
     };
 
     vi.mocked(userRepository.findByEmail).mockResolvedValueOnce(undefined);
@@ -62,7 +65,7 @@ describe("RegisterUserUseCase", () => {
     // Given
     const dto = {
       email: givenInvalidEmailString(),
-      password: givenWeakPasswordString(),
+      password: "Password123",
       name: "",
       role: "guest" as const,
     };

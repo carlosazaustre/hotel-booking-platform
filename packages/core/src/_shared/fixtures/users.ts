@@ -1,12 +1,10 @@
 import type { UserRole } from "../../users/domain/entities/user";
 import { Email } from "../../users/domain/value-objects/email";
-import { Password } from "../../users/domain/value-objects/password";
 import { UserId } from "../../users/domain/value-objects/user-id";
 import {
   givenAnotherValidEmailString,
   givenAnotherValidUuid,
   givenValidEmailString,
-  givenValidPasswordString,
   givenValidUuid,
 } from "./primitives";
 
@@ -37,10 +35,6 @@ export function givenAnotherEmail(email?: string): Email {
   return Email.create(email || givenAnotherValidEmailString()).getOrThrow();
 }
 
-export function givenValidPassword(password?: string): Password {
-  return Password.create(password || givenValidPasswordString()).getOrThrow();
-}
-
 /**
  * User entities test builders
  */
@@ -49,7 +43,6 @@ export interface UserPropsOverrides {
   id?: UserId;
   name?: string;
   email?: Email;
-  password?: Password;
   role?: UserRole;
 }
 
@@ -58,7 +51,6 @@ export function givenValidUserProps(overrides: UserPropsOverrides = {}) {
     id: overrides.id || givenValidUserId(),
     name: overrides.name !== undefined ? overrides.name : "Test User",
     email: overrides.email || givenValidEmail(),
-    password: overrides.password || givenValidPassword(),
     role: overrides.role || ("guest" as UserRole),
   };
 }

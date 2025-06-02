@@ -1,85 +1,74 @@
 # Users Module Documentation
 
-Gestión de usuarios del sistema siguiendo Clean Architecture y DDD.
+User profile management following Clean Architecture and DDD principles.
+
+**NOTE:** Authentication is now handled by the separate `auth` module. This module only manages user profile data and roles.
 
 ## Lenguaje Ubicuo
 
-- **User**: Persona registrada en el sistema que puede realizar reservas
-- **UserId**: Identificador único (UUID) del usuario
-- **Email**: Dirección de correo electrónico única del usuario
-- **Password**: Contraseña hasheada del usuario
-- **UserName**: Nombre completo del usuario
-- **UserRole**: Rol del usuario en el sistema (`guest`, `admin`)
-- **Authentication**: Proceso de verificar la identidad del usuario
-- **Authorization**: Proceso de verificar los permisos del usuario
+- **User**: Person registered in the system with profile information
+- **UserId**: Unique identifier (UUID) for the user
+- **Email**: Unique email address for the user
+- **UserName**: Full name of the user
+- **UserRole**: User role in the system (`guest`, `admin`)
+- **User Profile**: Collection of user data excluding authentication
 
 ## Dominio
 
 ### User (Aggregate Root)
 
-**Propiedades:**
+**Properties:**
 - `id`: UserId
-- `email`: Email
-- `password`: Password
+- `email`: Email  
 - `name`: UserName
 - `role`: UserRole
 - `createdAt`: Date
 - `updatedAt`: Date
 
-**Reglas de negocio:**
-- Email debe ser único en el sistema
-- Password debe cumplir requisitos de seguridad
-- Rol por defecto es `guest`
-- Solo admins pueden crear otros admins
+**Business Rules:**
+- Email must be unique in the system
+- Default role is `guest`
+- Only admins can create other admins
+- User profiles are separate from authentication data
 
-**Comportamientos:**
-- `changePassword()`: Cambia la contraseña emitiendo evento
-- `updateProfile()`: Actualiza nombre y email
-- `changeRole()`: Cambia el rol del usuario
-- `verifyPassword()`: Verifica contraseña en texto plano
+**Behaviors:**
+- `updateProfile()`: Updates name and email
+- `changeRole()`: Changes user role
+- Creation emits UserRegisteredDomainEvent
 
 ### Value Objects
 
 #### Email
-**Reglas:**
-- Formato RFC 5322 válido
-- Máximo 254 caracteres
-- Se normaliza a lowercase
-- Inmutable una vez creado
-
-#### Password
-**Reglas:**
-- Mínimo 8 caracteres
-- Debe contener mayúsculas, minúsculas y números
-- Se almacena hasheada con bcrypt
-- No recuperable en texto plano
+**Rules:**
+- Valid RFC 5322 format
+- Maximum 254 characters
+- Normalized to lowercase
+- Immutable once created
 
 #### UserName
-**Reglas:**
-- Mínimo 2, máximo 100 caracteres
-- Solo letras, espacios y caracteres de nombres
+**Rules:**
+- Minimum 2, maximum 100 characters
+- Only letters, spaces and name characters
 
 #### UserRole
-**Reglas:**
-- Valores permitidos: `guest`, `admin`
-- Define permisos del sistema
-- Métodos de consulta: `isAdmin()`, `canManageRooms()`, etc.
+**Rules:**
+- Allowed values: `guest`, `admin`
+- Defines system permissions
+- Query methods: `isAdmin()`, `canManageRooms()`, etc.
 
-### Eventos de Dominio
+### Domain Events
 
-- **UserCreatedEvent**: Emitido al registrar usuario
-- **PasswordChangedEvent**: Emitido al cambiar contraseña
-- **ProfileUpdatedEvent**: Emitido al actualizar perfil
-- **RoleChangedEvent**: Emitido al cambiar rol
+- **UserRegisteredEvent**: Emitted when user profile is created
+- **ProfileUpdatedEvent**: Emitted when profile is updated
+- **RoleChangedEvent**: Emitted when role changes
 
-### Errores de Dominio
+### Domain Errors
 
-- **InvalidEmailError**: Email con formato inválido
-- **WeakPasswordError**: Contraseña no cumple requisitos
-- **UserNotFoundError**: Usuario no existe
-- **UserAlreadyExistsError**: Email ya registrado
-- **InvalidUserNameError**: Nombre inválido
-- **InvalidRoleError**: Rol no permitido
+- **InvalidEmailError**: Invalid email format
+- **UserNotFoundError**: User doesn't exist
+- **UserAlreadyExistsError**: Email already registered
+- **InvalidUserNameError**: Invalid name
+- **InvalidRoleError**: Invalid role
 
 ### Repository Interface
 
@@ -93,6 +82,47 @@ interface UserRepository {
 }
 ```
 
-## Servicios de Dominio
+## Application Layer
 
-No hay servicios de dominio en este módulo. La lógica está encapsulada en la entidad User.
+### Use Cases
+
+#### RegisterUserUseCase
+**Purpose:** Register new user profile with external authentication.
+
+**Dependencies:** 
+- UserRepository
+- AuthProvider (from auth module)
+
+**Flow:**
+1. Validate profile data
+2. Check if user already exists
+3. Register with external auth provider
+4. Create user profile
+5. Save user profile
+
+### Integration with Auth Module
+
+The users module now works in coordination with the auth module:
+
+- **Registration Flow:** RegisterUserUseCase delegates authentication to AuthProvider
+- **Authentication:** Handled entirely by auth module
+- **User Management:** This module handles only profile and role data
+- **Separation:** No password storage or authentication logic
+
+```typescript
+// Example usage
+const authProvider = new ClerkAuthProvider();
+const userRepository = new MongoUserRepository();
+const registerUseCase = new RegisterUserUseCase(userRepository, authProvider);
+
+const result = await registerUseCase.execute({
+  email: "user@example.com",
+  password: "password123", // Handled by auth provider
+  name: "John Doe",
+  role: "guest"
+});
+```
+
+## Domain Services
+
+No domain services in this module. Business logic is encapsulated in the User entity.

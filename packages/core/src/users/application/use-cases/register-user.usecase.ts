@@ -1,28 +1,31 @@
 import type { ValidationError } from "../../../_shared/validation/validation-error";
+import type { AuthProvider } from "../../../auth/domain/services/auth-provider";
 import { User } from "../../domain/entities/user";
 import type { UserRepository } from "../../domain/repositories/user-repository";
 import { Email } from "../../domain/value-objects/email";
-import { Password } from "../../domain/value-objects/password";
 import type { RegisterUserDTO } from "../dtos/register-user.dto";
 import { ApplicationEmailExistsError } from "../errors/application-email-exists.error";
 import { ApplicationInvalidUserDataError } from "../errors/application-invalid-user-data.error";
 
+/**
+ * Use case for registering users with external authentication.
+ *
+ * This use case now delegates authentication to the auth module
+ * and only handles user profile data in the users domain.
+ */
 export class RegisterUserUseCase {
-  constructor(private readonly userRepository: UserRepository) {}
+  constructor(
+    private readonly userRepository: UserRepository,
+    private readonly authProvider: AuthProvider,
+  ) {}
 
   async execute(dto: RegisterUserDTO): Promise<boolean | ValidationError> {
     const errors: ValidationError[] = [];
 
-    // 1. Validate Data
+    // 1. Validate email format
     const emailOrError = Email.create(dto.email);
     if (emailOrError.isLeft()) {
       const error = emailOrError.getLeft();
-      errors.push(error);
-    }
-
-    const passwordOrError = Password.create(dto.password);
-    if (passwordOrError.isLeft()) {
-      const error = passwordOrError.getLeft();
       errors.push(error);
     }
 
@@ -30,20 +33,29 @@ export class RegisterUserUseCase {
       return new ApplicationInvalidUserDataError(errors);
     }
 
-    // 2. Validating Application Logic
     const email = emailOrError.getRight();
+
+    // 2. Check if user already exists in our system
     const existingUser = await this.userRepository.findByEmail(email);
     if (existingUser) {
       return new ApplicationEmailExistsError(dto.email);
     }
 
-    const password = passwordOrError.getRight();
+    // 3. Register user with external auth provider
+    const userId = await this.authProvider.register(dto.email, dto.password);
+    if (!userId) {
+      return new ApplicationInvalidUserDataError([
+        {
+          name: "AuthProviderRegistrationError",
+          message: "Failed to register user with authentication provider",
+        } as ValidationError,
+      ]);
+    }
 
-    // 2. Create User
+    // 4. Create user profile (without password)
     const userOrError = User.create({
       name: dto.name,
       email,
-      password,
       role: dto.role,
     });
     if (userOrError.isLeft()) {
@@ -53,7 +65,7 @@ export class RegisterUserUseCase {
 
     const validUser = userOrError.getRight();
 
-    // 3. Save User
+    // 5. Save user profile
     await this.userRepository.save(validUser);
     return true;
   }
