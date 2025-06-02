@@ -1,4 +1,3 @@
-import { beforeEach, describe, expect, test } from "vitest";
 import { MockAuthProvider } from "../../infrastructure/providers/mock-auth-provider";
 import type { AuthenticateUserDTO } from "../dtos/authenticate-user.dto";
 import { AuthenticateUserUseCase } from "./authenticate-user.usecase";
@@ -47,11 +46,11 @@ describe("AuthenticateUserUseCase", () => {
       });
     });
 
-    test("should reject authentication with invalid password", async () => {
-      // Given
+    test("should reject authentication with wrong password", async () => {
+      // Given - using valid password format but wrong for authentication
       const dto: AuthenticateUserDTO = {
         email: "test@example.com",
-        password: "WrongPassword",
+        password: "ValidButWrong123",
       };
 
       // When
@@ -76,16 +75,16 @@ describe("AuthenticateUserUseCase", () => {
 
       // Then
       expect(result).toMatchObject({
-        name: "ApplicationAuthenticationError",
-        message: "Email and password are required",
+        name: "EmailRequiredError",
+        message: "Email is required",
       });
     });
 
-    test("should reject authentication with empty password", async () => {
+    test("should reject authentication with invalid password format", async () => {
       // Given
       const dto: AuthenticateUserDTO = {
         email: "test@example.com",
-        password: "",
+        password: "weak",
       };
 
       // When
@@ -93,8 +92,8 @@ describe("AuthenticateUserUseCase", () => {
 
       // Then
       expect(result).toMatchObject({
-        name: "ApplicationAuthenticationError",
-        message: "Email and password are required",
+        name: "InvalidPasswordError",
+        message: "Password does not meet complexity requirements",
       });
     });
   });

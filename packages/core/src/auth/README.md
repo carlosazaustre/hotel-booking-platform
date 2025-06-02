@@ -1,132 +1,127 @@
-# Auth Module Documentation
+# Documentación del Módulo Auth
 
-Authentication module for delegating authentication to external providers (Clerk, Auth0, etc.) following Clean Architecture and DDD principles.
+Módulo de autenticación para delegar la autenticación a proveedores externos (Clerk, Auth0, etc.) siguiendo principios de Arquitectura Limpia y DDD.
 
 ## Lenguaje Ubicuo
 
-- **AuthProvider**: Interface for external authentication providers
-- **AuthToken**: Value object representing authentication tokens
-- **Authentication**: Process of verifying user identity through external provider
-- **Token Verification**: Process of validating authentication tokens
-- **External Provider**: Third-party authentication service (Clerk, Auth0, AWS Cognito, etc.)
+- **AuthProvider**: Interfaz para proveedores de autenticación externos
+- **AuthToken**: Objeto de valor que representa tokens de autenticación
+- **Authentication**: Proceso de verificar la identidad del usuario a través del proveedor externo
+- **Token Verification**: Proceso de validar tokens de autenticación
+- **External Provider**: Servicio de autenticación de terceros (Clerk, Auth0, AWS Cognito, etc.)
 
 ## Dominio
 
-### AuthProvider Interface
+### Interfaz AuthProvider
 
-The core abstraction that allows switching between different authentication providers.
+La abstracción principal que permite cambiar entre diferentes proveedores de autenticación.
 
-**Key Methods:**
-- `authenticate()`: Verify credentials and return userId
-- `verifyToken()`: Validate authentication tokens
-- `register()`: Register new users with provider
-- `logout()`: Invalidate user sessions
-- `refreshToken()`: Refresh expired tokens
+**Métodos Clave:**
+- `authenticate()`: Verificar credenciales y devolver userId
+- `verifyToken()`: Validar tokens de autenticación
+- `register()`: Registrar nuevos usuarios con el proveedor
+- `logout()`: Invalidar sesiones de usuario
+- `refreshToken()`: Refrescar tokens expirados
 
-### Value Objects
+### Objetos de Valor
 
 #### AuthToken
-**Purpose:** Encapsulates authentication token validation and operations.
+**Propósito:** Encapsula la validación y operaciones de tokens de autenticación.
 
-**Rules:**
-- Must be non-empty string
-- Maximum length of 2048 characters
-- Provides JWT format detection
-- Secure string representation (masked)
+**Reglas:**
+- Debe ser una cadena no vacía
+- Longitud máxima de 2048 caracteres
+- Proporciona detección de formato JWT
+- Representación segura de cadena (enmascarada)
 
-**Methods:**
-- `isJWT()`: Detects JWT format
-- `toString()`: Masked representation for security
+**Métodos:**
+- `isJWT()`: Detecta formato JWT
+- `toString()`: Representación enmascarada por seguridad
 
-### Errors de Dominio
+### Errores de Dominio
 
-- **InvalidAuthTokenError**: Token format is invalid
-- **AuthenticationFailedError**: Credentials verification failed
-- **TokenVerificationFailedError**: Token validation failed
-- **AuthProviderUnavailableError**: External provider is unreachable
+- **InvalidAuthTokenError**: El formato del token es inválido
+- **AuthenticationFailedError**: La verificación de credenciales falló
+- **TokenVerificationFailedError**: La validación del token falló
+- **AuthProviderUnavailableError**: El proveedor externo no está disponible
 
 ## Servicios de Dominio
 
-The AuthProvider interface acts as the primary domain service for authentication operations.
+La interfaz AuthProvider actúa como el servicio de dominio principal para operaciones de autenticación.
 
 ## Aplicación
 
-### Use Cases
+### Casos de Uso
 
 #### AuthenticateUserUseCase
-**Purpose:** Authenticate user credentials through external provider.
+**Propósito:** Autenticar credenciales de usuario a través del proveedor externo.
 
-**Input:** `AuthenticateUserDTO` (email, password)
-**Output:** `AuthenticationResultDTO` or `ValidationError`
+**Entrada:** `AuthenticateUserDTO` (email, password)
+**Salida:** `AuthenticationResultDTO` o `ValidationError`
 
-**Flow:**
-1. Validate input data
-2. Delegate to AuthProvider
-3. Return result or error
+**Flujo:**
+1. Validar datos de entrada usando objetos de valor
+2. Delegar al AuthProvider
+3. Devolver resultado o error
 
 #### VerifyTokenUseCase
-**Purpose:** Verify authentication tokens through external provider.
+**Propósito:** Verificar tokens de autenticación a través del proveedor externo.
 
-**Input:** `VerifyTokenDTO` (token)
-**Output:** `TokenVerificationResultDTO` or `ValidationError`
+**Entrada:** `VerifyTokenDTO` (token)
+**Salida:** `TokenVerificationResultDTO` o `ValidationError`
 
-**Flow:**
-1. Validate token format
-2. Delegate to AuthProvider
-3. Return verification result
+**Flujo:**
+1. Validar formato del token usando objeto de valor
+2. Delegar al AuthProvider
+3. Devolver resultado de verificación
 
 ### DTOs
 
-- **AuthenticateUserDTO**: Email and password for authentication
-- **AuthenticationResultDTO**: Success status and userId
-- **VerifyTokenDTO**: Token string for verification
-- **TokenVerificationResultDTO**: Validation result with userId
-
-### Application Errors
-
-- **ApplicationAuthenticationError**: Authentication failure at application level
-- **ApplicationTokenVerificationError**: Token verification failure at application level
+- **AuthenticateUserDTO**: Email y contraseña para autenticación
+- **AuthenticationResultDTO**: Estado de éxito y userId
+- **VerifyTokenDTO**: Cadena de token para verificación
+- **TokenVerificationResultDTO**: Resultado de validación con userId
 
 ## Infraestructura
 
 ### MockAuthProvider
-**Purpose:** Test implementation for development and testing.
+**Propósito:** Implementación de prueba para desarrollo y testing.
 
-**Features:**
-- In-memory credential storage
-- Token expiration simulation
-- User registration simulation
-- Helper methods for testing
+**Características:**
+- Almacenamiento de credenciales en memoria
+- Simulación de expiración de tokens
+- Simulación de registro de usuarios
+- Métodos de ayuda para testing
 
-### Future Providers
-- **ClerkAuthProvider**: Integration with Clerk
-- **Auth0Provider**: Integration with Auth0
-- **CognitoProvider**: Integration with AWS Cognito
+### Proveedores Futuros
+- **ClerkAuthProvider**: Integración con Clerk
+- **Auth0Provider**: Integración con Auth0
+- **CognitoProvider**: Integración con AWS Cognito
 
-## Integration with Users Module
+## Integración con el Módulo Users
 
-The auth module is designed to work alongside the users module:
+El módulo auth está diseñado para trabajar junto al módulo users:
 
-- **Auth Module**: Handles authentication through external providers
-- **Users Module**: Manages user profiles, roles, and business data
-- **Separation**: Users module does not store passwords or handle authentication
-- **Integration**: userId from auth module links to User entity
+- **Módulo Auth**: Maneja autenticación a través de proveedores externos
+- **Módulo Users**: Gestiona perfiles de usuario, roles y datos de negocio
+- **Separación**: El módulo users no almacena contraseñas ni maneja autenticación
+- **Integración**: El userId del módulo auth se vincula con la entidad User
 
-## Usage Example
+## Ejemplo de Uso
 
 ```typescript
-// Setup
+// Configuración
 const authProvider = new ClerkAuthProvider();
 const authenticateUseCase = new AuthenticateUserUseCase(authProvider);
 const verifyTokenUseCase = new VerifyTokenUseCase(authProvider);
 
-// Authentication
+// Autenticación
 const authResult = await authenticateUseCase.execute({
   email: "user@example.com",
   password: "password123"
 });
 
-// Token verification
+// Verificación de token
 const tokenResult = await verifyTokenUseCase.execute({
   token: "jwt.token.here"
 });
@@ -134,15 +129,15 @@ const tokenResult = await verifyTokenUseCase.execute({
 
 ## Testing
 
-- **Unit Tests**: All value objects and use cases
-- **Integration Tests**: With mock providers
-- **Test Fixtures**: Helper functions for test data
-- **Coverage**: Complete domain and application logic
+- **Pruebas Unitarias**: Todos los objetos de valor y casos de uso
+- **Pruebas de Integración**: Con proveedores mock
+- **Fixtures de Prueba**: Funciones de ayuda para datos de prueba
+- **Cobertura**: Lógica completa de dominio y aplicación
 
-## Security Considerations
+## Consideraciones de Seguridad
 
-- Tokens are masked in string representations
-- No credentials stored in this module
-- All authentication delegated to external providers
-- Proper error handling without information leakage
-- Token validation includes format and expiration checks
+- Los tokens están enmascarados en representaciones de cadena
+- No se almacenan credenciales en este módulo
+- Toda autenticación se delega a proveedores externos
+- Manejo adecuado de errores sin filtración de información
+- La validación de tokens incluye verificaciones de formato y expiración

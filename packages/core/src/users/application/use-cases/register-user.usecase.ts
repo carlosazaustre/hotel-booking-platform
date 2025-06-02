@@ -3,6 +3,7 @@ import type { AuthProvider } from "../../../auth/domain/services/auth-provider";
 import { User } from "../../domain/entities/user";
 import type { UserRepository } from "../../domain/repositories/user-repository";
 import { Email } from "../../domain/value-objects/email";
+import { Password } from "../../domain/value-objects/password";
 import type { RegisterUserDTO } from "../dtos/register-user.dto";
 import { ApplicationEmailExistsError } from "../errors/application-email-exists.error";
 import { ApplicationInvalidUserDataError } from "../errors/application-invalid-user-data.error";
@@ -22,10 +23,16 @@ export class RegisterUserUseCase {
   async execute(dto: RegisterUserDTO): Promise<boolean | ValidationError> {
     const errors: ValidationError[] = [];
 
-    // 1. Validate email format
+    // 1. Validate email and password formats
     const emailOrError = Email.create(dto.email);
     if (emailOrError.isLeft()) {
       const error = emailOrError.getLeft();
+      errors.push(error);
+    }
+
+    const passwordOrError = Password.create(dto.password);
+    if (passwordOrError.isLeft()) {
+      const error = passwordOrError.getLeft();
       errors.push(error);
     }
 
@@ -34,6 +41,7 @@ export class RegisterUserUseCase {
     }
 
     const email = emailOrError.getRight();
+    const password = passwordOrError.getRight();
 
     // 2. Check if user already exists in our system
     const existingUser = await this.userRepository.findByEmail(email);
@@ -41,8 +49,8 @@ export class RegisterUserUseCase {
       return new ApplicationEmailExistsError(dto.email);
     }
 
-    // 3. Register user with external auth provider
-    const userId = await this.authProvider.register(dto.email, dto.password);
+    // 3. Register user with external auth provider using value objects
+    const userId = await this.authProvider.register(email, password);
     if (!userId) {
       return new ApplicationInvalidUserDataError([
         {

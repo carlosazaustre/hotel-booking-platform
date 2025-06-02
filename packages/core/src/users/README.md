@@ -1,23 +1,23 @@
-# Users Module Documentation
+# Documentación del Módulo Users
 
-User profile management following Clean Architecture and DDD principles.
+Gestión de perfiles de usuario siguiendo principios de Arquitectura Limpia y DDD.
 
-**NOTE:** Authentication is now handled by the separate `auth` module. This module only manages user profile data and roles.
+**NOTA:** La autenticación ahora es manejada por el módulo `auth` separado. Este módulo solo gestiona datos de perfil de usuario y roles.
 
 ## Lenguaje Ubicuo
 
-- **User**: Person registered in the system with profile information
-- **UserId**: Unique identifier (UUID) for the user
-- **Email**: Unique email address for the user
-- **UserName**: Full name of the user
-- **UserRole**: User role in the system (`guest`, `admin`)
-- **User Profile**: Collection of user data excluding authentication
+- **User**: Persona registrada en el sistema con información de perfil
+- **UserId**: Identificador único (UUID) para el usuario
+- **Email**: Dirección de email única para el usuario
+- **UserName**: Nombre completo del usuario
+- **UserRole**: Rol del usuario en el sistema (`guest`, `admin`)
+- **User Profile**: Colección de datos del usuario excluyendo autenticación
 
 ## Dominio
 
-### User (Aggregate Root)
+### User (Raíz de Agregado)
 
-**Properties:**
+**Propiedades:**
 - `id`: UserId
 - `email`: Email  
 - `name`: UserName
@@ -25,52 +25,52 @@ User profile management following Clean Architecture and DDD principles.
 - `createdAt`: Date
 - `updatedAt`: Date
 
-**Business Rules:**
-- Email must be unique in the system
-- Default role is `guest`
-- Only admins can create other admins
-- User profiles are separate from authentication data
+**Reglas de Negocio:**
+- El email debe ser único en el sistema
+- El rol por defecto es `guest`
+- Solo los admins pueden crear otros admins
+- Los perfiles de usuario están separados de los datos de autenticación
 
-**Behaviors:**
-- `updateProfile()`: Updates name and email
-- `changeRole()`: Changes user role
-- Creation emits UserRegisteredDomainEvent
+**Comportamientos:**
+- `updateProfile()`: Actualiza nombre y email
+- `changeRole()`: Cambia el rol del usuario
+- La creación emite UserRegisteredDomainEvent
 
-### Value Objects
+### Objetos de Valor
 
 #### Email
-**Rules:**
-- Valid RFC 5322 format
-- Maximum 254 characters
-- Normalized to lowercase
-- Immutable once created
+**Reglas:**
+- Formato RFC 5322 válido
+- Máximo 254 caracteres
+- Normalizado a minúsculas
+- Inmutable una vez creado
 
 #### UserName
-**Rules:**
-- Minimum 2, maximum 100 characters
-- Only letters, spaces and name characters
+**Reglas:**
+- Mínimo 2, máximo 100 caracteres
+- Solo letras, espacios y caracteres de nombre
 
 #### UserRole
-**Rules:**
-- Allowed values: `guest`, `admin`
-- Defines system permissions
-- Query methods: `isAdmin()`, `canManageRooms()`, etc.
+**Reglas:**
+- Valores permitidos: `guest`, `admin`
+- Define permisos del sistema
+- Métodos de consulta: `isAdmin()`, `canManageRooms()`, etc.
 
-### Domain Events
+### Eventos de Dominio
 
-- **UserRegisteredEvent**: Emitted when user profile is created
-- **ProfileUpdatedEvent**: Emitted when profile is updated
-- **RoleChangedEvent**: Emitted when role changes
+- **UserRegisteredEvent**: Emitido cuando se crea el perfil de usuario
+- **ProfileUpdatedEvent**: Emitido cuando se actualiza el perfil
+- **RoleChangedEvent**: Emitido cuando cambia el rol
 
-### Domain Errors
+### Errores de Dominio
 
-- **InvalidEmailError**: Invalid email format
-- **UserNotFoundError**: User doesn't exist
-- **UserAlreadyExistsError**: Email already registered
-- **InvalidUserNameError**: Invalid name
-- **InvalidRoleError**: Invalid role
+- **InvalidEmailError**: Formato de email inválido
+- **UserNotFoundError**: El usuario no existe
+- **UserAlreadyExistsError**: Email ya registrado
+- **InvalidUserNameError**: Nombre inválido
+- **InvalidRoleError**: Rol inválido
 
-### Repository Interface
+### Interfaz de Repositorio
 
 ```typescript
 interface UserRepository {
@@ -82,47 +82,47 @@ interface UserRepository {
 }
 ```
 
-## Application Layer
+## Capa de Aplicación
 
-### Use Cases
+### Casos de Uso
 
 #### RegisterUserUseCase
-**Purpose:** Register new user profile with external authentication.
+**Propósito:** Registrar nuevo perfil de usuario con autenticación externa.
 
-**Dependencies:** 
+**Dependencias:** 
 - UserRepository
-- AuthProvider (from auth module)
+- AuthProvider (del módulo auth)
 
-**Flow:**
-1. Validate profile data
-2. Check if user already exists
-3. Register with external auth provider
-4. Create user profile
-5. Save user profile
+**Flujo:**
+1. Validar datos de perfil
+2. Verificar si el usuario ya existe
+3. Registrar con proveedor de auth externo
+4. Crear perfil de usuario
+5. Guardar perfil de usuario
 
-### Integration with Auth Module
+### Integración con Módulo Auth
 
-The users module now works in coordination with the auth module:
+El módulo users ahora trabaja en coordinación con el módulo auth:
 
-- **Registration Flow:** RegisterUserUseCase delegates authentication to AuthProvider
-- **Authentication:** Handled entirely by auth module
-- **User Management:** This module handles only profile and role data
-- **Separation:** No password storage or authentication logic
+- **Flujo de Registro:** RegisterUserUseCase delega autenticación al AuthProvider
+- **Autenticación:** Manejada completamente por el módulo auth
+- **Gestión de Usuarios:** Este módulo maneja solo datos de perfil y rol
+- **Separación:** Sin almacenamiento de contraseñas o lógica de autenticación
 
 ```typescript
-// Example usage
+// Ejemplo de uso
 const authProvider = new ClerkAuthProvider();
 const userRepository = new MongoUserRepository();
 const registerUseCase = new RegisterUserUseCase(userRepository, authProvider);
 
 const result = await registerUseCase.execute({
   email: "user@example.com",
-  password: "password123", // Handled by auth provider
+  password: "password123", // Manejado por el proveedor auth
   name: "John Doe",
   role: "guest"
 });
 ```
 
-## Domain Services
+## Servicios de Dominio
 
-No domain services in this module. Business logic is encapsulated in the User entity.
+No hay servicios de dominio en este módulo. La lógica de negocio está encapsulada en la entidad User.

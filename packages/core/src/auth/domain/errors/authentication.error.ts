@@ -1,28 +1,22 @@
-import type { ValidationError } from "../../../_shared/validation/validation-error";
+import { ValidationError } from "../../../_shared/validation/validation-error";
 
-export class AuthenticationFailedError implements ValidationError {
-  readonly name = "AuthenticationFailedError";
-  readonly message = "Authentication failed - invalid credentials";
-
-  toString(): string {
-    return `${this.name}: ${this.message}`;
+export class AuthenticationFailedError extends ValidationError {
+  constructor(message = "Authentication failed - invalid credentials") {
+    super({ field: "credentials", message, code: "authentication_failed" });
+    this.name = "AuthenticationFailedError";
   }
 }
 
-export class TokenVerificationFailedError implements ValidationError {
-  readonly name = "TokenVerificationFailedError";
-  readonly message = "Token verification failed - invalid or expired token";
-
-  toString(): string {
-    return `${this.name}: ${this.message}`;
+export class TokenVerificationFailedError extends ValidationError {
+  constructor(message = "Token verification failed - invalid or expired token") {
+    super({ field: "token", message, code: "token_verification_failed" });
+    this.name = "TokenVerificationFailedError";
   }
 }
 
-export class AuthProviderUnavailableError implements ValidationError {
-  readonly name = "AuthProviderUnavailableError";
-  readonly message = "Authentication provider is currently unavailable";
-
-  toString(): string {
-    return `${this.name}: ${this.message}`;
+export class AuthProviderUnavailableError extends ValidationError {
+  constructor(message = "Authentication provider is currently unavailable") {
+    super({ field: "provider", message, code: "auth_provider_unavailable" });
+    this.name = "AuthProviderUnavailableError";
   }
 }

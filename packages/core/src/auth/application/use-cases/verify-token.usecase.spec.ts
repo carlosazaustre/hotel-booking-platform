@@ -1,4 +1,3 @@
-import { beforeEach, describe, expect, test } from "vitest";
 import { MockAuthProvider } from "../../infrastructure/providers/mock-auth-provider";
 import type { VerifyTokenDTO } from "../dtos/verify-token.dto";
 import { VerifyTokenUseCase } from "./verify-token.usecase";
@@ -60,8 +59,8 @@ describe("VerifyTokenUseCase", () => {
 
       // Then
       expect(result).toMatchObject({
-        name: "ApplicationTokenVerificationError",
-        message: "Invalid token format",
+        name: "InvalidAuthTokenError",
+        message: "Auth token is invalid or has incorrect format",
       });
     });
 
@@ -76,8 +75,8 @@ describe("VerifyTokenUseCase", () => {
 
       // Then
       expect(result).toMatchObject({
-        name: "ApplicationTokenVerificationError",
-        message: "Invalid token format",
+        name: "InvalidAuthTokenError",
+        message: "Auth token is invalid or has incorrect format",
       });
     });
 

@@ -1,8 +1,9 @@
 import type { ValidationError } from "../../../_shared/validation/validation-error";
+import { Email } from "../../../users/domain/value-objects/email";
+import { Password } from "../../../users/domain/value-objects/password";
 import { AuthProviderUnavailableError, AuthenticationFailedError } from "../../domain/errors/authentication.error";
 import type { AuthProvider } from "../../domain/services/auth-provider";
 import type { AuthenticateUserDTO, AuthenticationResultDTO } from "../dtos/authenticate-user.dto";
-import { ApplicationAuthenticationError } from "../errors/application-auth.error";
 
 /**
  * Use case for authenticating a user through external provider
@@ -12,13 +13,22 @@ export class AuthenticateUserUseCase {
 
   async execute(dto: AuthenticateUserDTO): Promise<AuthenticationResultDTO | ValidationError> {
     try {
-      // Basic validation
-      if (!dto.email || !dto.password) {
-        return new ApplicationAuthenticationError("Email and password are required");
+      // Create value objects with their own validation
+      const emailResult = Email.create(dto.email);
+      if (emailResult.isLeft()) {
+        return emailResult.getLeft();
       }
 
+      const passwordResult = Password.create(dto.password);
+      if (passwordResult.isLeft()) {
+        return passwordResult.getLeft();
+      }
+
+      const email = emailResult.getRight();
+      const password = passwordResult.getRight();
+
       // Delegate authentication to external provider
-      const userId = await this.authProvider.authenticate(dto.email, dto.password);
+      const userId = await this.authProvider.authenticate(email, password);
 
       if (!userId) {
         return new AuthenticationFailedError();
