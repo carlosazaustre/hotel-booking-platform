@@ -1,32 +1,28 @@
-name: Copilot Setup Steps
+name: "Copilot Setup Steps"
 
 on: workflow_dispatch
 
 jobs:
-   copilot-setup-steps:
+  copilot-setup-steps:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: write  # needed to push changes
-      pull-requests: write
-      actions: write  # needed to interact with GitHub Actions
+      contents: write
 
     steps:
-      - name: Checkout repository
+      - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0  # ensure all history is fetched
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"   # Usa la misma versión que tu workflow de release
           cache: "npm"
 
-      - name: Disable Husky
-        run: git config --global core.hooksPath /dev/null
-
-      - name: Configure Git
+      - name: Disable Husky hooks (CI mode)
+        # Evita que husky ejecute los hooks en CI y Coding Agent
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          echo "HUSKY=0" >> $GITHUB_ENV
+
+      - name: Install dependencies (workspaces)
+        run: npm ci --workspaces
