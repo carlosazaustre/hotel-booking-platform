@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.8.0](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.7.1...v1.8.0) (2025-06-02)
+
+
+### Features
+
+* Add GetUserByEmailUseCase for retrieving user information by email ([#16](https://github.com/carlosazaustre/hotel-booking-platform/issues/16)) ([955a368](https://github.com/carlosazaustre/hotel-booking-platform/commit/955a3683f04711f512f3c484f92993abc68d1eb8))
+
 ### [1.7.1](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.7.0...v1.7.1) (2025-06-01)
 
 ## 1.7.0 (2025-06-01)
