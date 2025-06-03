@@ -1,3 +1,5 @@
+import type { ProviderId } from "../../domain/value-objects/provider-id";
+
 /**
  * DTO for token verification request
  */
@@ -9,6 +11,6 @@ export interface VerifyTokenDTO {
  * DTO for token verification response
  */
 export interface TokenVerificationResultDTO {
-  userId: string;
+  providerId: ProviderId;
   valid: boolean;
 }

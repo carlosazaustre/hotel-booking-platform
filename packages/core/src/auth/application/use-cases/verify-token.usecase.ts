@@ -28,7 +28,7 @@ export class VerifyTokenUseCase {
       }
 
       return {
-        userId: verificationResult.userId,
+        providerId: verificationResult.userId,
         valid: true,
       };
     } catch (error) {

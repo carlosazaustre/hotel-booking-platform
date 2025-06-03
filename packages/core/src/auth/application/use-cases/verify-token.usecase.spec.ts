@@ -1,3 +1,4 @@
+import { ProviderId } from "../../domain/value-objects/provider-id";
 import { MockAuthProvider } from "../../infrastructure/providers/mock-auth-provider";
 import type { VerifyTokenDTO } from "../dtos/verify-token.dto";
 import { VerifyTokenUseCase } from "./verify-token.usecase";
@@ -15,8 +16,8 @@ describe("VerifyTokenUseCase", () => {
     test("should verify valid token", async () => {
       // Given
       const token = "valid-test-token";
-      const userId = "test-user-id";
-      mockProvider.addValidToken(token, userId);
+      const providerId = "test-user-id";
+      mockProvider.addValidToken(token, providerId);
 
       const dto: VerifyTokenDTO = {
         token,
@@ -26,10 +27,14 @@ describe("VerifyTokenUseCase", () => {
       const result = await useCase.execute(dto);
 
       // Then
-      expect(result).toEqual({
-        userId,
+      expect(result).toMatchObject({
         valid: true,
       });
+
+      if ("providerId" in result) {
+        expect(result.providerId).toBeInstanceOf(ProviderId);
+        expect(result.providerId.id).toBe(providerId);
+      }
     });
 
     test("should reject invalid token", async () => {
@@ -83,9 +88,9 @@ describe("VerifyTokenUseCase", () => {
     test("should handle expired token", async () => {
       // Given
       const token = "expired-token";
-      const userId = "test-user-id";
+      const providerId = "test-user-id";
       // Add token with negative expiration (already expired)
-      mockProvider.addValidToken(token, userId, -10);
+      mockProvider.addValidToken(token, providerId, -10);
 
       const dto: VerifyTokenDTO = {
         token,

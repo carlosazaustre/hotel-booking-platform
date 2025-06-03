@@ -50,8 +50,8 @@ export class RegisterUserUseCase {
     }
 
     // 3. Register user with external auth provider using value objects
-    const userId = await this.authProvider.register(email, password);
-    if (!userId) {
+    const providerId = await this.authProvider.register(email, password);
+    if (!providerId) {
       return new ApplicationInvalidUserDataError([
         {
           name: "AuthProviderRegistrationError",
@@ -60,11 +60,12 @@ export class RegisterUserUseCase {
       ]);
     }
 
-    // 4. Create user profile (without password)
+    // 4. Create user profile (with provider ID but without password)
     const userOrError = User.create({
       name: dto.name,
       email,
       role: dto.role,
+      providerId,
     });
     if (userOrError.isLeft()) {
       const errors = userOrError.getLeft();

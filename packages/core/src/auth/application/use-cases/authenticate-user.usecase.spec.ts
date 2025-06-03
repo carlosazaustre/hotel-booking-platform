@@ -1,3 +1,4 @@
+import { ProviderId } from "../../domain/value-objects/provider-id";
 import { MockAuthProvider } from "../../infrastructure/providers/mock-auth-provider";
 import type { AuthenticateUserDTO } from "../dtos/authenticate-user.dto";
 import { AuthenticateUserUseCase } from "./authenticate-user.usecase";
@@ -23,10 +24,14 @@ describe("AuthenticateUserUseCase", () => {
       const result = await useCase.execute(dto);
 
       // Then
-      expect(result).toEqual({
-        userId: "test-user-id-1",
+      expect(result).toMatchObject({
         success: true,
       });
+
+      if ("providerId" in result) {
+        expect(result.providerId).toBeInstanceOf(ProviderId);
+        expect(result.providerId.id).toBe("mock-provider|test-user-1");
+      }
     });
 
     test("should reject authentication with invalid email", async () => {

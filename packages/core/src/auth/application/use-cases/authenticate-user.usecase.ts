@@ -28,14 +28,14 @@ export class AuthenticateUserUseCase {
       const password = passwordResult.getRight();
 
       // Delegate authentication to external provider
-      const userId = await this.authProvider.authenticate(email, password);
+      const providerId = await this.authProvider.authenticate(email, password);
 
-      if (!userId) {
+      if (!providerId) {
         return new AuthenticationFailedError();
       }
 
       return {
-        userId,
+        providerId,
         success: true,
       };
     } catch (error) {

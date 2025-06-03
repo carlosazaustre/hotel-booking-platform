@@ -1,6 +1,7 @@
 import type { Email } from "../../../users/domain/value-objects/email";
 import type { Password } from "../../../users/domain/value-objects/password";
 import type { AuthToken } from "../value-objects/auth-token";
+import type { ProviderId } from "../value-objects/provider-id";
 
 /**
  * Authentication provider interface for external auth services.
@@ -9,35 +10,35 @@ import type { AuthToken } from "../value-objects/auth-token";
  */
 export interface AuthProvider {
   /**
-   * Verifies user credentials and returns the userId if valid
+   * Verifies user credentials and returns the provider userId if valid
    * @param email User email value object
    * @param password User password value object
-   * @returns userId if authentication successful, null otherwise
+   * @returns ProviderId if authentication successful, null otherwise
    */
-  authenticate(email: Email, password: Password): Promise<string | null>;
+  authenticate(email: Email, password: Password): Promise<ProviderId | null>;
 
   /**
    * Validates and decodes a token (e.g., JWT from external provider)
    * @param token Authentication token value object
-   * @returns Decoded token data with userId if valid, null otherwise
+   * @returns Decoded token data with ProviderId if valid, null otherwise
    */
-  verifyToken(token: AuthToken): Promise<{ userId: string } | null>;
+  verifyToken(token: AuthToken): Promise<{ userId: ProviderId } | null>;
 
   /**
    * Registers a new user with the external provider
    * @param email User email value object
    * @param password User password value object
    * @param userData Additional user data
-   * @returns userId if registration successful, null otherwise
+   * @returns ProviderId if registration successful, null otherwise
    */
-  register(email: Email, password: Password, userData?: Record<string, unknown>): Promise<string | null>;
+  register(email: Email, password: Password, userData?: Record<string, unknown>): Promise<ProviderId | null>;
 
   /**
    * Logs out user and invalidates tokens if supported by provider
-   * @param userId User identifier
+   * @param providerId Provider user identifier
    * @returns true if logout successful
    */
-  logout(userId: string): Promise<boolean>;
+  logout(providerId: ProviderId): Promise<boolean>;
 
   /**
    * Refreshes authentication token if supported by provider

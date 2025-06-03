@@ -1,6 +1,7 @@
 import { AggregateRoot } from "../../../_shared/domain/aggregate-root";
 import { Either } from "../../../_shared/domain/either";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
+import type { ProviderId } from "../../../auth/domain/value-objects/provider-id";
 import { InvalidUserNameError } from "../errors/invalid-user-name.error";
 import { InvalidUserRoleError } from "../errors/invalid-user-role.error";
 import { UserRegisteredDomainEvent } from "../events/user-registered.event";
@@ -27,6 +28,7 @@ export type UserRole = "guest" | "admin";
 
 export interface UserProps {
   id?: UserId; // Optional for creation, will be generated if not provided
+  providerId?: ProviderId; // Optional - external auth provider's user ID
   name: string;
   email: Email;
   role: UserRole;
@@ -38,6 +40,7 @@ export class User extends AggregateRoot {
     public readonly name: string,
     public readonly email: Email,
     public readonly role: UserRole,
+    public readonly providerId?: ProviderId,
   ) {
     super();
   }
@@ -58,7 +61,7 @@ export class User extends AggregateRoot {
     }
 
     const userId = props.id || UserId.generate().getOrThrow();
-    const user = new User(userId, props.name, props.email, props.role);
+    const user = new User(userId, props.name, props.email, props.role, props.providerId);
 
     user.addDomainEvent(new UserRegisteredDomainEvent(user.id, user.email, user.role));
     return Either.right(user);
@@ -69,6 +72,7 @@ export class User extends AggregateRoot {
   }
 
   toString(): string {
-    return `User(${this.id.toString()}, ${this.name}, ${this.email.toString()}, ${this.role})`;
+    const providerIdStr = this.providerId ? `, ${this.providerId.toString()}` : "";
+    return `User(${this.id.toString()}, ${this.name}, ${this.email.toString()}, ${this.role}${providerIdStr})`;
   }
 }

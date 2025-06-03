@@ -1,3 +1,5 @@
+import type { ProviderId } from "../../domain/value-objects/provider-id";
+
 /**
  * DTO for user authentication request
  */
@@ -10,6 +12,6 @@ export interface AuthenticateUserDTO {
  * DTO for authentication response
  */
 export interface AuthenticationResultDTO {
-  userId: string;
+  providerId: ProviderId;
   success: boolean;
 }
