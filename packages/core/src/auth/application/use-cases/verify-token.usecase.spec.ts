@@ -18,14 +18,9 @@ describe("VerifyTokenUseCase", () => {
       const token = "valid-test-token";
       const providerId = "test-user-id";
       mockProvider.addValidToken(token, providerId);
-
-      const dto: VerifyTokenDTO = {
-        token,
-      };
-
+      const dto: VerifyTokenDTO = { token };
       // When
       const result = await useCase.execute(dto);
-
       // Then
       expect(result).toMatchObject({
         valid: true,
@@ -39,13 +34,9 @@ describe("VerifyTokenUseCase", () => {
 
     test("should reject invalid token", async () => {
       // Given
-      const dto: VerifyTokenDTO = {
-        token: "invalid-token",
-      };
-
+      const dto: VerifyTokenDTO = { token: "invalid-token" };
       // When
       const result = await useCase.execute(dto);
-
       // Then
       expect(result).toMatchObject({
         name: "TokenVerificationFailedError",
@@ -55,13 +46,9 @@ describe("VerifyTokenUseCase", () => {
 
     test("should reject empty token", async () => {
       // Given
-      const dto: VerifyTokenDTO = {
-        token: "",
-      };
-
+      const dto: VerifyTokenDTO = { token: "" };
       // When
       const result = await useCase.execute(dto);
-
       // Then
       expect(result).toMatchObject({
         name: "InvalidAuthTokenError",
@@ -74,10 +61,8 @@ describe("VerifyTokenUseCase", () => {
       const dto: VerifyTokenDTO = {
         token: null as unknown as string,
       };
-
       // When
       const result = await useCase.execute(dto);
-
       // Then
       expect(result).toMatchObject({
         name: "InvalidAuthTokenError",
@@ -91,14 +76,9 @@ describe("VerifyTokenUseCase", () => {
       const providerId = "test-user-id";
       // Add token with negative expiration (already expired)
       mockProvider.addValidToken(token, providerId, -10);
-
-      const dto: VerifyTokenDTO = {
-        token,
-      };
-
+      const dto: VerifyTokenDTO = { token };
       // When
       const result = await useCase.execute(dto);
-
       // Then
       expect(result).toMatchObject({
         name: "TokenVerificationFailedError",

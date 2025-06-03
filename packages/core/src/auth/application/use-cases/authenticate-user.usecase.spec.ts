@@ -19,10 +19,8 @@ describe("AuthenticateUserUseCase", () => {
         email: "test@example.com",
         password: "Password123",
       };
-
       // When
       const result = await useCase.execute(dto);
-
       // Then
       expect(result).toMatchObject({
         success: true,
@@ -40,10 +38,8 @@ describe("AuthenticateUserUseCase", () => {
         email: "invalid@example.com",
         password: "Password123",
       };
-
       // When
       const result = await useCase.execute(dto);
-
       // Then
       expect(result).toMatchObject({
         name: "AuthenticationFailedError",
@@ -57,10 +53,8 @@ describe("AuthenticateUserUseCase", () => {
         email: "test@example.com",
         password: "ValidButWrong123",
       };
-
       // When
       const result = await useCase.execute(dto);
-
       // Then
       expect(result).toMatchObject({
         name: "AuthenticationFailedError",
@@ -74,10 +68,8 @@ describe("AuthenticateUserUseCase", () => {
         email: "",
         password: "Password123",
       };
-
       // When
       const result = await useCase.execute(dto);
-
       // Then
       expect(result).toMatchObject({
         name: "EmailRequiredError",
@@ -91,10 +83,8 @@ describe("AuthenticateUserUseCase", () => {
         email: "test@example.com",
         password: "weak",
       };
-
       // When
       const result = await useCase.execute(dto);
-
       // Then
       expect(result).toMatchObject({
         name: "InvalidPasswordError",

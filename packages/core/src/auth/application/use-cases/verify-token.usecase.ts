@@ -23,7 +23,7 @@ export class VerifyTokenUseCase {
       // Delegate token verification to external provider
       const verificationResult = await this.authProvider.verifyToken(authToken);
 
-      if (!verificationResult || !verificationResult.userId) {
+      if (!verificationResult?.userId) {
         return new TokenVerificationFailedError();
       }
 
@@ -32,8 +32,8 @@ export class VerifyTokenUseCase {
         valid: true,
       };
     } catch (error) {
-      // Handle provider errors
-      return new AuthProviderUnavailableError();
+      const errorMessage = error instanceof Error ? error.message : "Unknown authentication provider error";
+      return new AuthProviderUnavailableError(errorMessage);
     }
   }
 }

@@ -5,7 +5,7 @@ export class ApplicationAuthenticationError implements ValidationError {
   readonly message: string;
 
   constructor(details?: string) {
-    this.message = details || "Authentication failed at application level";
+    this.message = details ?? "Authentication failed at application level";
   }
 
   toString(): string {
@@ -18,7 +18,7 @@ export class ApplicationTokenVerificationError implements ValidationError {
   readonly message: string;
 
   constructor(details?: string) {
-    this.message = details || "Token verification failed at application level";
+    this.message = details ?? "Token verification failed at application level";
   }
 
   toString(): string {
