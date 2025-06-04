@@ -6,6 +6,11 @@ import {
   givenValidRoomPrice,
 } from "../../../_shared/fixtures/rooms";
 import { givenValidUser, givenValidUserId } from "../../../_shared/fixtures/users";
+import {
+  givenMockedBookingPriceCalculator,
+  givenPriceCalculatorReturns,
+  givenPriceCalculatorThrows,
+} from "../../../_shared/mocks/booking-price-calculator.mock";
 import { givenMockedBookingRepository } from "../../../_shared/mocks/booking-repository.mock";
 import { givenMockedPaymentRepository } from "../../../_shared/mocks/payment-repository.mock";
 import { givenMockedRoomRepository } from "../../../_shared/mocks/room-repository.mock";
@@ -15,6 +20,7 @@ import type { PaymentRepository } from "../../../payments/domain/repositories/pa
 import type { RoomRepository } from "../../../rooms/domain/repositories/room-repository";
 import type { UserRepository } from "../../../users/domain/repositories/user-repository";
 import type { BookingRepository } from "../../domain/respositories/BookingRepository";
+import type { BookingPriceCalculator } from "../../domain/services/booking-price-calculator.service";
 import type { CreateBookingDTO } from "../dtos/create-booking.dto";
 import { CreateBookingUseCase } from "./create-booking.usecase";
 
@@ -23,6 +29,7 @@ describe("CreateBookingUseCase", () => {
   let roomRepository: RoomRepository;
   let paymentRepository: PaymentRepository;
   let userRepository: UserRepository;
+  let bookingPriceCalculator: BookingPriceCalculator;
   let useCase: CreateBookingUseCase;
 
   beforeEach(() => {
@@ -30,7 +37,14 @@ describe("CreateBookingUseCase", () => {
     roomRepository = givenMockedRoomRepository();
     paymentRepository = givenMockedPaymentRepository();
     userRepository = givenMockedUserRepository();
-    useCase = new CreateBookingUseCase(bookingRepository, roomRepository, paymentRepository, userRepository);
+    bookingPriceCalculator = givenMockedBookingPriceCalculator();
+    useCase = new CreateBookingUseCase(
+      bookingRepository,
+      roomRepository,
+      paymentRepository,
+      userRepository,
+      bookingPriceCalculator,
+    );
   });
 
   describe("successful booking creation", () => {
@@ -50,6 +64,7 @@ describe("CreateBookingUseCase", () => {
 
       vi.mocked(userRepository.findById).mockResolvedValueOnce(user);
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(room1).mockResolvedValueOnce(room2);
+      givenPriceCalculatorReturns(bookingPriceCalculator, 250); // 100 + 150
 
       // When
       const result = await useCase.execute(dto);
@@ -57,6 +72,7 @@ describe("CreateBookingUseCase", () => {
       // Then
       expect(userRepository.findById).toHaveBeenCalledWith(user.id);
       expect(roomRepository.findById).toHaveBeenCalledTimes(2);
+      expect(bookingPriceCalculator.calculateTotalPrice).toHaveBeenCalledWith([room1.id, room2.id]);
       expect(bookingRepository.save).toHaveBeenCalledWith(expect.any(Object));
       expect(paymentRepository.save).toHaveBeenCalledWith(expect.any(Object));
       expect(result).toEqual({
@@ -83,6 +99,7 @@ describe("CreateBookingUseCase", () => {
 
       vi.mocked(userRepository.findById).mockResolvedValueOnce(user);
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(room);
+      givenPriceCalculatorReturns(bookingPriceCalculator, 200);
 
       // When
       const result = await useCase.execute(dto);

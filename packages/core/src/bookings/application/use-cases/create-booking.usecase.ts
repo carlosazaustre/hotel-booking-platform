@@ -14,6 +14,7 @@ import type { UserId } from "../../../users/domain/value-objects/user-id";
 import { UserId as UserIdVO } from "../../../users/domain/value-objects/user-id";
 import { Booking } from "../../domain/entities/booking";
 import type { BookingRepository } from "../../domain/respositories/BookingRepository";
+import type { BookingPriceCalculator } from "../../domain/services/booking-price-calculator.service";
 import { BookingId } from "../../domain/value-objects/booking-id";
 import { BookingStatus } from "../../domain/value-objects/booking-status";
 import { DateRange } from "../../domain/value-objects/date-range";
@@ -32,7 +33,7 @@ import {
  * This use case handles the complete booking flow:
  * 1. Validates the requesting user exists
  * 2. Validates all requested rooms exist and are available
- * 3. Calculates the total price based on room prices and date range
+ * 3. Calculates the total price using the booking price calculator domain service
  * 4. Creates a booking in pending status
  * 5. Creates a payment record for the booking
  * 6. Persists both booking and payment
@@ -43,7 +44,8 @@ import {
  *   bookingRepository,
  *   roomRepository,
  *   paymentRepository,
- *   userRepository
+ *   userRepository,
+ *   bookingPriceCalculator
  * );
  *
  * const result = await useCase.execute({
@@ -61,6 +63,7 @@ export class CreateBookingUseCase {
     private readonly roomRepository: RoomRepository,
     private readonly paymentRepository: PaymentRepository,
     private readonly userRepository: UserRepository,
+    private readonly bookingPriceCalculator: BookingPriceCalculator,
   ) {}
 
   /**
@@ -126,66 +129,62 @@ export class CreateBookingUseCase {
       rooms.push(room);
     }
 
-    // 4. Calculate total price
-    let totalAmount = 0;
-    for (const room of rooms) {
-      totalAmount += room.price.amount;
+    // 4. Calculate total price using domain service
+    try {
+      const totalPrice = await this.bookingPriceCalculator.calculateTotalPrice(roomIds);
+
+      // 5. Create booking with pending status
+      const bookingStatusResult = BookingStatus.create("pending");
+      if (bookingStatusResult.isLeft()) {
+        return bookingStatusResult.getLeft();
+      }
+      const bookingStatus = bookingStatusResult.getRight();
+
+      const bookingResult = Booking.create({
+        guestId: userId,
+        roomIds,
+        dateRange,
+        status: bookingStatus,
+        totalPrice,
+      });
+
+      if (bookingResult.isLeft()) {
+        return bookingResult.getLeft();
+      }
+      const booking = bookingResult.getRight();
+
+      // 6. Create payment (automatically sets pending status)
+      const paymentResult = Payment.create({
+        bookingId: booking.id,
+        userId,
+        provider,
+        amount: totalPrice,
+        createdAt: new Date(),
+      });
+
+      if (paymentResult.isLeft()) {
+        return paymentResult.getLeft();
+      }
+      const payment = paymentResult.getRight();
+
+      // 7. Persist booking and payment
+      await this.bookingRepository.save(booking);
+      await this.paymentRepository.save(payment);
+
+      // 8. Return success response
+      return {
+        bookingId: booking.id.value,
+        paymentId: payment.id.value,
+        totalAmount: totalPrice.amount,
+        currency: totalPrice.currency,
+        status: bookingStatus.value,
+      };
+    } catch (error) {
+      // Handle domain service errors
+      if (error instanceof Error) {
+        return new ApplicationInvalidBookingDataError([error as ValidationError]);
+      }
+      throw error;
     }
-
-    const totalPriceResult = MoneyVO.create({
-      amount: totalAmount,
-      currency: MoneyCurrencyValue.USD,
-    });
-    if (totalPriceResult.isLeft()) {
-      return totalPriceResult.getLeft();
-    }
-    const totalPrice = totalPriceResult.getRight();
-
-    // 5. Create booking with pending status
-    const bookingStatusResult = BookingStatus.create("pending");
-    if (bookingStatusResult.isLeft()) {
-      return bookingStatusResult.getLeft();
-    }
-    const bookingStatus = bookingStatusResult.getRight();
-
-    const bookingResult = Booking.create({
-      guestId: userId,
-      roomIds,
-      dateRange,
-      status: bookingStatus,
-      totalPrice,
-    });
-
-    if (bookingResult.isLeft()) {
-      return bookingResult.getLeft();
-    }
-    const booking = bookingResult.getRight();
-
-    // 6. Create payment (automatically sets pending status)
-    const paymentResult = Payment.create({
-      bookingId: booking.id,
-      userId,
-      provider,
-      amount: totalPrice,
-      createdAt: new Date(),
-    });
-
-    if (paymentResult.isLeft()) {
-      return paymentResult.getLeft();
-    }
-    const payment = paymentResult.getRight();
-
-    // 7. Persist booking and payment
-    await this.bookingRepository.save(booking);
-    await this.paymentRepository.save(payment);
-
-    // 8. Return success response
-    return {
-      bookingId: booking.id.value,
-      paymentId: payment.id.value,
-      totalAmount: totalPrice.amount,
-      currency: totalPrice.currency,
-      status: bookingStatus.value,
-    };
   }
 }
