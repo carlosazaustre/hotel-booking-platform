@@ -1,4 +1,5 @@
 import type { UserRole } from "../../users/domain/entities/user";
+import { User } from "../../users/domain/entities/user";
 import { Email } from "../../users/domain/value-objects/email";
 import { UserId } from "../../users/domain/value-objects/user-id";
 import {
@@ -74,4 +75,26 @@ export function givenInvalidRoleUserProps(overrides: UserPropsOverrides = {}) {
     ...overrides,
     role: "invalid_role" as UserRole,
   });
+}
+
+/**
+ * User entity builders
+ */
+
+export function givenValidUser(overrides: UserPropsOverrides = {}): User {
+  const props = givenValidUserProps(overrides);
+  return User.create(props).getOrThrow();
+}
+
+export function givenGuestUser(overrides: UserPropsOverrides = {}): User {
+  const props = givenValidUserProps({
+    role: "guest" as UserRole,
+    ...overrides,
+  });
+  return User.create(props).getOrThrow();
+}
+
+export function givenAdminUser(overrides: UserPropsOverrides = {}): User {
+  const props = givenAdminUserProps(overrides);
+  return User.create(props).getOrThrow();
 }

@@ -1,4 +1,5 @@
 import type { RoomProps } from "../../rooms/domain/entities/room";
+import { Room } from "../../rooms/domain/entities/room";
 import { Capacity } from "../../rooms/domain/value-objects/capacity";
 import { RoomId } from "../../rooms/domain/value-objects/room-id";
 import { RoomNumber } from "../../rooms/domain/value-objects/room-number";
@@ -138,4 +139,26 @@ export function givenMaintenanceRoomProps(overrides: RoomPropsOverrides = {}): R
     status: givenMaintenanceRoomStatus(),
     ...overrides,
   });
+}
+
+/**
+ * Room entity builders
+ */
+
+export function givenValidRoom(overrides: RoomPropsOverrides = {}): Room {
+  const props = givenValidRoomProps(overrides);
+  return Room.create(props).getOrThrow();
+}
+
+export function givenAvailableRoom(overrides: RoomPropsOverrides = {}): Room {
+  const props = givenValidRoomProps({
+    status: givenAvailableRoomStatus(),
+    ...overrides,
+  });
+  return Room.create(props).getOrThrow();
+}
+
+export function givenOccupiedRoom(overrides: RoomPropsOverrides = {}): Room {
+  const props = givenOccupiedRoomProps(overrides);
+  return Room.create(props).getOrThrow();
 }
