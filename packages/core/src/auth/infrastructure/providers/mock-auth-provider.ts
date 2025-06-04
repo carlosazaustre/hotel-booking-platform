@@ -1,8 +1,9 @@
 import type { Email } from "../../../users/domain/value-objects/email";
 import type { Password } from "../../../users/domain/value-objects/password";
 import type { AuthProvider } from "../../domain/services/auth-provider";
-import type { AuthToken } from "../../domain/value-objects/auth-token";
+import { AuthToken } from "../../domain/value-objects/auth-token";
 import { ProviderId } from "../../domain/value-objects/provider-id";
+import type { RefreshToken } from "../../domain/value-objects/refresh-token";
 
 /**
  * Mock implementation of AuthProvider for testing and development.
@@ -83,10 +84,12 @@ export class MockAuthProvider implements AuthProvider {
     return true;
   }
 
-  async refreshToken(refreshToken: string): Promise<string | null> {
+  async refreshToken(refreshToken: RefreshToken): Promise<AuthToken | null> {
     // Simple mock refresh - in real implementation this would validate refresh token
     // and return new access token
-    return `new-token-${Date.now()}`;
+    const newTokenString = `new-token-${Date.now()}`;
+    const authTokenResult = AuthToken.create(newTokenString);
+    return authTokenResult.isRight() ? authTokenResult.getRight() : null;
   }
 
   // Helper methods for testing

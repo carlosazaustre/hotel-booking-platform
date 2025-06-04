@@ -2,6 +2,7 @@ import type { Email } from "../../../users/domain/value-objects/email";
 import type { Password } from "../../../users/domain/value-objects/password";
 import type { AuthToken } from "../value-objects/auth-token";
 import type { ProviderId } from "../value-objects/provider-id";
+import type { RefreshToken } from "../value-objects/refresh-token";
 
 /**
  * Authentication provider interface for external auth services.
@@ -42,8 +43,8 @@ export interface AuthProvider {
 
   /**
    * Refreshes authentication token if supported by provider
-   * @param refreshToken Refresh token string
+   * @param refreshToken Refresh token value object
    * @returns New access token if successful, null otherwise
    */
-  refreshToken(refreshToken: string): Promise<string | null>;
+  refreshToken(refreshToken: RefreshToken): Promise<AuthToken | null>;
 }
