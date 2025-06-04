@@ -20,6 +20,9 @@ out/
 .vercel
 *.tsbuildinfo
 
+# Generated Documentation (TypeDoc output)
+packages/*/docs/
+
 # Misc
 .DS_Store
 *.pem

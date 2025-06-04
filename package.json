@@ -13,6 +13,7 @@
     "test": "npm run test --workspaces",
     "test:coverage": "npm run test:coverage --workspaces",
     "build": "npm run build --workspaces",
+    "docs": "npm run docs --workspaces",
     "release": "standard-version",
     "release:patch": "standard-version --release-as patch",
     "release:minor": "standard-version --release-as minor",
