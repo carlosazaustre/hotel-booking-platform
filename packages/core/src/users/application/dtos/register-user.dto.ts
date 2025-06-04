@@ -1,9 +1,9 @@
 /**
  * Data Transfer Object for user registration.
- * 
+ *
  * Contains all the required information to register a new user in the system.
  * Used by the RegisterUserUseCase to validate and process user registration requests.
- * 
+ *
  * @example
  * ```typescript
  * const registerDTO: RegisterUserDTO = {
@@ -12,7 +12,7 @@
  *   password: "SecurePass123",
  *   role: "guest"
  * };
- * 
+ *
  * const result = await registerUserUseCase.execute(registerDTO);
  * ```
  */

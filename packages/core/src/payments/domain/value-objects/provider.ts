@@ -10,17 +10,17 @@ export type PaymentProviderType = "stripe" | "paypal";
 
 /**
  * Represents a payment provider as a value object.
- * 
+ *
  * Valid providers: stripe, paypal.
  * Input is normalized by trimming whitespace and converting to lowercase.
- * 
+ *
  * @example
  * ```typescript
  * const provider = Provider.create("STRIPE");
  * if (provider.isRight()) {
  *   console.log(provider.getRight().value); // "stripe"
  * }
- * 
+ *
  * // Check allowed providers
  * console.log(Provider.allowedProviders()); // ["stripe", "paypal"]
  * ```
@@ -34,10 +34,10 @@ export class Provider extends ValueObject<string> {
 
   /**
    * Creates a new Provider instance with validation and normalization.
-   * 
+   *
    * @param provider - The payment provider as a string (case-insensitive)
    * @returns Either a ValidationError or a valid Provider instance
-   * 
+   *
    * @example
    * ```typescript
    * const provider = Provider.create("PayPal");
@@ -61,7 +61,7 @@ export class Provider extends ValueObject<string> {
 
   /**
    * Checks if a string represents a valid payment provider.
-   * 
+   *
    * @param value - The provider string to validate
    * @returns True if the provider is supported
    */
@@ -71,7 +71,7 @@ export class Provider extends ValueObject<string> {
 
   /**
    * Gets the provider value with proper typing.
-   * 
+   *
    * @returns The payment provider type
    */
   get value(): PaymentProviderType {
@@ -80,7 +80,7 @@ export class Provider extends ValueObject<string> {
 
   /**
    * Returns the list of all supported payment providers.
-   * 
+   *
    * @returns Array of supported payment provider types
    */
   static allowedProviders(): PaymentProviderType[] {

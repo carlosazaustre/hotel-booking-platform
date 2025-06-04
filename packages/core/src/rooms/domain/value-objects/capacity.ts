@@ -13,12 +13,12 @@ export const MAX_CAPACITY = 10;
 
 /**
  * Represents the capacity of a hotel room as a value object.
- * 
+ *
  * Rules:
  * - Must be a positive integer between 1 and 10
  * - Cannot exceed the maximum capacity limit
  * - Must be at least the minimum capacity limit
- * 
+ *
  * @example
  * ```typescript
  * const capacity = Capacity.create(2);
@@ -34,10 +34,10 @@ export class Capacity extends ValueObject<number> {
 
   /**
    * Creates a new Capacity instance with validation.
-   * 
+   *
    * @param value - The capacity value as a number
    * @returns Either a ValidationError or a valid Capacity instance
-   * 
+   *
    * @example
    * ```typescript
    * const capacity = Capacity.create(3);

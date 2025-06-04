@@ -5,13 +5,13 @@ import { InvalidRoomNumberFormatError, RoomNumberRequiredError } from "../errors
 
 /**
  * Represents a hotel room number as a value object.
- * 
+ *
  * Rules:
  * - Must be a non-empty string
  * - Only alphanumeric characters allowed
  * - Maximum length of 8 characters
  * - Automatically normalized to uppercase
- * 
+ *
  * @example
  * ```typescript
  * const roomNumber = RoomNumber.create("101a");
@@ -28,10 +28,10 @@ export class RoomNumber extends ValueObject<string> {
 
   /**
    * Creates a new RoomNumber instance with validation and normalization.
-   * 
+   *
    * @param number - The room number as a string (will be normalized to uppercase)
    * @returns Either a ValidationError or a valid RoomNumber instance
-   * 
+   *
    * @example
    * ```typescript
    * const roomNumber = RoomNumber.create("suite12");

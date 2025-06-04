@@ -6,15 +6,15 @@ import { ApplicationUserNotFoundByEmailError } from "../errors/application-user-
 
 /**
  * Use case for retrieving a user by their email address.
- * 
+ *
  * This use case validates the provided email address and fetches the corresponding
  * user from the repository. Returns either the user entity or a validation error.
- * 
+ *
  * @example
  * ```typescript
  * const useCase = new GetUserByEmailUseCase(userRepository);
  * const result = await useCase.execute("user@example.com");
- * 
+ *
  * if (result instanceof User) {
  *   console.log('User found:', result.name);
  * } else {
@@ -27,10 +27,10 @@ export class GetUserByEmailUseCase {
 
   /**
    * Executes the use case to get a user by email.
-   * 
+   *
    * @param email - The user email as a string
    * @returns Promise resolving to either a User entity or a ValidationError
-   * 
+   *
    * @example
    * ```typescript
    * const result = await useCase.execute("john.doe@company.com");

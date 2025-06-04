@@ -26,13 +26,13 @@ export interface MoneyProps {
 
 /**
  * Represents a monetary amount with currency as a value object.
- * 
+ *
  * Rules:
  * - Amount must be a positive number
  * - Currency must be one of the supported currencies
  * - Amount is automatically rounded to 2 decimal places
  * - Provides equality comparison and string formatting
- * 
+ *
  * @example
  * ```typescript
  * const price = Money.create({ amount: 99.99, currency: MoneyCurrencyValue.USD });
@@ -52,10 +52,10 @@ export class Money extends ValueObject<MoneyProps> {
 
   /**
    * Creates a new Money instance with validation.
-   * 
+   *
    * @param props - Object containing amount and currency
    * @returns Either a ValidationError or a valid Money instance
-   * 
+   *
    * @example
    * ```typescript
    * const money = Money.create({ amount: 150.50, currency: MoneyCurrencyValue.EUR });
@@ -86,7 +86,7 @@ export class Money extends ValueObject<MoneyProps> {
 
   /**
    * Compares this Money instance with another for equality.
-   * 
+   *
    * @param other - The Money instance to compare with
    * @returns True if both amount and currency are equal
    */
@@ -99,7 +99,7 @@ export class Money extends ValueObject<MoneyProps> {
 
   /**
    * Returns a formatted string representation of the money.
-   * 
+   *
    * @returns A string in the format "amount currency" (e.g., "99.99 USD")
    */
   toString(): string {

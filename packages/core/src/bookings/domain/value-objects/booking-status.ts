@@ -16,10 +16,10 @@ export enum BookingStatusValue {
 
 /**
  * Represents the status of a booking as a value object.
- * 
+ *
  * Valid statuses: pending, confirmed, cancelled, checked_in, checked_out.
  * Input is normalized by trimming whitespace and converting to lowercase.
- * 
+ *
  * @example
  * ```typescript
  * const status = BookingStatus.create("CONFIRMED");
@@ -37,10 +37,10 @@ export class BookingStatus extends ValueObject<string> {
 
   /**
    * Creates a new BookingStatus instance with validation and normalization.
-   * 
+   *
    * @param status - The booking status as a string (case-insensitive)
    * @returns Either a ValidationError or a valid BookingStatus instance
-   * 
+   *
    * @example
    * ```typescript
    * const status = BookingStatus.create("Pending");

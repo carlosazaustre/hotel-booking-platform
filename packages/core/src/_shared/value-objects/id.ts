@@ -24,10 +24,10 @@ interface IdProps {
 
 /**
  * Base class for all entity identifiers in the system.
- * 
+ *
  * Provides typed UUID generation and validation for different entity types.
  * All IDs are immutable and follow UUID v4 format.
- * 
+ *
  * @example
  * ```typescript
  * // Generate new ID
@@ -35,11 +35,11 @@ interface IdProps {
  * if (userId.isRight()) {
  *   console.log(userId.getRight().value); // Generated UUID
  * }
- * 
- * // Validate existing ID  
- * const existingId = Id.create({ 
- *   type: "user", 
- *   id: "550e8400-e29b-41d4-a716-446655440000" 
+ *
+ * // Validate existing ID
+ * const existingId = Id.create({
+ *   type: "user",
+ *   id: "550e8400-e29b-41d4-a716-446655440000"
  * });
  * ```
  */
@@ -55,19 +55,19 @@ export class Id extends ValueObject<string> {
 
   /**
    * Creates a new Id instance with validation.
-   * 
+   *
    * @param props - Object containing type and optional id
    * @returns Either a ValidationError or a valid Id instance
-   * 
+   *
    * @example
    * ```typescript
    * // Generate new ID
    * const newId = Id.create({ type: "user" });
-   * 
+   *
    * // Validate existing ID
-   * const existingId = Id.create({ 
-   *   type: "booking", 
-   *   id: "550e8400-e29b-41d4-a716-446655440000" 
+   * const existingId = Id.create({
+   *   type: "booking",
+   *   id: "550e8400-e29b-41d4-a716-446655440000"
    * });
    * ```
    */
@@ -101,7 +101,7 @@ export class Id extends ValueObject<string> {
 
   /**
    * Returns the string representation of the ID.
-   * 
+   *
    * @returns The UUID string value
    */
   toString(): string {

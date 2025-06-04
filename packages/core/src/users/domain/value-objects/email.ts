@@ -5,12 +5,12 @@ import { EmailRequiredError, InvalidEmailError } from "../errors/invalid-email.e
 
 /**
  * Represents an email address as a value object.
- * 
+ *
  * Rules:
  * - Must be a valid email format (basic regex validation)
  * - Automatically normalized to lowercase and trimmed
  * - Required field (cannot be empty or null)
- * 
+ *
  * @example
  * ```typescript
  * const email = Email.create("User@Example.COM");
@@ -26,10 +26,10 @@ export class Email extends ValueObject<string> {
 
   /**
    * Creates a new Email instance with validation and normalization.
-   * 
+   *
    * @param email - The email address as a string
    * @returns Either a ValidationError or a valid Email instance
-   * 
+   *
    * @example
    * ```typescript
    * const email = Email.create("john.doe@company.com");

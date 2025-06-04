@@ -10,10 +10,10 @@ export type RoomTypeValue = "single" | "double" | "suite" | "triple" | "quad" | 
 
 /**
  * Represents the type of a hotel room as a value object.
- * 
+ *
  * Valid room types: single, double, suite, triple, quad, family.
  * Input is normalized by trimming whitespace and converting to lowercase.
- * 
+ *
  * @example
  * ```typescript
  * const roomType = RoomType.create("SINGLE");
@@ -38,10 +38,10 @@ export class RoomType extends ValueObject<string> {
 
   /**
    * Creates a new RoomType instance with validation.
-   * 
+   *
    * @param type - The room type as a string (case-insensitive)
    * @returns Either a ValidationError or a valid RoomType instance
-   * 
+   *
    * @example
    * ```typescript
    * const roomType = RoomType.create("Double");

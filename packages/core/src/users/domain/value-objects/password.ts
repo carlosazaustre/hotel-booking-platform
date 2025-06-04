@@ -6,15 +6,15 @@ import { InvalidPasswordError } from "../errors/invalid-password.error";
 
 /**
  * Represents a user password as a secure value object.
- * 
+ *
  * Rules:
  * - Must be at least 8 characters long
  * - Must contain at least one lowercase letter
- * - Must contain at least one uppercase letter  
+ * - Must contain at least one uppercase letter
  * - Must contain at least one digit
  * - Automatically hashed with salt on creation
  * - Provides secure verification without exposing the actual password
- * 
+ *
  * @example
  * ```typescript
  * const password = Password.create("MySecure123");
@@ -32,10 +32,10 @@ export class Password extends ValueObject<string> {
 
   /**
    * Creates a new Password instance with validation and secure hashing.
-   * 
+   *
    * @param password - The plain text password to validate and hash
    * @returns Either a ValidationError or a valid Password instance
-   * 
+   *
    * @example
    * ```typescript
    * const password = Password.create("SecurePass123");
@@ -58,10 +58,10 @@ export class Password extends ValueObject<string> {
 
   /**
    * Creates a Password instance from a stored hash value.
-   * 
+   *
    * @param storedValue - The stored hash:salt string from persistence layer
    * @returns A Password instance for verification purposes
-   * 
+   *
    * @example
    * ```typescript
    * const storedPassword = Password.fromStoredValue("hash123:salt456");
@@ -77,10 +77,10 @@ export class Password extends ValueObject<string> {
 
   /**
    * Validates if a password meets the security requirements.
-   * 
+   *
    * @param password - The plain text password to validate
    * @returns True if password meets all requirements
-   * 
+   *
    * Requirements:
    * - At least 8 characters long
    * - Contains at least one lowercase letter
@@ -98,10 +98,10 @@ export class Password extends ValueObject<string> {
 
   /**
    * Verifies a plain text password against this password's hash.
-   * 
+   *
    * @param plainPassword - The plain text password to verify
    * @returns True if the password matches this hashed password
-   * 
+   *
    * @example
    * ```typescript
    * const password = Password.create("MySecret123").getRight();
@@ -118,7 +118,7 @@ export class Password extends ValueObject<string> {
   /**
    * Returns a protected placeholder instead of the actual password value.
    * The actual password hash should never be exposed.
-   * 
+   *
    * @returns A string placeholder "[PROTECTED]" for security
    */
   get value(): string {
@@ -128,9 +128,9 @@ export class Password extends ValueObject<string> {
 
   /**
    * Returns the stored hash:salt value for persistence layers.
-   * 
+   *
    * @returns The hash:salt string that can be stored in database
-   * 
+   *
    * @example
    * ```typescript
    * const password = Password.create("Secret123").getRight();
@@ -144,7 +144,7 @@ export class Password extends ValueObject<string> {
   /**
    * Prevents direct password comparison for security reasons.
    * Use verify() method instead to check password validity.
-   * 
+   *
    * @param _other - The other value object (ignored)
    * @throws Error indicating passwords cannot be compared directly
    */
@@ -155,7 +155,7 @@ export class Password extends ValueObject<string> {
   /**
    * Returns a protected string representation.
    * Never exposes the actual password or hash for security.
-   * 
+   *
    * @returns A string placeholder "[PROTECTED]" for security
    */
   toString(): string {

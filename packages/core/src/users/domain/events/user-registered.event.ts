@@ -4,11 +4,11 @@ import type { UserId } from "../value-objects/user-id";
 
 /**
  * Domain event fired when a new user is registered in the system.
- * 
+ *
  * This event contains the essential information about the newly registered user
  * and can be used by other bounded contexts or event handlers to react to
  * user registration (e.g., sending welcome emails, setting up user profiles).
- * 
+ *
  * @example
  * ```typescript
  * const event = new UserRegisteredDomainEvent(userId, email, "guest");
@@ -33,7 +33,7 @@ export class UserRegisteredDomainEvent implements DomainEvent {
 
   /**
    * Returns the name of this domain event.
-   * 
+   *
    * @returns The event name "user.registered"
    */
   eventName(): string {
@@ -42,7 +42,7 @@ export class UserRegisteredDomainEvent implements DomainEvent {
 
   /**
    * Returns the ID of the aggregate that generated this event.
-   * 
+   *
    * @returns The user ID as a string
    */
   aggregateId(): string {

@@ -14,15 +14,15 @@ export enum RoomStatusValue {
 
 /**
  * Represents the status of a hotel room as a value object.
- * 
+ *
  * Valid statuses: available, occupied, maintenance.
  * Provides convenience methods for status checking and factory methods for common statuses.
- * 
+ *
  * @example
  * ```typescript
  * const status = RoomStatus.available();
  * console.log(status.isAvailable()); // true
- * 
+ *
  * const customStatus = RoomStatus.create("occupied");
  * if (customStatus.isRight()) {
  *   console.log(customStatus.getRight().isOccupied()); // true
@@ -39,10 +39,10 @@ export class RoomStatus extends ValueObject<RoomStatusValue> {
 
   /**
    * Creates a new RoomStatus instance with validation.
-   * 
+   *
    * @param status - The room status as a string
    * @returns Either a ValidationError or a valid RoomStatus instance
-   * 
+   *
    * @example
    * ```typescript
    * const status = RoomStatus.create("available");
@@ -65,7 +65,7 @@ export class RoomStatus extends ValueObject<RoomStatusValue> {
 
   /**
    * Factory method to create an available room status.
-   * 
+   *
    * @returns A RoomStatus instance with AVAILABLE status
    */
   static available(): RoomStatus {
@@ -74,7 +74,7 @@ export class RoomStatus extends ValueObject<RoomStatusValue> {
 
   /**
    * Factory method to create an occupied room status.
-   * 
+   *
    * @returns A RoomStatus instance with OCCUPIED status
    */
   static occupied(): RoomStatus {
@@ -83,7 +83,7 @@ export class RoomStatus extends ValueObject<RoomStatusValue> {
 
   /**
    * Factory method to create a maintenance room status.
-   * 
+   *
    * @returns A RoomStatus instance with MAINTENANCE status
    */
   static maintenance(): RoomStatus {
@@ -96,7 +96,7 @@ export class RoomStatus extends ValueObject<RoomStatusValue> {
 
   /**
    * Checks if the room status is available.
-   * 
+   *
    * @returns True if the room is available for booking
    */
   isAvailable(): boolean {
@@ -105,7 +105,7 @@ export class RoomStatus extends ValueObject<RoomStatusValue> {
 
   /**
    * Checks if the room status is occupied.
-   * 
+   *
    * @returns True if the room is currently occupied by guests
    */
   isOccupied(): boolean {
@@ -114,7 +114,7 @@ export class RoomStatus extends ValueObject<RoomStatusValue> {
 
   /**
    * Checks if the room status is in maintenance.
-   * 
+   *
    * @returns True if the room is under maintenance and unavailable
    */
   isInMaintenance(): boolean {
