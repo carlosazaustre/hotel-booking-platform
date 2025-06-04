@@ -1,11 +1,11 @@
-import { RefreshToken } from "../../auth/domain/value-objects/refresh-token";
+import { RefreshToken } from "../auth/domain/value-objects/refresh-token";
 import {
   givenExpiredRefreshToken,
   givenInvalidRefreshTokenString,
   givenSimpleRefreshToken,
   givenValidRefreshToken,
   givenValidRefreshTokenString,
-} from "./auth";
+} from "./fixtures/auth";
 
 describe("Auth Fixtures", () => {
   describe("RefreshToken fixtures", () => {
