@@ -5,12 +5,68 @@ import type { Room } from "../../domain/entities/room";
 import { RoomCreatedEvent } from "../../domain/events/room-created.event";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomNumber } from "../../domain/value-objects/room-number";
+import type { CreateRoomDTO } from "../dtos/create-room.dto";
 import {
   RoomNumberAlreadyExistsError,
   RoomRepositoryError,
   UnauthorizedRoomCreationError,
 } from "../errors/application-room.error";
 import { CreateRoomUseCase } from "./create-room.usecase";
+
+// Test data builders
+interface CreateRoomDTOOverrides {
+  number?: string;
+  type?: string;
+  priceAmount?: number;
+  priceCurrency?: string;
+  capacity?: number;
+  userRole?: string;
+}
+
+function givenValidCreateRoomDTO(overrides: CreateRoomDTOOverrides = {}): CreateRoomDTO {
+  return {
+    number: overrides.number ?? "101",
+    type: overrides.type ?? "single",
+    priceAmount: overrides.priceAmount ?? 99.99,
+    priceCurrency: overrides.priceCurrency ?? "USD",
+    capacity: overrides.capacity ?? 2,
+    userRole: overrides.userRole ?? "admin",
+  };
+}
+
+// Test expectation helpers
+function expectRepositoryNotCalled(mockRepository: RoomRepository) {
+  expect(mockRepository.findByNumber).not.toHaveBeenCalled();
+  expect(mockRepository.save).not.toHaveBeenCalled();
+}
+
+function expectFindByNumberCalledWith(mockRepository: RoomRepository, roomNumber: string) {
+  expect(mockRepository.findByNumber).toHaveBeenCalledWith(expect.objectContaining({ value: roomNumber }));
+}
+
+function expectSaveNotCalled(mockRepository: RoomRepository) {
+  expect(mockRepository.save).not.toHaveBeenCalled();
+}
+
+function expectSaveCalledWithRoom(
+  mockRepository: RoomRepository,
+  expectedRoom: Partial<{ number: string; type: string; capacity: number }>,
+) {
+  expect(mockRepository.save).toHaveBeenCalledWith(
+    expect.objectContaining({
+      number: expect.objectContaining({ value: expectedRoom.number }),
+      type: expect.objectContaining({ value: expectedRoom.type }),
+      capacity: expect.objectContaining({ value: expectedRoom.capacity }),
+    }),
+  );
+}
+
+function expectErrorResult(
+  result: unknown,
+  expectedError: { name?: string; field: string; message: string; code: string },
+) {
+  expect(result).toMatchObject(expectedError);
+}
 
 describe("CreateRoomUseCase", () => {
   const mockRoomRepository: RoomRepository = {
@@ -31,14 +87,7 @@ describe("CreateRoomUseCase", () => {
   describe("execute", () => {
     it("should create a room successfully when user is admin", async () => {
       // Given
-      const createRoomDTO = {
-        number: "101",
-        type: "single",
-        priceAmount: 99.99,
-        priceCurrency: "USD",
-        capacity: 2,
-        userRole: "admin",
-      };
+      const createRoomDTO = givenValidCreateRoomDTO();
 
       vi.mocked(mockRoomRepository.findByNumber).mockResolvedValue(undefined);
       vi.mocked(mockRoomRepository.save).mockResolvedValue();
@@ -55,53 +104,31 @@ describe("CreateRoomUseCase", () => {
         status: "available",
       });
 
-      expect(mockRoomRepository.findByNumber).toHaveBeenCalledWith(expect.objectContaining({ value: "101" }));
-      expect(mockRoomRepository.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          number: expect.objectContaining({ value: "101" }),
-          type: expect.objectContaining({ value: "single" }),
-          capacity: expect.objectContaining({ value: 2 }),
-        }),
-      );
+      expectFindByNumberCalledWith(mockRoomRepository, "101");
+      expectSaveCalledWithRoom(mockRoomRepository, { number: "101", type: "single", capacity: 2 });
     });
 
     it("should return UnauthorizedRoomCreationError when user is not admin", async () => {
       // Given
-      const createRoomDTO = {
-        number: "101",
-        type: "single",
-        priceAmount: 99.99,
-        priceCurrency: "USD",
-        capacity: 2,
-        userRole: "guest",
-      };
+      const createRoomDTO = givenValidCreateRoomDTO({ userRole: "guest" });
 
       // When
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expect(result).toMatchObject({
+      expectErrorResult(result, {
         name: "UnauthorizedRoomCreationError",
         field: "userRole",
         message: "Only administrators can create rooms",
         code: "unauthorized_room_creation",
       });
 
-      expect(mockRoomRepository.findByNumber).not.toHaveBeenCalled();
-      expect(mockRoomRepository.save).not.toHaveBeenCalled();
+      expectRepositoryNotCalled(mockRoomRepository);
     });
 
     it("should return RoomNumberAlreadyExistsError when room number already exists", async () => {
       // Given
-      const createRoomDTO = {
-        number: "101",
-        type: "single",
-        priceAmount: 99.99,
-        priceCurrency: "USD",
-        capacity: 2,
-        userRole: "admin",
-      };
-
+      const createRoomDTO = givenValidCreateRoomDTO();
       const existingRoom = givenValidRoom();
       vi.mocked(mockRoomRepository.findByNumber).mockResolvedValue(existingRoom);
 
@@ -109,154 +136,107 @@ describe("CreateRoomUseCase", () => {
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expect(result).toMatchObject({
+      expectErrorResult(result, {
         name: "RoomNumberAlreadyExistsError",
         field: "number",
         message: "Room number 101 already exists",
         code: "room_number_already_exists",
       });
 
-      expect(mockRoomRepository.findByNumber).toHaveBeenCalledWith(expect.objectContaining({ value: "101" }));
-      expect(mockRoomRepository.save).not.toHaveBeenCalled();
+      expectFindByNumberCalledWith(mockRoomRepository, "101");
+      expectSaveNotCalled(mockRoomRepository);
     });
 
     it("should return validation error for invalid room number", async () => {
       // Given
-      const createRoomDTO = {
-        number: "", // Invalid empty room number
-        type: "single",
-        priceAmount: 99.99,
-        priceCurrency: "USD",
-        capacity: 2,
-        userRole: "admin",
-      };
+      const createRoomDTO = givenValidCreateRoomDTO({ number: "" }); // Invalid empty room number
 
       // When
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expect(result).toMatchObject({
+      expectErrorResult(result, {
         field: "roomNumber",
         message: "Room number is required",
         code: "required",
       });
 
-      expect(mockRoomRepository.findByNumber).not.toHaveBeenCalled();
-      expect(mockRoomRepository.save).not.toHaveBeenCalled();
+      expectRepositoryNotCalled(mockRoomRepository);
     });
 
     it("should return validation error for invalid room type", async () => {
       // Given
-      const createRoomDTO = {
-        number: "101",
-        type: "invalid_type",
-        priceAmount: 99.99,
-        priceCurrency: "USD",
-        capacity: 2,
-        userRole: "admin",
-      };
+      const createRoomDTO = givenValidCreateRoomDTO({ type: "invalid_type" });
 
       // When
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expect(result).toMatchObject({
+      expectErrorResult(result, {
         field: "roomType",
         message: "Invalid room type",
         code: "invalid_room_type",
       });
 
-      expect(mockRoomRepository.findByNumber).not.toHaveBeenCalled();
-      expect(mockRoomRepository.save).not.toHaveBeenCalled();
+      expectRepositoryNotCalled(mockRoomRepository);
     });
 
     it("should return validation error for invalid capacity", async () => {
       // Given
-      const createRoomDTO = {
-        number: "101",
-        type: "single",
-        priceAmount: 99.99,
-        priceCurrency: "USD",
-        capacity: 0, // Invalid capacity
-        userRole: "admin",
-      };
+      const createRoomDTO = givenValidCreateRoomDTO({ capacity: 0 }); // Invalid capacity
 
       // When
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expect(result).toMatchObject({
+      expectErrorResult(result, {
         field: "capacity",
         message: "Capacity must be at least 1",
         code: "too_low",
       });
 
-      expect(mockRoomRepository.findByNumber).not.toHaveBeenCalled();
-      expect(mockRoomRepository.save).not.toHaveBeenCalled();
+      expectRepositoryNotCalled(mockRoomRepository);
     });
 
     it("should return validation error for invalid price", async () => {
       // Given
-      const createRoomDTO = {
-        number: "101",
-        type: "single",
-        priceAmount: -99.99, // Invalid negative price
-        priceCurrency: "USD",
-        capacity: 2,
-        userRole: "admin",
-      };
+      const createRoomDTO = givenValidCreateRoomDTO({ priceAmount: -99.99 }); // Invalid negative price
 
       // When
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expect(result).toMatchObject({
+      expectErrorResult(result, {
         field: "amount",
         message: "Money amount must be greater than zero",
         code: "invalid_money_amount",
       });
 
-      expect(mockRoomRepository.findByNumber).not.toHaveBeenCalled();
-      expect(mockRoomRepository.save).not.toHaveBeenCalled();
+      expectRepositoryNotCalled(mockRoomRepository);
     });
 
     it("should return validation error for inconsistent capacity with room type", async () => {
       // Given
-      const createRoomDTO = {
-        number: "101",
-        type: "single",
-        priceAmount: 99.99,
-        priceCurrency: "USD",
-        capacity: 3, // Too high for single room (max 2)
-        userRole: "admin",
-      };
-
+      const createRoomDTO = givenValidCreateRoomDTO({ capacity: 3 }); // Too high for single room (max 2)
       vi.mocked(mockRoomRepository.findByNumber).mockResolvedValue(undefined);
 
       // When
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expect(result).toMatchObject({
+      expectErrorResult(result, {
         field: "capacity",
         message: "Capacity 3 is inconsistent with room type single",
         code: "inconsistent_capacity",
       });
 
-      expect(mockRoomRepository.findByNumber).toHaveBeenCalledWith(expect.objectContaining({ value: "101" }));
-      expect(mockRoomRepository.save).not.toHaveBeenCalled();
+      expectFindByNumberCalledWith(mockRoomRepository, "101");
+      expectSaveNotCalled(mockRoomRepository);
     });
 
     it("should return RoomRepositoryError when repository throws error", async () => {
       // Given
-      const createRoomDTO = {
-        number: "101",
-        type: "single",
-        priceAmount: 99.99,
-        priceCurrency: "USD",
-        capacity: 2,
-        userRole: "admin",
-      };
+      const createRoomDTO = givenValidCreateRoomDTO();
 
       vi.mocked(mockRoomRepository.findByNumber).mockResolvedValue(undefined);
       vi.mocked(mockRoomRepository.save).mockRejectedValue(new Error("Database connection failed"));
@@ -265,7 +245,7 @@ describe("CreateRoomUseCase", () => {
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expect(result).toMatchObject({
+      expectErrorResult(result, {
         name: "RoomRepositoryError",
         field: "repository",
         message: "Room repository error: Database connection failed",
@@ -275,14 +255,12 @@ describe("CreateRoomUseCase", () => {
 
     it("should emit RoomCreatedEvent when room is created successfully", async () => {
       // Given
-      const createRoomDTO = {
+      const createRoomDTO = givenValidCreateRoomDTO({
         number: "101",
         type: "double",
         priceAmount: 199.99,
-        priceCurrency: "USD",
         capacity: 3,
-        userRole: "admin",
-      };
+      });
 
       vi.mocked(mockRoomRepository.findByNumber).mockResolvedValue(undefined);
       let savedRoom: Room | undefined;
@@ -304,7 +282,7 @@ describe("CreateRoomUseCase", () => {
       // Check that the room has the RoomCreatedEvent
       expect(savedRoom).toBeDefined();
       expect(savedRoom).not.toBeUndefined();
-      const events = savedRoom!.pullDomainEvents();
+      const events = savedRoom?.pullDomainEvents() ?? [];
       expect(events).toHaveLength(1);
       expect(events[0]).toBeInstanceOf(RoomCreatedEvent);
 
