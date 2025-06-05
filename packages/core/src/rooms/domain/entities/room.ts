@@ -3,6 +3,7 @@ import { Either } from "../../../_shared/domain/either";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
 import type { Money } from "../../../_shared/value-objects/money";
 import { InconsistentCapacityForTypeError } from "../errors/invalid-room.error";
+import { RoomCreatedEvent } from "../events/room-created.event";
 import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
 import { RoomStatusChangedEvent } from "../events/room-status-changed.event";
 import type { Capacity } from "../value-objects/capacity";
@@ -101,6 +102,16 @@ export class Room extends AggregateRoot {
 
   isAvailable(): boolean {
     return this._status.isAvailable();
+  }
+
+  /**
+   * Marks this room as created and emits a RoomCreatedEvent.
+   * This should be called by application services after successful room creation.
+   */
+  markAsCreated(): void {
+    this.addDomainEvent(
+      new RoomCreatedEvent(this.id, this.number, this.type.value as RoomTypeValue, this.capacity.value),
+    );
   }
 
   equals(other: Room): boolean {
