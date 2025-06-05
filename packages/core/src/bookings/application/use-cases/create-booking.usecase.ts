@@ -119,8 +119,7 @@ export class CreateBookingUseCase {
       if (payment instanceof Error) return payment;
 
       // 7. Persist booking and payment
-      await this.bookingRepository.save(booking);
-      await this.paymentRepository.save(payment);
+      await Promise.all([this.bookingRepository.save(booking), this.paymentRepository.save(payment)]);
 
       // 8. Return success response
       return {
