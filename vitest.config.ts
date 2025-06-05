@@ -6,7 +6,16 @@ export default defineConfig({
     environment: "node",
     coverage: {
       reporter: ["text", "json", "html"],
-      exclude: ["src/core/_shared/mocks/**", "src/core/_shared/fixtures/**", "**/*.spec.ts", "**/index.ts", "docs/**"],
+      exclude: [
+        "**/*.spec.ts",
+        "**/index.ts",
+        "docs/**",
+        "dist/**",
+        "node_modules/**",
+        "src/_shared/mocks/**",
+        "src/_shared/fixtures/**",
+        "**/*.error.ts",
+      ],
     },
   },
 });
