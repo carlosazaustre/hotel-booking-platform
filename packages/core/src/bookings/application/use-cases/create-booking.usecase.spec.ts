@@ -9,7 +9,6 @@ import { givenValidUser, givenValidUserId } from "../../../_shared/fixtures/user
 import {
   givenMockedBookingPriceCalculator,
   givenPriceCalculatorReturns,
-  givenPriceCalculatorThrows,
 } from "../../../_shared/mocks/booking-price-calculator.mock";
 import { givenMockedBookingRepository } from "../../../_shared/mocks/booking-repository.mock";
 import { givenMockedPaymentRepository } from "../../../_shared/mocks/payment-repository.mock";
