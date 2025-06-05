@@ -19,6 +19,12 @@ import {
 export class CreateRoomUseCase {
   constructor(private readonly roomRepository: RoomRepository) {}
 
+  /**
+   * Executes the use case to create a new room.
+   * Validates user authorization, value objects, uniqueness, and persists the room.
+   * @param dto - Data transfer object containing room creation data
+   * @returns The result DTO on success or a ValidationError on failure
+   */
   async execute(dto: CreateRoomDTO): Promise<CreateRoomResultDTO | ValidationError> {
     try {
       // 1. Validate user authorization
@@ -32,7 +38,12 @@ export class CreateRoomUseCase {
       if ("field" in valueObjectsResult) {
         return valueObjectsResult;
       }
-      const { roomNumber, roomType, capacity, price } = valueObjectsResult;
+      const { roomNumber, roomType, capacity, price } = valueObjectsResult as {
+        roomNumber: RoomNumber;
+        roomType: RoomType;
+        capacity: Capacity;
+        price: Money;
+      };
 
       // 3. Check room number uniqueness
       const uniquenessError = await this.validateRoomNumberUniqueness(roomNumber, dto.number);
@@ -47,12 +58,17 @@ export class CreateRoomUseCase {
       }
 
       // 5. Return success result
-      return this.createSuccessResult(roomResult);
+      return this.createSuccessResult(roomResult as Room);
     } catch (error) {
       return this.handleRepositoryError(error);
     }
   }
 
+  /**
+   * Validates if the user has authorization to create a room.
+   * @param userRole - The role of the user attempting to create the room
+   * @returns An UnauthorizedRoomCreationError if unauthorized, otherwise null
+   */
   private validateUserAuthorization(userRole: string): UnauthorizedRoomCreationError | null {
     if (userRole !== "admin") {
       return new UnauthorizedRoomCreationError();
@@ -60,6 +76,11 @@ export class CreateRoomUseCase {
     return null;
   }
 
+  /**
+   * Creates and validates value objects for room creation.
+   * @param dto - Data transfer object containing room creation data
+   * @returns An object with value objects or a ValidationError
+   */
   private createValueObjects(
     dto: CreateRoomDTO,
   ): { roomNumber: RoomNumber; roomType: RoomType; capacity: Capacity; price: Money } | ValidationError {
@@ -93,6 +114,12 @@ export class CreateRoomUseCase {
     return { roomNumber, roomType, capacity, price };
   }
 
+  /**
+   * Checks if the room number is unique in the repository.
+   * @param roomNumber - The RoomNumber value object
+   * @param roomNumberValue - The raw room number value
+   * @returns A RoomNumberAlreadyExistsError if duplicate, otherwise null
+   */
   private async validateRoomNumberUniqueness(
     roomNumber: RoomNumber,
     roomNumberValue: string,
@@ -104,6 +131,11 @@ export class CreateRoomUseCase {
     return null;
   }
 
+  /**
+   * Creates the Room entity and persists it in the repository.
+   * @param valueObjects - The validated value objects for the room
+   * @returns The created Room entity or a ValidationError
+   */
   private async createAndPersistRoom(valueObjects: {
     roomNumber: RoomNumber;
     roomType: RoomType;
@@ -135,6 +167,11 @@ export class CreateRoomUseCase {
     return room;
   }
 
+  /**
+   * Maps the Room entity to the CreateRoomResultDTO.
+   * @param room - The Room entity
+   * @returns The result DTO for the created room
+   */
   private createSuccessResult(room: Room): CreateRoomResultDTO {
     return {
       roomId: room.id.value,
@@ -145,6 +182,11 @@ export class CreateRoomUseCase {
     };
   }
 
+  /**
+   * Handles repository errors and maps them to a RoomRepositoryError.
+   * @param error - The error thrown during repository operations
+   * @returns A RoomRepositoryError with the error message
+   */
   private handleRepositoryError(error: unknown): RoomRepositoryError {
     const errorMessage = error instanceof Error ? error.message : "Unknown repository error";
     return new RoomRepositoryError(errorMessage);
