@@ -42,5 +42,9 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@v4
         env:
           SONAR_TOKEN: ${{ secrets.SONARCLOUD_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectKey=carlosazaustre_hotel-booking-platform
+            -Dsonar.organization=carlosazaustre
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
 
-      
