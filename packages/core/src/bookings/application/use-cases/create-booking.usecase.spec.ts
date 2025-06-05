@@ -18,7 +18,7 @@ import type { ValidationError } from "../../../_shared/validation/validation-err
 import type { PaymentRepository } from "../../../payments/domain/repositories/payment-repository";
 import type { RoomRepository } from "../../../rooms/domain/repositories/room-repository";
 import type { UserRepository } from "../../../users/domain/repositories/user-repository";
-import type { BookingRepository } from "../../domain/respositories/BookingRepository";
+import type { BookingRepository } from "../../domain/repositories/BookingRepository";
 import type { BookingPriceCalculator } from "../../domain/services/booking-price-calculator.service";
 import type { CreateBookingDTO } from "../dtos/create-booking.dto";
 import { CreateBookingUseCase } from "./create-booking.usecase";

@@ -9,7 +9,7 @@ import { RoomId } from "../../../rooms/domain/value-objects/room-id";
 import type { UserRepository } from "../../../users/domain/repositories/user-repository";
 import { UserId } from "../../../users/domain/value-objects/user-id";
 import { Booking } from "../../domain/entities/booking";
-import type { BookingRepository } from "../../domain/respositories/BookingRepository";
+import type { BookingRepository } from "../../domain/repositories/BookingRepository";
 import type { BookingPriceCalculator } from "../../domain/services/booking-price-calculator.service";
 import type { BookingId } from "../../domain/value-objects/booking-id";
 import { BookingStatus } from "../../domain/value-objects/booking-status";
