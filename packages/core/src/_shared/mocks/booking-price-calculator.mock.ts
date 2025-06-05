@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import type { BookingPriceCalculator } from "../../bookings/domain/services/booking-price-calculator.service";
 import type { RoomId } from "../../rooms/domain/value-objects/room-id";
-import { Money } from "../value-objects/money";
+import { Money, MoneyCurrencyValue } from "../value-objects/money";
 
 /**
  * Creates a mocked BookingPriceCalculator for testing purposes.
@@ -25,7 +25,7 @@ export function givenMockedBookingPriceCalculator(): BookingPriceCalculator {
 export function givenPriceCalculatorReturns(
   calculator: BookingPriceCalculator,
   totalAmount: number,
-  currency = "USD",
+  currency = MoneyCurrencyValue.USD,
 ): void {
   const money = Money.create({ amount: totalAmount, currency });
   if (money.isLeft()) {
