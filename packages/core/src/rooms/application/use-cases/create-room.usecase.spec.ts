@@ -1,72 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { givenValidRoom } from "../../../_shared/fixtures/rooms";
-import { Money, MoneyCurrencyValue } from "../../../_shared/value-objects/money";
 import type { Room } from "../../domain/entities/room";
 import { RoomCreatedEvent } from "../../domain/events/room-created.event";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
-import { RoomNumber } from "../../domain/value-objects/room-number";
-import type { CreateRoomDTO } from "../dtos/create-room.dto";
 import {
   RoomNumberAlreadyExistsError,
   RoomRepositoryError,
   UnauthorizedRoomCreationError,
 } from "../errors/application-room.error";
+import { givenValidCreateRoomDTO } from "../fixtures/create-room-dto.fixtures";
+import {
+  expectErrorResult,
+  expectFindByNumberCalledWith,
+  expectRepositoryNotCalled,
+  expectSaveCalledWithRoom,
+  expectSaveNotCalled,
+} from "../fixtures/create-room.expectations";
 import { CreateRoomUseCase } from "./create-room.usecase";
-
-// Test data builders
-interface CreateRoomDTOOverrides {
-  number?: string;
-  type?: string;
-  priceAmount?: number;
-  priceCurrency?: string;
-  capacity?: number;
-  userRole?: string;
-}
-
-function givenValidCreateRoomDTO(overrides: CreateRoomDTOOverrides = {}): CreateRoomDTO {
-  return {
-    number: overrides.number ?? "101",
-    type: overrides.type ?? "single",
-    priceAmount: overrides.priceAmount ?? 99.99,
-    priceCurrency: overrides.priceCurrency ?? "USD",
-    capacity: overrides.capacity ?? 2,
-    userRole: overrides.userRole ?? "admin",
-  };
-}
-
-// Test expectation helpers
-function expectRepositoryNotCalled(mockRepository: RoomRepository) {
-  expect(mockRepository.findByNumber).not.toHaveBeenCalled();
-  expect(mockRepository.save).not.toHaveBeenCalled();
-}
-
-function expectFindByNumberCalledWith(mockRepository: RoomRepository, roomNumber: string) {
-  expect(mockRepository.findByNumber).toHaveBeenCalledWith(expect.objectContaining({ value: roomNumber }));
-}
-
-function expectSaveNotCalled(mockRepository: RoomRepository) {
-  expect(mockRepository.save).not.toHaveBeenCalled();
-}
-
-function expectSaveCalledWithRoom(
-  mockRepository: RoomRepository,
-  expectedRoom: Partial<{ number: string; type: string; capacity: number }>,
-) {
-  expect(mockRepository.save).toHaveBeenCalledWith(
-    expect.objectContaining({
-      number: expect.objectContaining({ value: expectedRoom.number }),
-      type: expect.objectContaining({ value: expectedRoom.type }),
-      capacity: expect.objectContaining({ value: expectedRoom.capacity }),
-    }),
-  );
-}
-
-function expectErrorResult(
-  result: unknown,
-  expectedError: { name?: string; field: string; message: string; code: string },
-) {
-  expect(result).toMatchObject(expectedError);
-}
 
 describe("CreateRoomUseCase", () => {
   const mockRoomRepository: RoomRepository = {
