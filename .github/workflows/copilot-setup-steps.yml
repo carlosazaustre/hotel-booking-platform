@@ -13,14 +13,23 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Configure firewall rules
+        # Let access to Azure metadata service
+        run: |
+          # Ensure iptables is installed to manage firewall rules
+          sudo iptables -A OUTPUT -d 168.63.129.16 -p tcp --dport 80 -j ACCEPT
+          sudo iptables -A OUTPUT -d 169.254.169.254 -p tcp --dport 80 -j ACCEPT
+
+          # Show current rules for verification
+          sudo iptables -L OUTPUT -n -v
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"   # Usa la misma versión que tu workflow de release
+          node-version: "22"
           cache: "npm"
 
       - name: Disable Husky hooks (CI mode)
-        # Evita que husky ejecute los hooks en CI y Coding Agent
         run: |
           echo "HUSKY=0" >> $GITHUB_ENV
 
