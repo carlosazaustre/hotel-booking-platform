@@ -53,3 +53,46 @@ export function givenBookingPropsWithZeroTotalPrice() {
     totalPrice: zeroMoney,
   };
 }
+
+// Import Booking entity to create actual booking instances
+import { Booking } from "../../bookings/domain/entities/booking";
+import type { RoomId } from "../../rooms/domain/value-objects/room-id";
+
+interface BookingOverrides {
+  roomIds?: RoomId[];
+  status?: string;
+  checkOut?: Date;
+}
+
+/**
+ * Creates a valid booking entity for testing
+ */
+export function givenValidBooking(overrides: BookingOverrides = {}): Booking {
+  const defaultCheckOut = new Date();
+  defaultCheckOut.setDate(defaultCheckOut.getDate() + 7); // 7 days from now
+
+  let bookingProps = givenValidBookingProps();
+
+  // Apply overrides
+  if (overrides.roomIds) {
+    bookingProps = { ...bookingProps, roomIds: overrides.roomIds };
+  }
+
+  if (overrides.status) {
+    const statusResult = BookingStatus.create(overrides.status);
+    if (statusResult.isRight()) {
+      bookingProps = { ...bookingProps, status: statusResult.getRight() };
+    }
+  }
+
+  if (overrides.checkOut) {
+    const checkIn = new Date();
+    checkIn.setDate(overrides.checkOut.getDate() - 3); // 3 days before checkout
+    const dateRangeResult = DateRange.create(checkIn, overrides.checkOut);
+    if (dateRangeResult.isRight()) {
+      bookingProps = { ...bookingProps, dateRange: dateRangeResult.getRight() };
+    }
+  }
+
+  return Booking.create(bookingProps).getOrThrow();
+}

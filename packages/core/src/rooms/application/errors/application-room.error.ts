@@ -32,3 +32,47 @@ export class RoomRepositoryError extends ValidationError {
     this.name = "RoomRepositoryError";
   }
 }
+
+export class UnauthorizedRoomDeletionError extends ValidationError {
+  constructor() {
+    super({
+      field: "userRole",
+      message: "Only administrators can delete rooms",
+      code: "unauthorized_room_deletion",
+    });
+    this.name = "UnauthorizedRoomDeletionError";
+  }
+}
+
+export class RoomNotFoundError extends ValidationError {
+  constructor(roomId: string) {
+    super({
+      field: "roomId",
+      message: `Room with ID ${roomId} not found`,
+      code: "room_not_found",
+    });
+    this.name = "RoomNotFoundError";
+  }
+}
+
+export class RoomOccupiedError extends ValidationError {
+  constructor(roomId: string) {
+    super({
+      field: "roomId",
+      message: `Room ${roomId} is currently occupied and cannot be deleted`,
+      code: "room_occupied",
+    });
+    this.name = "RoomOccupiedError";
+  }
+}
+
+export class RoomHasActiveBookingsError extends ValidationError {
+  constructor(roomId: string) {
+    super({
+      field: "roomId",
+      message: `Room ${roomId} has active or future bookings and cannot be deleted`,
+      code: "room_has_active_bookings",
+    });
+    this.name = "RoomHasActiveBookingsError";
+  }
+}
