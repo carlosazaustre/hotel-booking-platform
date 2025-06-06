@@ -2,7 +2,7 @@
  * DTO for creating a new room
  */
 export interface CreateRoomDTO {
-  number: string;
+  roomNumber: string;
   type: string;
   priceAmount: number;
   priceCurrency: string;
@@ -15,7 +15,7 @@ export interface CreateRoomDTO {
  */
 export interface CreateRoomResultDTO {
   roomId: string;
-  number: string;
+  roomNumber: string;
   type: string;
   capacity: number;
   status: string;

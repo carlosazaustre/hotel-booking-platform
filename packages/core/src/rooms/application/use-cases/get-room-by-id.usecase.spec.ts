@@ -32,7 +32,7 @@ describe("GetRoomByIdUseCase", () => {
       expect(roomRepository.findById).toHaveBeenCalledWith(roomId);
       expect(result).toEqual({
         roomId: room.id.value,
-        number: room.number.value,
+        roomNumber: room.number.value,
         type: room.type.value,
         capacity: room.capacity.value,
         priceAmount: room.price.amount,

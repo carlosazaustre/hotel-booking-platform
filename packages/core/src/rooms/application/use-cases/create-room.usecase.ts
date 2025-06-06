@@ -47,7 +47,7 @@ export class CreateRoomUseCase {
       };
 
       // 3. Check room number uniqueness
-      const uniquenessError = await this.validateRoomNumberUniqueness(roomNumber, dto.number);
+      const uniquenessError = await this.validateRoomNumberUniqueness(roomNumber, dto.roomNumber);
       if (uniquenessError) {
         return uniquenessError;
       }
@@ -85,7 +85,7 @@ export class CreateRoomUseCase {
   private createValueObjects(
     dto: CreateRoomDTO,
   ): { roomNumber: RoomNumber; roomType: RoomType; capacity: Capacity; price: Money } | ValidationError {
-    const roomNumberResult = RoomNumber.create(dto.number);
+    const roomNumberResult = RoomNumber.create(dto.roomNumber);
     if (roomNumberResult.isLeft()) {
       return roomNumberResult.getLeft();
     }
@@ -176,7 +176,7 @@ export class CreateRoomUseCase {
   private createSuccessResult(room: Room): CreateRoomResultDTO {
     return {
       roomId: room.id.value,
-      number: room.number.value,
+      roomNumber: room.number.value,
       type: room.type.value,
       capacity: room.capacity.value,
       status: room.status.value,

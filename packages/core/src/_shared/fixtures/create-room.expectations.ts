@@ -29,7 +29,7 @@ export function expectSaveCalledWithRoom(
 
 export function expectErrorResult(
   result: unknown,
-  expectedError: { name?: string; field: string; message: string; code: string },
+  expectedError: { name?: string; field: string; message?: string; code: string },
 ) {
   expect(result).toMatchObject(expectedError);
 }

@@ -4,7 +4,7 @@
  */
 export interface RoomResultDTO {
   roomId: string;
-  number: string;
+  roomNumber: string;
   type: string;
   capacity: number;
   priceAmount: number;

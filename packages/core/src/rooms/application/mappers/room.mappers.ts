@@ -9,7 +9,7 @@ import type { RoomResultDTO } from "../dtos/room-result.dto";
 export function mapRoomFromDomainToResultDTO(room: Room): RoomResultDTO {
   return {
     roomId: room.id.value,
-    number: room.number.value,
+    roomNumber: room.number.value,
     type: room.type.value,
     capacity: room.capacity.value,
     priceAmount: room.price.amount,
