@@ -5,7 +5,8 @@ export default defineConfig({
     globals: true,
     environment: "node",
     coverage: {
-      reporter: ["text", "json", "html"],
+      provider: "v8",
+      reporter: ["text", "json", "html", "lcov"],
       exclude: [
         "**/*.spec.ts",
         "**/index.ts",

@@ -46,5 +46,5 @@ jobs:
           args: >
             -Dsonar.projectKey=carlosazaustre_hotel-booking-platform
             -Dsonar.organization=carlosazaustre
-            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.javascript.lcov.reportPaths=packages/**/coverage/lcov.info
 
