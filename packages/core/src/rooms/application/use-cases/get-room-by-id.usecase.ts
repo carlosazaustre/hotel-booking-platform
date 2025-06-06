@@ -1,9 +1,13 @@
 import type { ValidationError } from "../../../_shared/validation/validation-error";
-import type { Room } from "../../domain/entities/room";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomId } from "../../domain/value-objects/room-id";
-import type { GetRoomByIdDTO, GetRoomByIdResultDTO } from "../dtos/get-room-by-id.dto";
-import { RoomNotFoundError } from "../errors/application-room.error";
+import type { RoomResultDTO } from "../dtos/room-result.dto";
+import { RoomNotFoundError, RoomRepositoryError } from "../errors/application-room.error";
+import { mapRoomFromDomainToResultDTO } from "../mappers/room.mappers";
+
+interface GetRoomByIdDTO {
+  roomId: string;
+}
 
 /**
  * Use case for retrieving a room by its ID.
@@ -21,7 +25,7 @@ export class GetRoomByIdUseCase {
    * @param dto - Data transfer object containing the room ID
    * @returns The result DTO with room details on success or a ValidationError on failure
    */
-  async execute(dto: GetRoomByIdDTO): Promise<GetRoomByIdResultDTO | ValidationError> {
+  async execute(dto: GetRoomByIdDTO): Promise<RoomResultDTO | ValidationError> {
     try {
       // 1. Validate room ID
       const roomIdResult = RoomId.generate(dto.roomId);
@@ -37,42 +41,11 @@ export class GetRoomByIdUseCase {
       }
 
       // 3. Map room entity to result DTO
-      return this.mapToResultDTO(room);
+      return mapRoomFromDomainToResultDTO(room);
     } catch (error) {
       // Handle any unexpected repository errors
-      return this.handleRepositoryError(error);
+      const errorMessage = error instanceof Error ? error.message : "Unknown repository error";
+      return new RoomRepositoryError(errorMessage);
     }
-  }
-
-  /**
-   * Maps the Room entity to the GetRoomByIdResultDTO.
-   * @param room - The Room entity
-   * @returns The result DTO with all room information including availability status
-   */
-  private mapToResultDTO(room: Room): GetRoomByIdResultDTO {
-    return {
-      roomId: room.id.value,
-      number: room.number.value,
-      type: room.type.value,
-      capacity: room.capacity.value,
-      priceAmount: room.price.amount,
-      priceCurrency: room.price.currency,
-      status: room.status.value,
-      isAvailable: room.isAvailable(),
-    };
-  }
-
-  /**
-   * Handles repository errors and maps them to a ValidationError.
-   * @param error - The error thrown during repository operations
-   * @returns A ValidationError with the error message
-   */
-  private handleRepositoryError(error: unknown): ValidationError {
-    const errorMessage = error instanceof Error ? error.message : "Unknown repository error";
-    return {
-      field: "repository",
-      message: `Room repository error: ${errorMessage}`,
-      code: "room_repository_error",
-    } as ValidationError;
   }
 }

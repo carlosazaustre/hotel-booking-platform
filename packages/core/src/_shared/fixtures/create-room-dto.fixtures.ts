@@ -1,8 +1,8 @@
-import type { CreateRoomDTO } from "../dtos/create-room.dto";
+import type { CreateRoomDTO } from "../../rooms/application/dtos/create-room.dto";
 
 // Test data builders
 interface CreateRoomDTOOverrides {
-  number?: string;
+  roomNumber?: string;
   type?: string;
   priceAmount?: number;
   priceCurrency?: string;
@@ -12,7 +12,7 @@ interface CreateRoomDTOOverrides {
 
 export function givenValidCreateRoomDTO(overrides: CreateRoomDTOOverrides = {}): CreateRoomDTO {
   return {
-    number: overrides.number ?? "101",
+    roomNumber: overrides.roomNumber ?? "101",
     type: overrides.type ?? "single",
     priceAmount: overrides.priceAmount ?? 99.99,
     priceCurrency: overrides.priceCurrency ?? "USD",

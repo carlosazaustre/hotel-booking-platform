@@ -1,21 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { givenValidRoom } from "../../../_shared/fixtures/rooms";
-import type { Room } from "../../domain/entities/room";
-import { RoomCreatedEvent } from "../../domain/events/room-created.event";
-import type { RoomRepository } from "../../domain/repositories/room-repository";
-import {
-  RoomNumberAlreadyExistsError,
-  RoomRepositoryError,
-  UnauthorizedRoomCreationError,
-} from "../errors/application-room.error";
-import { givenValidCreateRoomDTO } from "../fixtures/create-room-dto.fixtures";
+import { vi } from "vitest";
+import { givenValidCreateRoomDTO } from "../../../_shared/fixtures/create-room-dto.fixtures";
 import {
   expectErrorResult,
   expectFindByNumberCalledWith,
   expectRepositoryNotCalled,
   expectSaveCalledWithRoom,
   expectSaveNotCalled,
-} from "../fixtures/create-room.expectations";
+} from "../../../_shared/fixtures/create-room.expectations";
+import { givenValidRoom } from "../../../_shared/fixtures/rooms";
+import type { Room } from "../../domain/entities/room";
+import { RoomCreatedEvent } from "../../domain/events/room-created.event";
+import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { CreateRoomUseCase } from "./create-room.usecase";
 
 describe("CreateRoomUseCase", () => {
@@ -48,7 +43,7 @@ describe("CreateRoomUseCase", () => {
       // Then
       expect(result).toMatchObject({
         roomId: expect.any(String),
-        number: "101",
+        roomNumber: "101",
         type: "single",
         capacity: 2,
         status: "available",
@@ -89,7 +84,7 @@ describe("CreateRoomUseCase", () => {
       expectErrorResult(result, {
         name: "RoomNumberAlreadyExistsError",
         field: "number",
-        message: "Room number 101 already exists",
+        message: `Room number ${createRoomDTO.roomNumber} already exists`,
         code: "room_number_already_exists",
       });
 
@@ -99,7 +94,7 @@ describe("CreateRoomUseCase", () => {
 
     it("should return validation error for invalid room number", async () => {
       // Given
-      const createRoomDTO = givenValidCreateRoomDTO({ number: "" }); // Invalid empty room number
+      const createRoomDTO = givenValidCreateRoomDTO({ roomNumber: "" }); // Invalid empty room number
 
       // When
       const result = await createRoomUseCase.execute(createRoomDTO);
@@ -206,7 +201,7 @@ describe("CreateRoomUseCase", () => {
     it("should emit RoomCreatedEvent when room is created successfully", async () => {
       // Given
       const createRoomDTO = givenValidCreateRoomDTO({
-        number: "101",
+        roomNumber: "101",
         type: "double",
         priceAmount: 199.99,
         capacity: 3,
@@ -223,7 +218,7 @@ describe("CreateRoomUseCase", () => {
 
       // Then
       expect(result).toMatchObject({
-        number: "101",
+        roomNumber: "101",
         type: "double",
         capacity: 3,
         status: "available",

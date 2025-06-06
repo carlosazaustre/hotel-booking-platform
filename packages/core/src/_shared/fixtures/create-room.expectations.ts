@@ -1,5 +1,4 @@
-import { expect } from "vitest";
-import type { RoomRepository } from "../../domain/repositories/room-repository";
+import type { RoomRepository } from "../../rooms/domain/repositories/room-repository";
 
 // Test expectation helpers
 export function expectRepositoryNotCalled(mockRepository: RoomRepository) {
@@ -30,7 +29,7 @@ export function expectSaveCalledWithRoom(
 
 export function expectErrorResult(
   result: unknown,
-  expectedError: { name?: string; field: string; message: string; code: string },
+  expectedError: { name?: string; field: string; message?: string; code: string },
 ) {
   expect(result).toMatchObject(expectedError);
 }

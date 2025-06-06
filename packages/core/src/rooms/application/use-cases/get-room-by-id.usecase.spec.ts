@@ -1,10 +1,9 @@
 import { vi } from "vitest";
 import { givenInvalidUuid, givenValidUuid } from "../../../_shared/fixtures/primitives";
-import { givenValidRoom, givenValidRoomId, givenOccupiedRoomStatus } from "../../../_shared/fixtures/rooms";
+import { givenOccupiedRoomStatus, givenValidRoom, givenValidRoomId } from "../../../_shared/fixtures/rooms";
 import { givenMockedRoomRepository } from "../../../_shared/mocks/room-repository.mock";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
-import type { GetRoomByIdDTO } from "../dtos/get-room-by-id.dto";
 import { GetRoomByIdUseCase } from "./get-room-by-id.usecase";
 
 describe("GetRoomByIdUseCase", () => {
@@ -22,7 +21,7 @@ describe("GetRoomByIdUseCase", () => {
       const uuid = givenValidUuid();
       const roomId = givenValidRoomId(uuid);
       const room = givenValidRoom({ id: roomId });
-      const dto: GetRoomByIdDTO = { roomId: uuid };
+      const dto = { roomId: uuid };
 
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(room);
 
@@ -33,7 +32,7 @@ describe("GetRoomByIdUseCase", () => {
       expect(roomRepository.findById).toHaveBeenCalledWith(roomId);
       expect(result).toEqual({
         roomId: room.id.value,
-        number: room.number.value,
+        roomNumber: room.number.value,
         type: room.type.value,
         capacity: room.capacity.value,
         priceAmount: room.price.amount,
@@ -48,7 +47,7 @@ describe("GetRoomByIdUseCase", () => {
       const uuid = givenValidUuid();
       const roomId = givenValidRoomId(uuid);
       const room = givenValidRoom({ id: roomId }); // Default status is available
-      const dto: GetRoomByIdDTO = { roomId: uuid };
+      const dto = { roomId: uuid };
 
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(room);
 
@@ -66,11 +65,11 @@ describe("GetRoomByIdUseCase", () => {
       // Given
       const uuid = givenValidUuid();
       const roomId = givenValidRoomId(uuid);
-      const room = givenValidRoom({ 
-        id: roomId, 
-        status: givenOccupiedRoomStatus() 
+      const room = givenValidRoom({
+        id: roomId,
+        status: givenOccupiedRoomStatus(),
       });
-      const dto: GetRoomByIdDTO = { roomId: uuid };
+      const dto = { roomId: uuid };
 
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(room);
 
@@ -90,7 +89,7 @@ describe("GetRoomByIdUseCase", () => {
       // Given
       const uuid = givenValidUuid();
       const roomId = givenValidRoomId(uuid);
-      const dto: GetRoomByIdDTO = { roomId: uuid };
+      const dto = { roomId: uuid };
 
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(undefined);
 
@@ -109,7 +108,7 @@ describe("GetRoomByIdUseCase", () => {
     it("should return validation error without calling repository", async () => {
       // Given
       const invalidUuid = givenInvalidUuid();
-      const dto: GetRoomByIdDTO = { roomId: invalidUuid };
+      const dto = { roomId: invalidUuid };
 
       // When
       const error = await useCase.execute(dto);
@@ -126,7 +125,7 @@ describe("GetRoomByIdUseCase", () => {
       // Given
       const uuid = givenValidUuid();
       const roomId = givenValidRoomId(uuid);
-      const dto: GetRoomByIdDTO = { roomId: uuid };
+      const dto = { roomId: uuid };
       const repositoryError = new Error("Database connection failed");
 
       vi.mocked(roomRepository.findById).mockRejectedValueOnce(repositoryError);
@@ -144,8 +143,7 @@ describe("GetRoomByIdUseCase", () => {
     it("should handle unknown repository errors", async () => {
       // Given
       const uuid = givenValidUuid();
-      const roomId = givenValidRoomId(uuid);
-      const dto: GetRoomByIdDTO = { roomId: uuid };
+      const dto = { roomId: uuid };
 
       vi.mocked(roomRepository.findById).mockRejectedValueOnce("Unknown error");
 
