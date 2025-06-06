@@ -6,7 +6,7 @@ import { RoomNotFoundByRoomNumberError, RoomRepositoryError } from "../errors/ap
 import { mapRoomFromDomainToResultDTO } from "../mappers/room.mappers";
 
 interface GetRoomByNumberDTO {
-  number: string;
+  roomNumber: string;
 }
 
 /**
@@ -29,7 +29,7 @@ export class GetRoomByNumberUseCase {
   async execute(dto: GetRoomByNumberDTO): Promise<RoomResultDTO | ValidationError> {
     try {
       // 1. Validate and normalize room number
-      const roomNumberResult = RoomNumber.create(dto.number);
+      const roomNumberResult = RoomNumber.create(dto.roomNumber);
       if (roomNumberResult.isLeft()) {
         return roomNumberResult.getLeft();
       }
@@ -38,7 +38,7 @@ export class GetRoomByNumberUseCase {
       // 2. Fetch room from repository
       const room = await this.roomRepository.findByNumber(roomNumber);
       if (!room) {
-        return new RoomNotFoundByRoomNumberError(dto.number);
+        return new RoomNotFoundByRoomNumberError(dto.roomNumber);
       }
 
       // 3. Map room entity to result DTO
