@@ -55,6 +55,17 @@ export class RoomNotFoundError extends ValidationError {
   }
 }
 
+export class RoomNotFoundByNumberError extends ValidationError {
+  constructor(roomNumber: string) {
+    super({
+      field: "number",
+      message: `Room with number ${roomNumber} not found`,
+      code: "room_not_found_by_number",
+    });
+    this.name = "RoomNotFoundByNumberError";
+  }
+}
+
 export class RoomOccupiedError extends ValidationError {
   constructor(roomId: string) {
     super({
