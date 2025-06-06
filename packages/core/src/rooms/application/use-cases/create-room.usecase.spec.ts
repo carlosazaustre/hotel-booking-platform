@@ -1,8 +1,3 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { givenValidRoom } from "../../../_shared/fixtures/rooms";
-import type { Room } from "../../domain/entities/room";
-import { RoomCreatedEvent } from "../../domain/events/room-created.event";
-import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { givenValidCreateRoomDTO } from "../../../_shared/fixtures/create-room-dto.fixtures";
 import {
   expectErrorResult,
@@ -11,6 +6,10 @@ import {
   expectSaveCalledWithRoom,
   expectSaveNotCalled,
 } from "../../../_shared/fixtures/create-room.expectations";
+import { givenValidRoom } from "../../../_shared/fixtures/rooms";
+import type { Room } from "../../domain/entities/room";
+import { RoomCreatedEvent } from "../../domain/events/room-created.event";
+import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { CreateRoomUseCase } from "./create-room.usecase";
 
 describe("CreateRoomUseCase", () => {

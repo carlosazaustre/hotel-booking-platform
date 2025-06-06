@@ -1,10 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import { givenValidBooking } from "../../../_shared/fixtures/bookings";
-import { givenValidRoom } from "../../../_shared/fixtures/rooms";
-import type { BookingRepository } from "../../../bookings/domain/repositories/BookingRepository";
-import type { RoomRepository } from "../../domain/repositories/room-repository";
-import { RoomId } from "../../domain/value-objects/room-id";
-import { RoomStatus } from "../../domain/value-objects/room-status";
 import { givenValidDeleteRoomDTO } from "../../../_shared/fixtures/delete-room-dto.fixtures";
 import {
   expectBookingRepositoryFindAllCalled,
@@ -14,6 +8,11 @@ import {
   expectFindByIdCalledWith,
   expectRepositoryNotCalled,
 } from "../../../_shared/fixtures/delete-room.expectations";
+import { givenValidRoom } from "../../../_shared/fixtures/rooms";
+import type { BookingRepository } from "../../../bookings/domain/repositories/BookingRepository";
+import type { RoomRepository } from "../../domain/repositories/room-repository";
+import { RoomId } from "../../domain/value-objects/room-id";
+import { RoomStatus } from "../../domain/value-objects/room-status";
 import { DeleteRoomUseCase } from "./delete-room.usecase";
 
 describe("DeleteRoomUseCase", () => {
