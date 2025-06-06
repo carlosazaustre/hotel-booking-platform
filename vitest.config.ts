@@ -5,7 +5,20 @@ export default defineConfig({
     globals: true,
     environment: "node",
     coverage: {
-      reporter: ["text", "json", "html"],
+      provider: "v8",
+      reporter: ["text", "json", "html", "lcov"],
+      exclude: [
+        "src/**/*.test.ts",
+        "src/**/*.spec.ts",
+        "src/**/*.d.ts",
+        "src/**/*.config.ts",
+        "src/**/*.config.js",
+        "src/**/*.error.ts",
+        "docs",
+        "dist",
+        "node_modules",
+        "src/index.ts",
+      ],
     },
   },
 });
