@@ -5,13 +5,6 @@ import type { BookingRepository } from "../../../bookings/domain/repositories/Bo
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomId } from "../../domain/value-objects/room-id";
 import { RoomStatus } from "../../domain/value-objects/room-status";
-import {
-  RoomHasActiveBookingsError,
-  RoomNotFoundError,
-  RoomOccupiedError,
-  RoomRepositoryError,
-  UnauthorizedRoomDeletionError,
-} from "../errors/application-room.error";
 import { givenValidDeleteRoomDTO } from "../fixtures/delete-room-dto.fixtures";
 import {
   expectBookingRepositoryFindAllCalled,
