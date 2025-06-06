@@ -1,6 +1,6 @@
 import { vi } from "vitest";
-import { givenInvalidUuid, givenValidUuid } from "../../../_shared/fixtures/primitives";
-import { givenValidUserId, givenValidUserProps } from "../../../_shared/fixtures/users";
+import { givenInvalidUuid, givenValidUuid } from "../../../_shared/fixtures/common";
+import { givenValidUserId, givenValidUserProps } from "../../../_shared/fixtures/domain/users";
 import { givenMockedUserRepository } from "../../../_shared/mocks/user-repository.mock";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
 import { User } from "../../domain/entities/user";

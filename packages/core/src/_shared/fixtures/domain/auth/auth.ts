@@ -1,5 +1,5 @@
-import { AuthToken } from "../../auth/domain/value-objects/auth-token";
-import { RefreshToken } from "../../auth/domain/value-objects/refresh-token";
+import { AuthToken } from "../../../../auth/domain/value-objects/auth-token";
+import { RefreshToken } from "../../../../auth/domain/value-objects/refresh-token";
 
 /**
  * Auth module test builders

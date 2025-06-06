@@ -1,6 +1,6 @@
 import { vi } from "vitest";
-import { givenInvalidEmailString } from "../../../_shared/fixtures/primitives";
-import { givenValidEmail, givenValidUserProps } from "../../../_shared/fixtures/users";
+import { givenInvalidEmailString } from "../../../_shared/fixtures/common";
+import { givenValidEmail, givenValidUserProps } from "../../../_shared/fixtures/domain/users";
 import { givenMockedUserRepository } from "../../../_shared/mocks/user-repository.mock";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
 import { MockAuthProvider } from "../../../auth/infrastructure/providers/mock-auth-provider";

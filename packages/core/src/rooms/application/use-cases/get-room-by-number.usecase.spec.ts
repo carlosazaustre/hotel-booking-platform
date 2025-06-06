@@ -1,6 +1,6 @@
 import { vi } from "vitest";
-import { givenInvalidRoomNumberString, givenValidRoomNumberString } from "../../../_shared/fixtures/primitives";
-import { givenOccupiedRoomStatus, givenValidRoom, givenValidRoomNumber } from "../../../_shared/fixtures/rooms";
+import { givenInvalidRoomNumberString, givenValidRoomNumberString } from "../../../_shared/fixtures/common";
+import { givenOccupiedRoomStatus, givenValidRoom, givenValidRoomNumber } from "../../../_shared/fixtures/domain/rooms";
 import { givenMockedRoomRepository } from "../../../_shared/mocks/room-repository.mock";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
 import type { RoomRepository } from "../../domain/repositories/room-repository";

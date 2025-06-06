@@ -1,9 +1,9 @@
-import type { BookingRepository } from "../../bookings/domain/repositories/BookingRepository";
-import type { RoomRepository } from "../../rooms/domain/repositories/room-repository";
+import type { BookingRepository } from "../../../bookings/domain/repositories/BookingRepository";
+import type { RoomRepository } from "../../../rooms/domain/repositories/room-repository";
 
 // Test expectations for DeleteRoomUseCase
 // biome-ignore lint/suspicious/noExplicitAny: Test expectations require any for flexible validation
-export function expectErrorResult(result: any, expectedError: any) {
+export function expectDeleteRoomErrorResult(result: any, expectedError: any) {
   expect(result).toMatchObject({
     name: expectedError.name,
     field: expectedError.field,
@@ -12,7 +12,7 @@ export function expectErrorResult(result: any, expectedError: any) {
   });
 }
 
-export function expectRepositoryNotCalled(mockRoomRepository: RoomRepository) {
+export function expectDeleteRoomRepositoryNotCalled(mockRoomRepository: RoomRepository) {
   expect(mockRoomRepository.findById).not.toHaveBeenCalled();
   expect(mockRoomRepository.deleteById).not.toHaveBeenCalled();
 }

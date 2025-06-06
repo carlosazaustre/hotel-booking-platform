@@ -1,13 +1,13 @@
-import type { UserRole } from "../../users/domain/entities/user";
-import { User } from "../../users/domain/entities/user";
-import { Email } from "../../users/domain/value-objects/email";
-import { UserId } from "../../users/domain/value-objects/user-id";
+import type { UserRole } from "../../../../users/domain/entities/user";
+import { User } from "../../../../users/domain/entities/user";
+import { Email } from "../../../../users/domain/value-objects/email";
+import { UserId } from "../../../../users/domain/value-objects/user-id";
 import {
   givenAnotherValidEmailString,
   givenAnotherValidUuid,
   givenValidEmailString,
   givenValidUuid,
-} from "./primitives";
+} from "../../common";
 
 /**
  * User value objects test builders

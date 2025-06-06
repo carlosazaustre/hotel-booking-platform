@@ -1,15 +1,15 @@
 import { vi } from "vitest";
-import { givenValidBooking } from "../../../_shared/fixtures/bookings";
-import { givenValidDeleteRoomDTO } from "../../../_shared/fixtures/delete-room-dto.fixtures";
+import { givenValidBooking } from "../../../_shared/fixtures/domain/bookings";
+import { givenValidRoom } from "../../../_shared/fixtures/domain/rooms";
+import { givenValidDeleteRoomDTO } from "../../../_shared/fixtures/dto";
 import {
   expectBookingRepositoryFindAllCalled,
   expectDeleteByIdCalledWith,
   expectDeleteByIdNotCalled,
-  expectErrorResult,
+  expectDeleteRoomErrorResult,
+  expectDeleteRoomRepositoryNotCalled,
   expectFindByIdCalledWith,
-  expectRepositoryNotCalled,
-} from "../../../_shared/fixtures/delete-room.expectations";
-import { givenValidRoom } from "../../../_shared/fixtures/rooms";
+} from "../../../_shared/fixtures/expectations";
 import type { BookingRepository } from "../../../bookings/domain/repositories/BookingRepository";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomId } from "../../domain/value-objects/room-id";
@@ -77,14 +77,14 @@ describe("DeleteRoomUseCase", () => {
       const result = await deleteRoomUseCase.execute(deleteRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectDeleteRoomErrorResult(result, {
         name: "UnauthorizedRoomDeletionError",
         field: "userRole",
         message: "Only administrators can delete rooms",
         code: "unauthorized_room_deletion",
       });
 
-      expectRepositoryNotCalled(mockRoomRepository);
+      expectDeleteRoomRepositoryNotCalled(mockRoomRepository);
     });
 
     it("should return RoomNotFoundError when room does not exist", async () => {
@@ -96,7 +96,7 @@ describe("DeleteRoomUseCase", () => {
       const result = await deleteRoomUseCase.execute(deleteRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectDeleteRoomErrorResult(result, {
         name: "RoomNotFoundError",
         field: "roomId",
         message: `Room with ID ${deleteRoomDTO.roomId} not found`,
@@ -121,7 +121,7 @@ describe("DeleteRoomUseCase", () => {
       const result = await deleteRoomUseCase.execute(deleteRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectDeleteRoomErrorResult(result, {
         name: "RoomOccupiedError",
         field: "roomId",
         message: `Room ${deleteRoomDTO.roomId} is currently occupied and cannot be deleted`,
@@ -158,7 +158,7 @@ describe("DeleteRoomUseCase", () => {
       const result = await deleteRoomUseCase.execute(deleteRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectDeleteRoomErrorResult(result, {
         name: "RoomHasActiveBookingsError",
         field: "roomId",
         message: `Room ${deleteRoomDTO.roomId} has active or future bookings and cannot be deleted`,
@@ -186,7 +186,7 @@ describe("DeleteRoomUseCase", () => {
       const result = await deleteRoomUseCase.execute(deleteRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectDeleteRoomErrorResult(result, {
         name: "RoomRepositoryError",
         field: "repository",
         message: "Room repository error: Failed to delete room",
@@ -210,7 +210,7 @@ describe("DeleteRoomUseCase", () => {
       const result = await deleteRoomUseCase.execute(deleteRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectDeleteRoomErrorResult(result, {
         name: "RoomRepositoryError",
         field: "repository",
         message: "Room repository error: Database connection failed",

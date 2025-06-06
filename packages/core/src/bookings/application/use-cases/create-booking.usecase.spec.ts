@@ -4,8 +4,8 @@ import {
   givenOccupiedRoom,
   givenValidRoomId,
   givenValidRoomPrice,
-} from "../../../_shared/fixtures/rooms";
-import { givenValidUser, givenValidUserId } from "../../../_shared/fixtures/users";
+} from "../../../_shared/fixtures/domain/rooms";
+import { givenValidUser, givenValidUserId } from "../../../_shared/fixtures/domain/users";
 import {
   givenMockedBookingPriceCalculator,
   givenPriceCalculatorReturns,

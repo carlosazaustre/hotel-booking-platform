@@ -1,8 +1,10 @@
-import { BookingId } from "../../bookings/domain/value-objects/booking-id";
-import { BookingStatus } from "../../bookings/domain/value-objects/booking-status";
-import { DateRange } from "../../bookings/domain/value-objects/date-range";
-import { givenValidMoney, givenValidRoomIds, givenValidUserId } from "../fixtures";
-import { Money, MoneyCurrencyValue } from "../value-objects/money";
+import { BookingId } from "../../../../bookings/domain/value-objects/booking-id";
+import { BookingStatus } from "../../../../bookings/domain/value-objects/booking-status";
+import { DateRange } from "../../../../bookings/domain/value-objects/date-range";
+import { Money, MoneyCurrencyValue } from "../../../value-objects/money";
+import { givenValidMoney } from "../../common";
+import { givenValidRoomIds } from "../rooms";
+import { givenValidUserId } from "../users";
 
 // Value Objects test builders for Booking Domain
 export function givenValidBookingId(uuid?: string): BookingId {
@@ -55,8 +57,8 @@ export function givenBookingPropsWithZeroTotalPrice() {
 }
 
 // Import Booking entity to create actual booking instances
-import { Booking } from "../../bookings/domain/entities/booking";
-import type { RoomId } from "../../rooms/domain/value-objects/room-id";
+import { Booking } from "../../../../bookings/domain/entities/booking";
+import type { RoomId } from "../../../../rooms/domain/value-objects/room-id";
 
 interface BookingOverrides {
   roomIds?: RoomId[];
