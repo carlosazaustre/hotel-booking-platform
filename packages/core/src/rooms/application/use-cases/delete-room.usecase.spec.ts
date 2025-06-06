@@ -5,7 +5,7 @@ import type { BookingRepository } from "../../../bookings/domain/repositories/Bo
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomId } from "../../domain/value-objects/room-id";
 import { RoomStatus } from "../../domain/value-objects/room-status";
-import { givenValidDeleteRoomDTO } from "../fixtures/delete-room-dto.fixtures";
+import { givenValidDeleteRoomDTO } from "../../../_shared/fixtures/delete-room-dto.fixtures";
 import {
   expectBookingRepositoryFindAllCalled,
   expectDeleteByIdCalledWith,
@@ -13,7 +13,7 @@ import {
   expectErrorResult,
   expectFindByIdCalledWith,
   expectRepositoryNotCalled,
-} from "../fixtures/delete-room.expectations";
+} from "../../../_shared/fixtures/delete-room.expectations";
 import { DeleteRoomUseCase } from "./delete-room.usecase";
 
 describe("DeleteRoomUseCase", () => {

@@ -3,19 +3,14 @@ import { givenValidRoom } from "../../../_shared/fixtures/rooms";
 import type { Room } from "../../domain/entities/room";
 import { RoomCreatedEvent } from "../../domain/events/room-created.event";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
-import {
-  RoomNumberAlreadyExistsError,
-  RoomRepositoryError,
-  UnauthorizedRoomCreationError,
-} from "../errors/application-room.error";
-import { givenValidCreateRoomDTO } from "../fixtures/create-room-dto.fixtures";
+import { givenValidCreateRoomDTO } from "../../../_shared/fixtures/create-room-dto.fixtures";
 import {
   expectErrorResult,
   expectFindByNumberCalledWith,
   expectRepositoryNotCalled,
   expectSaveCalledWithRoom,
   expectSaveNotCalled,
-} from "../fixtures/create-room.expectations";
+} from "../../../_shared/fixtures/create-room.expectations";
 import { CreateRoomUseCase } from "./create-room.usecase";
 
 describe("CreateRoomUseCase", () => {
