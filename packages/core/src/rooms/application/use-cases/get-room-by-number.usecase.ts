@@ -2,7 +2,7 @@ import type { ValidationError } from "../../../_shared/validation/validation-err
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomNumber } from "../../domain/value-objects/room-number";
 import type { RoomResultDTO } from "../dtos/room-result.dto";
-import { RoomNotFoundByNumberError, RoomRepositoryError } from "../errors/application-room.error";
+import { RoomNotFoundByRoomNumberError, RoomRepositoryError } from "../errors/application-room.error";
 import { mapRoomFromDomainToResultDTO } from "../mappers/room.mappers";
 
 interface GetRoomByNumberDTO {
@@ -38,7 +38,7 @@ export class GetRoomByNumberUseCase {
       // 2. Fetch room from repository
       const room = await this.roomRepository.findByNumber(roomNumber);
       if (!room) {
-        return new RoomNotFoundByNumberError(dto.number);
+        return new RoomNotFoundByRoomNumberError(dto.number);
       }
 
       // 3. Map room entity to result DTO

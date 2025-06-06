@@ -104,7 +104,7 @@ describe("GetRoomByNumberUseCase", () => {
   });
 
   describe("when room does not exist", () => {
-    it("should return RoomNotFoundByNumberError", async () => {
+    it("should return RoomNotFoundByRoomNumberError", async () => {
       // Given
       const roomNumberString = givenValidRoomNumberString();
       const roomNumber = givenValidRoomNumber(roomNumberString);
@@ -117,7 +117,7 @@ describe("GetRoomByNumberUseCase", () => {
 
       // Then
       expect(roomRepository.findByNumber).toHaveBeenCalledWith(roomNumber);
-      expect((error as ValidationError).name).toBe("RoomNotFoundByNumberError");
+      expect((error as ValidationError).name).toBe("RoomNotFoundByRoomNumberError");
       expect((error as ValidationError).message).toBe(`Room with number ${roomNumberString} not found`);
       expect((error as ValidationError).code).toBe("room_not_found_by_number");
     });
