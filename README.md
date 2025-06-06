@@ -1,3 +1,7 @@
+<!-- Badges -->
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=carlosazaustre_hotel-booking-platform&metric=coverage&token=c3a30024a6418b03704de9d19738db69633d8c6e)](https://sonarcloud.io/summary/new_code?id=carlosazaustre_hotel-booking-platform) [![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=carlosazaustre_hotel-booking-platform&metric=code_smells&token=c3a30024a6418b03704de9d19738db69633d8c6e)](https://sonarcloud.io/summary/new_code?id=carlosazaustre_hotel-booking-platform) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=carlosazaustre_hotel-booking-platform&metric=alert_status&token=c3a30024a6418b03704de9d19738db69633d8c6e)](https://sonarcloud.io/summary/new_code?id=carlosazaustre_hotel-booking-platform) ![Biome Lint](https://img.shields.io/badge/lint-biome-green) ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/carlosazaustre/hotel-booking-platform/ci.yml)
+
+
 # Hotel Booking Platform
 
 Plataforma de reservas hoteleras construida con Node.js y TypeScript, siguiendo los principios de Clean Architecture, Domain-Driven Design (DDD) y Test-Driven Development (TDD).
