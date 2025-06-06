@@ -1,9 +1,16 @@
 import type { ValidationError } from "../../../_shared/validation/validation-error";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomNumber } from "../../domain/value-objects/room-number";
-import type { GetRoomByNumberDTO, GetRoomByNumberResultDTO } from "../dtos/get-room-by-number.dto";
-import { RoomNotFoundByNumberError } from "../errors/application-room.error";
-import { handleRoomRepositoryError, mapRoomToResultDTO } from "../mappers/room.mappers";
+import type { RoomResultDTO } from "../dtos/room-result.dto";
+import { RoomNotFoundByNumberError, RoomRepositoryError } from "../errors/application-room.error";
+import { mapRoomToResultDTO } from "../mappers/room.mappers";
+
+/**
+ * DTO for getting a room by number
+ */
+interface GetRoomByNumberDTO {
+  number: string;
+}
 
 /**
  * Use case for retrieving a room by its number.
@@ -22,7 +29,7 @@ export class GetRoomByNumberUseCase {
    * @param dto - Data transfer object containing the room number
    * @returns The result DTO with room details on success or a ValidationError on failure
    */
-  async execute(dto: GetRoomByNumberDTO): Promise<GetRoomByNumberResultDTO | ValidationError> {
+  async execute(dto: GetRoomByNumberDTO): Promise<RoomResultDTO | ValidationError> {
     try {
       // 1. Validate and normalize room number
       const roomNumberResult = RoomNumber.create(dto.number);
@@ -41,7 +48,8 @@ export class GetRoomByNumberUseCase {
       return mapRoomToResultDTO(room);
     } catch (error) {
       // Handle any unexpected repository errors
-      return handleRoomRepositoryError(error);
+      const errorMessage = error instanceof Error ? error.message : "Unknown repository error";
+      return new RoomRepositoryError(errorMessage);
     }
   }
 }
