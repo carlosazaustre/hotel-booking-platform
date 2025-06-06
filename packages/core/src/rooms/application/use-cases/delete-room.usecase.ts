@@ -68,7 +68,7 @@ export class DeleteRoomUseCase {
       }
 
       // 7. Emit domain event
-      const roomDeletedEvent = new RoomDeletedEvent(room.id, room.number);
+      const _roomDeletedEvent = new RoomDeletedEvent(room.id, room.number);
       // Note: In a real implementation, this would be handled by an event dispatcher
       // For this minimal implementation, we just create the event
 
