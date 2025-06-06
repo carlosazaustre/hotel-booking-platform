@@ -4,7 +4,6 @@ import { givenOccupiedRoomStatus, givenValidRoom, givenValidRoomNumber } from ".
 import { givenMockedRoomRepository } from "../../../_shared/mocks/room-repository.mock";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
-import type { GetRoomByNumberDTO } from "../dtos/get-room-by-number.dto";
 import { GetRoomByNumberUseCase } from "./get-room-by-number.usecase";
 
 describe("GetRoomByNumberUseCase", () => {
@@ -22,7 +21,7 @@ describe("GetRoomByNumberUseCase", () => {
       const roomNumberString = givenValidRoomNumberString();
       const roomNumber = givenValidRoomNumber(roomNumberString);
       const room = givenValidRoom({ number: roomNumber });
-      const dto: GetRoomByNumberDTO = { number: roomNumberString };
+      const dto = { number: roomNumberString };
 
       vi.mocked(roomRepository.findByNumber).mockResolvedValueOnce(room);
 
@@ -48,7 +47,7 @@ describe("GetRoomByNumberUseCase", () => {
       const roomNumberString = givenValidRoomNumberString();
       const roomNumber = givenValidRoomNumber(roomNumberString);
       const room = givenValidRoom({ number: roomNumber }); // Default status is available
-      const dto: GetRoomByNumberDTO = { number: roomNumberString };
+      const dto = { number: roomNumberString };
 
       vi.mocked(roomRepository.findByNumber).mockResolvedValueOnce(room);
 
@@ -70,7 +69,7 @@ describe("GetRoomByNumberUseCase", () => {
         number: roomNumber,
         status: givenOccupiedRoomStatus(),
       });
-      const dto: GetRoomByNumberDTO = { number: roomNumberString };
+      const dto = { number: roomNumberString };
 
       vi.mocked(roomRepository.findByNumber).mockResolvedValueOnce(room);
 
@@ -89,7 +88,7 @@ describe("GetRoomByNumberUseCase", () => {
       const roomNumberString = "  101a  "; // lowercase with spaces
       const normalizedRoomNumber = givenValidRoomNumber("101A"); // normalized version
       const room = givenValidRoom({ number: normalizedRoomNumber });
-      const dto: GetRoomByNumberDTO = { number: roomNumberString };
+      const dto = { number: roomNumberString };
 
       vi.mocked(roomRepository.findByNumber).mockResolvedValueOnce(room);
 
@@ -109,7 +108,7 @@ describe("GetRoomByNumberUseCase", () => {
       // Given
       const roomNumberString = givenValidRoomNumberString();
       const roomNumber = givenValidRoomNumber(roomNumberString);
-      const dto: GetRoomByNumberDTO = { number: roomNumberString };
+      const dto = { number: roomNumberString };
 
       vi.mocked(roomRepository.findByNumber).mockResolvedValueOnce(undefined);
 
@@ -128,7 +127,7 @@ describe("GetRoomByNumberUseCase", () => {
     it("should return validation error without calling repository", async () => {
       // Given
       const invalidRoomNumber = givenInvalidRoomNumberString();
-      const dto: GetRoomByNumberDTO = { number: invalidRoomNumber };
+      const dto = { number: invalidRoomNumber };
 
       // When
       const error = await useCase.execute(dto);
@@ -142,7 +141,7 @@ describe("GetRoomByNumberUseCase", () => {
     it("should return error for empty room number", async () => {
       // Given
       const emptyRoomNumber = "";
-      const dto: GetRoomByNumberDTO = { number: emptyRoomNumber };
+      const dto = { number: emptyRoomNumber };
 
       // When
       const error = await useCase.execute(dto);
@@ -159,7 +158,7 @@ describe("GetRoomByNumberUseCase", () => {
       // Given
       const roomNumberString = givenValidRoomNumberString();
       const roomNumber = givenValidRoomNumber(roomNumberString);
-      const dto: GetRoomByNumberDTO = { number: roomNumberString };
+      const dto = { number: roomNumberString };
       const repositoryError = new Error("Database connection failed");
 
       vi.mocked(roomRepository.findByNumber).mockRejectedValueOnce(repositoryError);
@@ -177,8 +176,7 @@ describe("GetRoomByNumberUseCase", () => {
     it("should handle unknown repository errors", async () => {
       // Given
       const roomNumberString = givenValidRoomNumberString();
-      const roomNumber = givenValidRoomNumber(roomNumberString);
-      const dto: GetRoomByNumberDTO = { number: roomNumberString };
+      const dto = { number: roomNumberString };
 
       vi.mocked(roomRepository.findByNumber).mockRejectedValueOnce("Unknown error");
 

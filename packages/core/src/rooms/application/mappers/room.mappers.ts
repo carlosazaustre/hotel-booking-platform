@@ -6,7 +6,7 @@ import type { RoomResultDTO } from "../dtos/room-result.dto";
  * @param room - The Room entity to map
  * @returns The mapped RoomResultDTO with all room information including availability status
  */
-export function mapRoomToResultDTO(room: Room): RoomResultDTO {
+export function mapRoomFromDomainToResultDTO(room: Room): RoomResultDTO {
   return {
     roomId: room.id.value,
     number: room.number.value,

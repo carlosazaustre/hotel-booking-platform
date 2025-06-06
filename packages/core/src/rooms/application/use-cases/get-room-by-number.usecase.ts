@@ -3,11 +3,8 @@ import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomNumber } from "../../domain/value-objects/room-number";
 import type { RoomResultDTO } from "../dtos/room-result.dto";
 import { RoomNotFoundByNumberError, RoomRepositoryError } from "../errors/application-room.error";
-import { mapRoomToResultDTO } from "../mappers/room.mappers";
+import { mapRoomFromDomainToResultDTO } from "../mappers/room.mappers";
 
-/**
- * DTO for getting a room by number
- */
 interface GetRoomByNumberDTO {
   number: string;
 }
@@ -45,7 +42,7 @@ export class GetRoomByNumberUseCase {
       }
 
       // 3. Map room entity to result DTO
-      return mapRoomToResultDTO(room);
+      return mapRoomFromDomainToResultDTO(room);
     } catch (error) {
       // Handle any unexpected repository errors
       const errorMessage = error instanceof Error ? error.message : "Unknown repository error";
