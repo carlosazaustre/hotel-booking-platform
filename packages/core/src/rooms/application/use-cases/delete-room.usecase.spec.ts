@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { givenValidBooking } from "../../../_shared/fixtures/bookings";
 import { givenValidDeleteRoomDTO } from "../../../_shared/fixtures/delete-room-dto.fixtures";
 import {

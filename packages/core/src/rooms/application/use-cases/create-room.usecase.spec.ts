@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { givenValidCreateRoomDTO } from "../../../_shared/fixtures/create-room-dto.fixtures";
 import {
   expectErrorResult,
