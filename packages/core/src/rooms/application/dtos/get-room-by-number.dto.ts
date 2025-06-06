@@ -1,3 +1,5 @@
+import type { RoomResultDTO } from "./room-result.dto";
+
 /**
  * DTO for getting a room by number
  */
@@ -8,13 +10,4 @@ export interface GetRoomByNumberDTO {
 /**
  * DTO for the result of getting a room by number
  */
-export interface GetRoomByNumberResultDTO {
-  roomId: string;
-  number: string;
-  type: string;
-  capacity: number;
-  priceAmount: number;
-  priceCurrency: string;
-  status: string;
-  isAvailable: boolean;
-}
+export type GetRoomByNumberResultDTO = RoomResultDTO;

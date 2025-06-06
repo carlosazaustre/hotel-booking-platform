@@ -1,9 +1,9 @@
 import type { ValidationError } from "../../../_shared/validation/validation-error";
-import type { Room } from "../../domain/entities/room";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomId } from "../../domain/value-objects/room-id";
 import type { GetRoomByIdDTO, GetRoomByIdResultDTO } from "../dtos/get-room-by-id.dto";
 import { RoomNotFoundError } from "../errors/application-room.error";
+import { handleRoomRepositoryError, mapRoomToResultDTO } from "../mappers/room.mappers";
 
 /**
  * Use case for retrieving a room by its ID.
@@ -37,42 +37,10 @@ export class GetRoomByIdUseCase {
       }
 
       // 3. Map room entity to result DTO
-      return this.mapToResultDTO(room);
+      return mapRoomToResultDTO(room);
     } catch (error) {
       // Handle any unexpected repository errors
-      return this.handleRepositoryError(error);
+      return handleRoomRepositoryError(error);
     }
-  }
-
-  /**
-   * Maps the Room entity to the GetRoomByIdResultDTO.
-   * @param room - The Room entity
-   * @returns The result DTO with all room information including availability status
-   */
-  private mapToResultDTO(room: Room): GetRoomByIdResultDTO {
-    return {
-      roomId: room.id.value,
-      number: room.number.value,
-      type: room.type.value,
-      capacity: room.capacity.value,
-      priceAmount: room.price.amount,
-      priceCurrency: room.price.currency,
-      status: room.status.value,
-      isAvailable: room.isAvailable(),
-    };
-  }
-
-  /**
-   * Handles repository errors and maps them to a ValidationError.
-   * @param error - The error thrown during repository operations
-   * @returns A ValidationError with the error message
-   */
-  private handleRepositoryError(error: unknown): ValidationError {
-    const errorMessage = error instanceof Error ? error.message : "Unknown repository error";
-    return {
-      field: "repository",
-      message: `Room repository error: ${errorMessage}`,
-      code: "room_repository_error",
-    } as ValidationError;
   }
 }
