@@ -1,3 +1,10 @@
+import { describe, expect, it } from "vitest";
+import {
+  expectEventProperties,
+  expectTimestampWithinRange,
+  testAggregateId,
+  testEventName,
+} from "../../../__tests__/fixtures/common";
 import { givenValidRoomId } from "../../../__tests__/fixtures/domain/rooms";
 import { RoomStatusValue } from "../value-objects/room-status";
 import { RoomStatusChangedEvent } from "./room-status-changed.event";
@@ -14,11 +21,7 @@ describe("RoomStatusChangedEvent", () => {
       const event = new RoomStatusChangedEvent(roomId, previousStatus, newStatus);
 
       // Then
-      expect(event.roomId).toBe(roomId);
-      expect(event.previousStatus).toBe(previousStatus);
-      expect(event.newStatus).toBe(newStatus);
-      expect(event.occurredOn).toBeInstanceOf(Date);
-      expect(event.occurredOn.getTime()).toBeLessThanOrEqual(Date.now());
+      expectEventProperties(event, { roomId, previousStatus, newStatus });
     });
 
     it("should set occurredOn to current date", () => {
@@ -33,8 +36,7 @@ describe("RoomStatusChangedEvent", () => {
 
       // Then
       const afterCreation = Date.now();
-      expect(event.occurredOn.getTime()).toBeGreaterThanOrEqual(beforeCreation);
-      expect(event.occurredOn.getTime()).toBeLessThanOrEqual(afterCreation);
+      expectTimestampWithinRange(event, beforeCreation, afterCreation);
     });
 
     it("should handle all status combinations", () => {
@@ -60,30 +62,21 @@ describe("RoomStatusChangedEvent", () => {
 
   describe("eventName", () => {
     it("should return the correct event name", () => {
-      // Given
       const roomId = givenValidRoomId();
-      const event = new RoomStatusChangedEvent(roomId, "available" as RoomStatusValue, "occupied" as RoomStatusValue);
-
-      // When
-      const eventName = event.eventName();
-
-      // Then
-      expect(eventName).toBe("room.status.changed");
+      testEventName(
+        () => new RoomStatusChangedEvent(roomId, "available" as RoomStatusValue, "occupied" as RoomStatusValue),
+        "room.status.changed",
+      );
     });
   });
 
   describe("aggregateId", () => {
     it("should return the room id as string", () => {
-      // Given
       const roomId = givenValidRoomId();
-      const event = new RoomStatusChangedEvent(roomId, RoomStatusValue.AVAILABLE, RoomStatusValue.OCCUPIED);
-
-      // When
-      const aggregateId = event.aggregateId();
-
-      // Then
-      expect(aggregateId).toBe(roomId.value);
-      expect(typeof aggregateId).toBe("string");
+      testAggregateId(
+        () => new RoomStatusChangedEvent(roomId, RoomStatusValue.AVAILABLE, RoomStatusValue.OCCUPIED),
+        (event) => event.roomId.value,
+      );
     });
   });
 });

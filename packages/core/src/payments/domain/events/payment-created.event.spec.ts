@@ -1,33 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { givenValidMoney } from "../../../__tests__/fixtures/common";
-import { givenValidUserId } from "../../../__tests__/fixtures/domain/users";
-import { PaymentId } from "../value-objects/payment-id";
+import {
+  expectEventProperties,
+  expectTimestampWithinRange,
+  testAggregateId,
+  testEventName,
+} from "../../../__tests__/fixtures/common";
+import { givenPaymentEventTestData } from "../../../__tests__/fixtures/domain/payments/payment-event-fixtures";
 import { PaymentCreatedEvent } from "./payment-created.event";
 
 describe("PaymentCreatedEvent", () => {
   describe("constructor", () => {
     it("should create a payment created event with valid properties", () => {
       // Given
-      const paymentId = PaymentId.generate().getOrThrow();
-      const userId = givenValidUserId();
-      const amount = givenValidMoney();
+      const { paymentId, userId, amount } = givenPaymentEventTestData();
 
       // When
       const event = new PaymentCreatedEvent(paymentId, userId, amount);
 
       // Then
-      expect(event.paymentId).toBe(paymentId);
-      expect(event.userId).toBe(userId);
-      expect(event.amount).toBe(amount);
-      expect(event.occurredOn).toBeInstanceOf(Date);
-      expect(event.occurredOn.getTime()).toBeLessThanOrEqual(Date.now());
+      expectEventProperties(event, { paymentId, userId, amount });
     });
 
     it("should create event with current timestamp", () => {
       // Given
-      const paymentId = PaymentId.generate().getOrThrow();
-      const userId = givenValidUserId();
-      const amount = givenValidMoney();
+      const { paymentId, userId, amount } = givenPaymentEventTestData();
       const beforeCreation = Date.now();
 
       // When
@@ -35,41 +31,24 @@ describe("PaymentCreatedEvent", () => {
 
       // Then
       const afterCreation = Date.now();
-      expect(event.occurredOn.getTime()).toBeGreaterThanOrEqual(beforeCreation);
-      expect(event.occurredOn.getTime()).toBeLessThanOrEqual(afterCreation);
+      expectTimestampWithinRange(event, beforeCreation, afterCreation);
     });
   });
 
   describe("eventName", () => {
     it("should return the correct event name", () => {
-      // Given
-      const paymentId = PaymentId.generate().getOrThrow();
-      const userId = givenValidUserId();
-      const amount = givenValidMoney();
-      const event = new PaymentCreatedEvent(paymentId, userId, amount);
-
-      // When
-      const eventName = event.eventName();
-
-      // Then
-      expect(eventName).toBe("payment.created");
+      const { paymentId, userId, amount } = givenPaymentEventTestData();
+      testEventName(() => new PaymentCreatedEvent(paymentId, userId, amount), "payment.created");
     });
   });
 
   describe("aggregateId", () => {
     it("should return the payment id as string", () => {
-      // Given
-      const paymentId = PaymentId.generate().getOrThrow();
-      const userId = givenValidUserId();
-      const amount = givenValidMoney();
-      const event = new PaymentCreatedEvent(paymentId, userId, amount);
-
-      // When
-      const aggregateId = event.aggregateId();
-
-      // Then
-      expect(aggregateId).toBe(paymentId.value);
-      expect(typeof aggregateId).toBe("string");
+      const { paymentId, userId, amount } = givenPaymentEventTestData();
+      testAggregateId(
+        () => new PaymentCreatedEvent(paymentId, userId, amount),
+        (event) => event.paymentId.value,
+      );
     });
   });
 });

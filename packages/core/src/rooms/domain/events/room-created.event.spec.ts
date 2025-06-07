@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { givenValidRoomId, givenValidRoomNumber } from "../../../__tests__/fixtures/domain/rooms";
+import {
+  expectEventProperties,
+  expectTimestampWithinRange,
+  testAggregateId,
+  testEventName,
+} from "../../../__tests__/fixtures/common";
+import { givenRoomEventTestData } from "../../../__tests__/fixtures/domain/rooms";
 import { RoomCreatedEvent } from "./room-created.event";
 
 describe("RoomCreatedEvent", () => {
   describe("constructor", () => {
     it("should create a room created event with valid properties", () => {
       // Given
-      const roomId = givenValidRoomId();
-      const roomNumber = givenValidRoomNumber();
+      const { roomId, roomNumber } = givenRoomEventTestData();
       const roomType = "single";
       const capacity = 2;
 
@@ -15,18 +20,12 @@ describe("RoomCreatedEvent", () => {
       const event = new RoomCreatedEvent(roomId, roomNumber, roomType, capacity);
 
       // Then
-      expect(event.roomId).toBe(roomId);
-      expect(event.roomNumber).toBe(roomNumber);
-      expect(event.roomType).toBe(roomType);
-      expect(event.capacity).toBe(capacity);
-      expect(event.occurredOn).toBeInstanceOf(Date);
-      expect(event.occurredOn.getTime()).toBeLessThanOrEqual(Date.now());
+      expectEventProperties(event, { roomId, roomNumber, roomType, capacity });
     });
 
     it("should create event with current timestamp", () => {
       // Given
-      const roomId = givenValidRoomId();
-      const roomNumber = givenValidRoomNumber();
+      const { roomId, roomNumber } = givenRoomEventTestData();
       const roomType = "double";
       const capacity = 4;
       const beforeCreation = Date.now();
@@ -36,14 +35,12 @@ describe("RoomCreatedEvent", () => {
 
       // Then
       const afterCreation = Date.now();
-      expect(event.occurredOn.getTime()).toBeGreaterThanOrEqual(beforeCreation);
-      expect(event.occurredOn.getTime()).toBeLessThanOrEqual(afterCreation);
+      expectTimestampWithinRange(event, beforeCreation, afterCreation);
     });
 
     it("should handle different room types and capacities", () => {
       // Given
-      const roomId = givenValidRoomId();
-      const roomNumber = givenValidRoomNumber();
+      const { roomId, roomNumber } = givenRoomEventTestData();
       const testCases = [
         { roomType: "single", capacity: 1 },
         { roomType: "double", capacity: 2 },
@@ -63,32 +60,18 @@ describe("RoomCreatedEvent", () => {
 
   describe("eventName", () => {
     it("should return the correct event name", () => {
-      // Given
-      const roomId = givenValidRoomId();
-      const roomNumber = givenValidRoomNumber();
-      const event = new RoomCreatedEvent(roomId, roomNumber, "single", 2);
-
-      // When
-      const eventName = event.eventName();
-
-      // Then
-      expect(eventName).toBe("room.created");
+      const { roomId, roomNumber } = givenRoomEventTestData();
+      testEventName(() => new RoomCreatedEvent(roomId, roomNumber, "single", 2), "room.created");
     });
   });
 
   describe("aggregateId", () => {
     it("should return the room id as string", () => {
-      // Given
-      const roomId = givenValidRoomId();
-      const roomNumber = givenValidRoomNumber();
-      const event = new RoomCreatedEvent(roomId, roomNumber, "single", 2);
-
-      // When
-      const aggregateId = event.aggregateId();
-
-      // Then
-      expect(aggregateId).toBe(roomId.value);
-      expect(typeof aggregateId).toBe("string");
+      const { roomId, roomNumber } = givenRoomEventTestData();
+      testAggregateId(
+        () => new RoomCreatedEvent(roomId, roomNumber, "single", 2),
+        (event) => event.roomId.value,
+      );
     });
   });
 });

@@ -1,30 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { givenValidEmail, givenValidUserId } from "../../../__tests__/fixtures/domain/users";
+import {
+  expectEventProperties,
+  expectTimestampWithinRange,
+  testAggregateId,
+  testEventName,
+} from "../../../__tests__/fixtures/common";
+import { givenUserEventTestData } from "../../../__tests__/fixtures/domain/users";
 import { UserRegisteredDomainEvent } from "./user-registered.event";
 
 describe("UserRegisteredDomainEvent", () => {
   describe("constructor", () => {
     it("should create a user registered event with valid properties", () => {
       // Given
-      const userId = givenValidUserId();
-      const email = givenValidEmail();
+      const { userId, email } = givenUserEventTestData();
       const userRole = "guest";
 
       // When
       const event = new UserRegisteredDomainEvent(userId, email, userRole);
 
       // Then
-      expect(event.userId).toBe(userId);
-      expect(event.email).toBe(email);
-      expect(event.userRole).toBe(userRole);
-      expect(event.occurredOn).toBeInstanceOf(Date);
-      expect(event.occurredOn.getTime()).toBeLessThanOrEqual(Date.now());
+      expectEventProperties(event, { userId, email, userRole });
     });
 
     it("should create event with current timestamp", () => {
       // Given
-      const userId = givenValidUserId();
-      const email = givenValidEmail();
+      const { userId, email } = givenUserEventTestData();
       const userRole = "admin";
       const beforeCreation = Date.now();
 
@@ -33,14 +33,12 @@ describe("UserRegisteredDomainEvent", () => {
 
       // Then
       const afterCreation = Date.now();
-      expect(event.occurredOn.getTime()).toBeGreaterThanOrEqual(beforeCreation);
-      expect(event.occurredOn.getTime()).toBeLessThanOrEqual(afterCreation);
+      expectTimestampWithinRange(event, beforeCreation, afterCreation);
     });
 
     it("should handle different user roles", () => {
       // Given
-      const userId = givenValidUserId();
-      const email = givenValidEmail();
+      const { userId, email } = givenUserEventTestData();
       const roles = ["guest", "admin", "staff", "manager"];
 
       // When & Then
@@ -53,32 +51,18 @@ describe("UserRegisteredDomainEvent", () => {
 
   describe("eventName", () => {
     it("should return the correct event name", () => {
-      // Given
-      const userId = givenValidUserId();
-      const email = givenValidEmail();
-      const event = new UserRegisteredDomainEvent(userId, email, "guest");
-
-      // When
-      const eventName = event.eventName();
-
-      // Then
-      expect(eventName).toBe("user.registered");
+      const { userId, email } = givenUserEventTestData();
+      testEventName(() => new UserRegisteredDomainEvent(userId, email, "guest"), "user.registered");
     });
   });
 
   describe("aggregateId", () => {
     it("should return the user id as string", () => {
-      // Given
-      const userId = givenValidUserId();
-      const email = givenValidEmail();
-      const event = new UserRegisteredDomainEvent(userId, email, "guest");
-
-      // When
-      const aggregateId = event.aggregateId();
-
-      // Then
-      expect(aggregateId).toBe(userId.value);
-      expect(typeof aggregateId).toBe("string");
+      const { userId, email } = givenUserEventTestData();
+      testAggregateId(
+        () => new UserRegisteredDomainEvent(userId, email, "guest"),
+        (event) => event.userId.value,
+      );
     });
   });
 });
