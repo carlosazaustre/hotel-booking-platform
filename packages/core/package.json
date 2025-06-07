@@ -13,7 +13,7 @@
     "format": "biome format",
     "test": "vitest",
     "test:coverage": "vitest --coverage",
-    "build": "tsc",
+    "build": "tsc && tsc-alias",
     "docs": "typedoc --entryPointStrategy expand src --out docs --excludePrivate --excludeInternal --readme none",
     "docs:serve": "cd docs && python3 -m http.server 8080"
   },

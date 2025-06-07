@@ -1,4 +1,4 @@
-import { ValidationError } from "../../../_shared/validation/validation-error";
+import { ValidationError } from "@/shared/validation/validation-error";
 import { MAX_CAPACITY, MIN_CAPACITY } from "./../value-objects/capacity";
 
 /**
