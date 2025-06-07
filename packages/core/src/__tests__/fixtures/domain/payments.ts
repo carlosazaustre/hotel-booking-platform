@@ -1,9 +1,9 @@
-import type { Money } from "../../../src/_shared/value-objects/money";
-import type { BookingId } from "../../../src/bookings/domain/value-objects/booking-id";
-import { PaymentId } from "../../../src/payments/domain/value-objects/payment-id";
-import { PaymentStatus } from "../../../src/payments/domain/value-objects/payment-status";
-import { Provider } from "../../../src/payments/domain/value-objects/provider";
-import type { UserId } from "../../../src/users/domain/value-objects/user-id";
+import type { Money } from "../../../_shared/value-objects/money";
+import type { BookingId } from "../../../bookings/domain/value-objects/booking-id";
+import { PaymentId } from "../../../payments/domain/value-objects/payment-id";
+import { PaymentStatus } from "../../../payments/domain/value-objects/payment-status";
+import { Provider } from "../../../payments/domain/value-objects/provider";
+import type { UserId } from "../../../users/domain/value-objects/user-id";
 import { givenValidMoney } from "../common";
 import { givenValidBookingId } from "./bookings";
 import { givenValidUserId } from "./users";

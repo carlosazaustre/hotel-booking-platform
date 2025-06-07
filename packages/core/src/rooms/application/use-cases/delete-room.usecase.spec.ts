@@ -1,7 +1,7 @@
 import { vi } from "vitest";
-import { givenValidBooking } from "../../../../__tests__/fixtures/domain/bookings";
-import { givenValidRoom } from "../../../../__tests__/fixtures/domain/rooms";
-import { givenValidDeleteRoomDTO } from "../../../../__tests__/fixtures/dto";
+import { givenValidBooking } from "../../../__tests__/fixtures/domain/bookings";
+import { givenValidRoom } from "../../../__tests__/fixtures/domain/rooms";
+import { givenValidDeleteRoomDTO } from "../../../__tests__/fixtures/dto";
 import {
   expectBookingRepositoryFindAllCalled,
   expectDeleteByIdCalledWith,
@@ -9,7 +9,7 @@ import {
   expectDeleteRoomErrorResult,
   expectDeleteRoomRepositoryNotCalled,
   expectFindByIdCalledWith,
-} from "../../../../__tests__/fixtures/expectations";
+} from "../../../__tests__/fixtures/expectations";
 import type { BookingRepository } from "../../../bookings/domain/repositories/BookingRepository";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomId } from "../../domain/value-objects/room-id";

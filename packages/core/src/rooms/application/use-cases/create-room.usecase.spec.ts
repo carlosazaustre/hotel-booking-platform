@@ -1,13 +1,13 @@
 import { vi } from "vitest";
-import { givenValidRoom } from "../../../../__tests__/fixtures/domain/rooms";
-import { givenValidCreateRoomDTO } from "../../../../__tests__/fixtures/dto";
+import { givenValidRoom } from "../../../__tests__/fixtures/domain/rooms";
+import { givenValidCreateRoomDTO } from "../../../__tests__/fixtures/dto";
 import {
   expectCreateRoomErrorResult,
   expectCreateRoomRepositoryNotCalled,
   expectFindByNumberCalledWith,
   expectSaveCalledWithRoom,
   expectSaveNotCalled,
-} from "../../../../__tests__/fixtures/expectations";
+} from "../../../__tests__/fixtures/expectations";
 import type { Room } from "../../domain/entities/room";
 import { RoomCreatedEvent } from "../../domain/events/room-created.event";
 import type { RoomRepository } from "../../domain/repositories/room-repository";

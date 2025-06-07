@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { BookingRepository } from "../../src/bookings/domain/repositories/BookingRepository";
+import type { BookingRepository } from "../../bookings/domain/repositories/BookingRepository";
 
 /**
  * Creates a mocked BookingRepository for testing

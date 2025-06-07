@@ -1,4 +1,4 @@
-import { givenAnotherValidUuid, givenValidUuid } from "../../../../__tests__/fixtures";
+import { givenAnotherValidUuid, givenValidUuid } from "../../../__tests__/fixtures";
 import { RoomId } from "./room-id";
 
 describe("RoomId - Value Object", () => {

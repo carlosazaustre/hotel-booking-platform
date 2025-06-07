@@ -1,4 +1,8 @@
-import { givenEmptyString, givenInvalidRoomNumberString, givenValidRoomNumberString } from "../../../../__tests__/fixtures";
+import {
+  givenEmptyString,
+  givenInvalidRoomNumberString,
+  givenValidRoomNumberString,
+} from "../../../__tests__/fixtures";
 import { RoomNumber } from "./room-number";
 
 describe("RoomNumber - Value Object", () => {

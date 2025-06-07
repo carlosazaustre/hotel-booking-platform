@@ -1,4 +1,4 @@
-import { givenValidRoomProps } from "../../../../__tests__/fixtures";
+import { givenValidRoomProps } from "../../../__tests__/fixtures";
 import { Money, MoneyCurrencyValue } from "../../../_shared/value-objects/money";
 import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
 import { RoomStatusChangedEvent } from "../events/room-status-changed.event";

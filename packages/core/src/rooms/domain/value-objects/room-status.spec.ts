@@ -3,7 +3,7 @@ import {
   givenEmptyString,
   givenInvalidRoomStatusString,
   givenValidRoomStatusString,
-} from "../../../../__tests__/fixtures";
+} from "../../../__tests__/fixtures";
 import { RoomStatus, RoomStatusValue } from "./room-status";
 
 describe("RoomStatus - Value Object", () => {

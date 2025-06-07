@@ -4,7 +4,7 @@ import {
   givenCapacityZero,
   givenNonIntegerCapacity,
   givenValidCapacityNumber,
-} from "../../../../__tests__/fixtures";
+} from "../../../__tests__/fixtures";
 import { Capacity } from "./capacity";
 
 describe("Capacity - Value Object", () => {

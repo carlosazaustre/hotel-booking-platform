@@ -4,7 +4,7 @@ import {
   givenNegativeMoneyProps,
   givenValidMoneyProps,
   givenZeroMoneyProps,
-} from "../../../__tests__/fixtures";
+} from "../../__tests__/fixtures";
 import { Money } from "./money";
 
 describe("Money - Value Object", () => {

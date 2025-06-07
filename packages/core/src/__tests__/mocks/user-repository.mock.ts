@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { UserRepository } from "../../src/users/domain/repositories/user-repository";
+import type { UserRepository } from "../../users/domain/repositories/user-repository";
 
 /**
  * Creates a mocked UserRepository for testing
