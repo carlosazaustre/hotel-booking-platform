@@ -59,4 +59,81 @@ describe("PaymentStatus - Value Object", () => {
     expect(status1.equals(status2)).toBe(true);
     expect(status1.equals(status3)).toBe(false);
   });
+
+  describe("static factory methods", () => {
+    it("should create pending status", () => {
+      // When
+      const status = PaymentStatus.pending();
+
+      // Then
+      expect(status.value).toBe("pending");
+      expect(status.isPending()).toBe(true);
+    });
+
+    it("should create paid status", () => {
+      // When
+      const status = PaymentStatus.paid();
+
+      // Then
+      expect(status.value).toBe("paid");
+      expect(status.isPaid()).toBe(true);
+    });
+
+    it("should create failed status", () => {
+      // When
+      const status = PaymentStatus.failed();
+
+      // Then
+      expect(status.value).toBe("failed");
+      expect(status.isFailed()).toBe(true);
+    });
+
+    it("should create refunded status", () => {
+      // When
+      const status = PaymentStatus.refunded();
+
+      // Then
+      expect(status.value).toBe("refunded");
+      expect(status.isRefunded()).toBe(true);
+    });
+
+    it("should create cancelled status", () => {
+      // When
+      const status = PaymentStatus.cancelled();
+
+      // Then
+      expect(status.value).toBe("cancelled");
+      expect(status.isCancelled()).toBe(true);
+    });
+  });
+
+  describe("status check methods", () => {
+    it("should correctly identify status types", () => {
+      // Given
+      const pending = PaymentStatus.pending();
+      const paid = PaymentStatus.paid();
+      const failed = PaymentStatus.failed();
+      const refunded = PaymentStatus.refunded();
+      const cancelled = PaymentStatus.cancelled();
+
+      // Then
+      expect(pending.isPending()).toBe(true);
+      expect(pending.isPaid()).toBe(false);
+      expect(pending.isFailed()).toBe(false);
+      expect(pending.isRefunded()).toBe(false);
+      expect(pending.isCancelled()).toBe(false);
+
+      expect(paid.isPaid()).toBe(true);
+      expect(paid.isPending()).toBe(false);
+
+      expect(failed.isFailed()).toBe(true);
+      expect(failed.isPending()).toBe(false);
+
+      expect(refunded.isRefunded()).toBe(true);
+      expect(refunded.isPending()).toBe(false);
+
+      expect(cancelled.isCancelled()).toBe(true);
+      expect(cancelled.isPending()).toBe(false);
+    });
+  });
 });

@@ -53,6 +53,7 @@ describe("RoomCreatedEvent", () => {
 
       // When & Then
       for (const { roomType, capacity } of testCases) {
+        // biome-ignore lint/suspicious/noExplicitAny: Testing with string values for room type enum
         const event = new RoomCreatedEvent(roomId, roomNumber, roomType as any, capacity);
         expect(event.roomType).toBe(roomType);
         expect(event.capacity).toBe(capacity);

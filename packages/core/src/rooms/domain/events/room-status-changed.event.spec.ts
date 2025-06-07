@@ -47,6 +47,7 @@ describe("RoomStatusChangedEvent", () => {
       for (const previousStatus of statuses) {
         for (const newStatus of statuses) {
           if (previousStatus !== newStatus) {
+            // biome-ignore lint/suspicious/noExplicitAny: Testing with string values for status enum
             const event = new RoomStatusChangedEvent(roomId, previousStatus as any, newStatus as any);
             expect(event.previousStatus).toBe(previousStatus);
             expect(event.newStatus).toBe(newStatus);
