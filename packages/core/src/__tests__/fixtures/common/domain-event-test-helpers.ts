@@ -1,5 +1,5 @@
+import type { DomainEvent } from "@/shared/domain/domain-event";
 import { expect } from "vitest";
-import type { DomainEvent } from "../../../_shared/domain/domain-event";
 
 export interface DomainEventTestCase<T extends DomainEvent> {
   eventName: string;

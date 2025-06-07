@@ -1,8 +1,8 @@
+import type { ValidationError } from "@/shared/validation/validation-error";
+import { givenInvalidUuid, givenValidUuid } from "@/test/fixtures/common";
+import { givenValidUserId, givenValidUserProps } from "@/test/fixtures/domain/users";
+import { givenMockedUserRepository } from "@/test/mocks/user-repository.mock";
 import { vi } from "vitest";
-import { givenInvalidUuid, givenValidUuid } from "../../../__tests__/fixtures/common";
-import { givenValidUserId, givenValidUserProps } from "../../../__tests__/fixtures/domain/users";
-import { givenMockedUserRepository } from "../../../__tests__/mocks/user-repository.mock";
-import type { ValidationError } from "../../../_shared/validation/validation-error";
 import { User } from "../../domain/entities/user";
 import type { UserRepository } from "../../domain/repositories/user-repository";
 import { GetUserByIdUseCase } from "./get-user-by-id.usecase";

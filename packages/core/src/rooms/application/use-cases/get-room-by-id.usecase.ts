@@ -1,4 +1,4 @@
-import type { ValidationError } from "../../../_shared/validation/validation-error";
+import type { ValidationError } from "@/shared/validation/validation-error";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomId } from "../../domain/value-objects/room-id";
 import type { RoomResultDTO } from "../dtos/room-result.dto";

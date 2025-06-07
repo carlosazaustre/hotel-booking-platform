@@ -1,5 +1,5 @@
+import { Id } from "@/shared/value-objects/id";
 import { describe, expect, it } from "vitest";
-import { Id } from "../../../_shared/value-objects/id";
 import { givenAnotherId, givenNewId, givenValidId } from "./id";
 
 describe("ID Test Fixtures", () => {

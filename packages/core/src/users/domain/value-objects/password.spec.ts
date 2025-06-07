@@ -1,8 +1,4 @@
-import {
-  givenPasswordsWithoutComplexity,
-  givenValidPasswordString,
-  givenWeakPasswordString,
-} from "../../../__tests__/fixtures";
+import { givenPasswordsWithoutComplexity, givenValidPasswordString, givenWeakPasswordString } from "@/test/fixtures";
 import { Password } from "./password";
 
 describe("Password - Value Object", () => {

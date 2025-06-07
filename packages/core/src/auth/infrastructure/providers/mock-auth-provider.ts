@@ -1,5 +1,5 @@
-import type { Email } from "../../../users/domain/value-objects/email";
-import type { Password } from "../../../users/domain/value-objects/password";
+import type { Email } from "@/users/domain/value-objects/email";
+import type { Password } from "@/users/domain/value-objects/password";
 import type { AuthProvider } from "../../domain/services/auth-provider";
 import { AuthToken } from "../../domain/value-objects/auth-token";
 import { ProviderId } from "../../domain/value-objects/provider-id";

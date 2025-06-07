@@ -1,5 +1,5 @@
-import type { ValidationError } from "../../../_shared/validation/validation-error";
-import { Money, type MoneyCurrencyValue } from "../../../_shared/value-objects/money";
+import type { ValidationError } from "@/shared/validation/validation-error";
+import { Money, type MoneyCurrencyValue } from "@/shared/value-objects/money";
 import { Room } from "../../domain/entities/room";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { Capacity } from "../../domain/value-objects/capacity";

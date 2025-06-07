@@ -1,4 +1,4 @@
-import { givenValidPaymentId, givenValidPaymentProps } from "../../../__tests__/fixtures";
+import { givenValidPaymentId, givenValidPaymentProps } from "@/test/fixtures";
 import { Payment } from "./payment";
 
 describe("Payment Entity", () => {

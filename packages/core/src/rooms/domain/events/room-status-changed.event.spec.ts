@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest";
 import {
   expectEventProperties,
   expectTimestampWithinRange,
   testAggregateId,
   testEventName,
-} from "../../../__tests__/fixtures/common";
-import { givenValidRoomId } from "../../../__tests__/fixtures/domain/rooms";
+} from "@/test/fixtures/common";
+import { givenValidRoomId } from "@/test/fixtures/domain/rooms";
+import { describe, expect, it } from "vitest";
 import { RoomStatusValue } from "../value-objects/room-status";
 import { RoomStatusChangedEvent } from "./room-status-changed.event";
 

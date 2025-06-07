@@ -1,23 +1,23 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { PaymentRepository } from "@/payments/domain/repositories/payment-repository";
+import type { RoomRepository } from "@/rooms/domain/repositories/room-repository";
+import type { ValidationError } from "@/shared/validation/validation-error";
 import {
   givenAvailableRoom,
   givenOccupiedRoom,
   givenValidRoomId,
   givenValidRoomPrice,
-} from "../../../__tests__/fixtures/domain/rooms";
-import { givenValidUser, givenValidUserId } from "../../../__tests__/fixtures/domain/users";
+} from "@/test/fixtures/domain/rooms";
+import { givenValidUser, givenValidUserId } from "@/test/fixtures/domain/users";
 import {
   givenMockedBookingPriceCalculator,
   givenPriceCalculatorReturns,
-} from "../../../__tests__/mocks/booking-price-calculator.mock";
-import { givenMockedBookingRepository } from "../../../__tests__/mocks/booking-repository.mock";
-import { givenMockedPaymentRepository } from "../../../__tests__/mocks/payment-repository.mock";
-import { givenMockedRoomRepository } from "../../../__tests__/mocks/room-repository.mock";
-import { givenMockedUserRepository } from "../../../__tests__/mocks/user-repository.mock";
-import type { ValidationError } from "../../../_shared/validation/validation-error";
-import type { PaymentRepository } from "../../../payments/domain/repositories/payment-repository";
-import type { RoomRepository } from "../../../rooms/domain/repositories/room-repository";
-import type { UserRepository } from "../../../users/domain/repositories/user-repository";
+} from "@/test/mocks/booking-price-calculator.mock";
+import { givenMockedBookingRepository } from "@/test/mocks/booking-repository.mock";
+import { givenMockedPaymentRepository } from "@/test/mocks/payment-repository.mock";
+import { givenMockedRoomRepository } from "@/test/mocks/room-repository.mock";
+import { givenMockedUserRepository } from "@/test/mocks/user-repository.mock";
+import type { UserRepository } from "@/users/domain/repositories/user-repository";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BookingRepository } from "../../domain/repositories/BookingRepository";
 import type { BookingPriceCalculator } from "../../domain/services/booking-price-calculator.service";
 import type { CreateBookingDTO } from "../dtos/create-booking.dto";

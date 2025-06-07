@@ -1,6 +1,6 @@
-import type { DomainEvent } from "../../../_shared/domain/domain-event";
-import type { RoomId } from "../../../rooms/domain/value-objects/room-id";
-import type { UserId } from "../../../users/domain/value-objects/user-id";
+import type { RoomId } from "@/rooms/domain/value-objects/room-id";
+import type { DomainEvent } from "@/shared/domain/domain-event";
+import type { UserId } from "@/users/domain/value-objects/user-id";
 import type { BookingId } from "../value-objects/booking-id";
 
 export class BookingCreatedEvent implements DomainEvent {

@@ -1,4 +1,4 @@
-import { ValidationError } from "../../../_shared/validation/validation-error";
+import { ValidationError } from "@/shared/validation/validation-error";
 
 export class ApplicationEmailExistsError extends ValidationError {
   constructor(email: string) {

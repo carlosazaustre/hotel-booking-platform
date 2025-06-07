@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest";
 import {
   expectEventProperties,
   expectTimestampWithinRange,
   testAggregateId,
   testEventName,
-} from "../../../__tests__/fixtures/common";
-import { givenPaymentEventTestData } from "../../../__tests__/fixtures/domain/payments/payment-event-fixtures";
+} from "@/test/fixtures/common";
+import { givenPaymentEventTestData } from "@/test/fixtures/domain/payments/payment-event-fixtures";
+import { describe, expect, it } from "vitest";
 import { PaymentFailedEvent } from "./payment-failed.event";
 
 describe("PaymentFailedEvent", () => {

@@ -1,6 +1,6 @@
-import type { ValidationError } from "../../../_shared/validation/validation-error";
-import { Email } from "../../../users/domain/value-objects/email";
-import { Password } from "../../../users/domain/value-objects/password";
+import type { ValidationError } from "@/shared/validation/validation-error";
+import { Email } from "@/users/domain/value-objects/email";
+import { Password } from "@/users/domain/value-objects/password";
 import { AuthProviderUnavailableError, AuthenticationFailedError } from "../../domain/errors/authentication.error";
 import type { AuthProvider } from "../../domain/services/auth-provider";
 import type { AuthenticateUserDTO, AuthenticationResultDTO } from "../dtos/authenticate-user.dto";

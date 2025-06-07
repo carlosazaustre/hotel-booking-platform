@@ -3,7 +3,7 @@ import {
   givenInvalidRoomTypeString,
   givenValidRoomTypeString,
   givenValidRoomTypeUpperCaseString,
-} from "../../../__tests__/fixtures";
+} from "@/test/fixtures";
 import { RoomType } from "./room-type";
 
 describe("RoomType - Value Object", () => {

@@ -1,9 +1,9 @@
-import { AggregateRoot } from "../../../_shared/domain/aggregate-root";
-import { Either } from "../../../_shared/domain/either";
-import type { ValidationError } from "../../../_shared/validation/validation-error";
-import type { Money } from "../../../_shared/value-objects/money";
-import type { BookingId } from "../../../bookings/domain/value-objects/booking-id";
-import type { UserId } from "../../../users/domain/value-objects/user-id";
+import type { BookingId } from "@/bookings/domain/value-objects/booking-id";
+import { AggregateRoot } from "@/shared/domain/aggregate-root";
+import { Either } from "@/shared/domain/either";
+import type { ValidationError } from "@/shared/validation/validation-error";
+import type { Money } from "@/shared/value-objects/money";
+import type { UserId } from "@/users/domain/value-objects/user-id";
 import { InvalidPaymentAmountError, RequiredPaymentPropertiesError } from "../errors/invalid-payment.error";
 import { PaymentCompletedEvent } from "../events/payment-completed.event";
 import { PaymentCreatedEvent } from "../events/payment-created.event";

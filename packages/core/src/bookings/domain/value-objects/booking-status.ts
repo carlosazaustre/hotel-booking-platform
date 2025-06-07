@@ -1,6 +1,6 @@
-import { Either } from "../../../_shared/domain/either";
-import { ValueObject } from "../../../_shared/domain/value-object";
-import type { ValidationError } from "../../../_shared/validation/validation-error";
+import { Either } from "@/shared/domain/either";
+import { ValueObject } from "@/shared/domain/value-object";
+import type { ValidationError } from "@/shared/validation/validation-error";
 import { BookingStatusRequiredError, InvalidBookingStatusError } from "../errors/invalid-booking-status.error";
 
 /**

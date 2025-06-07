@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { ValidationError } from "../../../_shared/validation/validation-error";
+import { ValidationError } from "@/shared/validation/validation-error";
 
 export class RequiredPaymentStatusError extends ValidationError {
   constructor(message = "Payment status is required") {

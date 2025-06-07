@@ -1,4 +1,4 @@
-import { PaymentId } from "../../../../payments/domain/value-objects/payment-id";
+import { PaymentId } from "@/payments/domain/value-objects/payment-id";
 import { givenValidMoney } from "../../common";
 import { givenValidUserId } from "../users";
 

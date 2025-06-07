@@ -1,4 +1,4 @@
-import { givenInvalidEmailString, givenValidEmailString } from "../../../__tests__/fixtures";
+import { givenInvalidEmailString, givenValidEmailString } from "@/test/fixtures";
 import { Email } from "./email";
 
 describe("Email - Value Object", () => {

@@ -1,4 +1,4 @@
-import { ValidationError } from "../../../_shared/validation/validation-error";
+import { ValidationError } from "@/shared/validation/validation-error";
 
 export class NegativeOrZeroPriceError extends ValidationError {
   constructor(message = "Price must be a positive number greater than zero") {

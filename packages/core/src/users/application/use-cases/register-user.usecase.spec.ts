@@ -1,9 +1,9 @@
+import { MockAuthProvider } from "@/auth/infrastructure/providers/mock-auth-provider";
+import type { ValidationError } from "@/shared/validation/validation-error";
+import { givenInvalidEmailString } from "@/test/fixtures/common";
+import { givenValidEmail, givenValidUserProps } from "@/test/fixtures/domain/users";
+import { givenMockedUserRepository } from "@/test/mocks/user-repository.mock";
 import { vi } from "vitest";
-import { givenInvalidEmailString } from "../../../__tests__/fixtures/common";
-import { givenValidEmail, givenValidUserProps } from "../../../__tests__/fixtures/domain/users";
-import { givenMockedUserRepository } from "../../../__tests__/mocks/user-repository.mock";
-import type { ValidationError } from "../../../_shared/validation/validation-error";
-import { MockAuthProvider } from "../../../auth/infrastructure/providers/mock-auth-provider";
 import { User } from "../../domain/entities/user";
 import type { UserRepository } from "../../domain/repositories/user-repository";
 import { RegisterUserUseCase } from "./register-user.usecase";

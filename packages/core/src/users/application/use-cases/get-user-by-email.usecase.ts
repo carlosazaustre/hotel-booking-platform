@@ -1,4 +1,4 @@
-import type { ValidationError } from "../../../_shared/validation/validation-error";
+import type { ValidationError } from "@/shared/validation/validation-error";
 import type { User } from "../../domain/entities/user";
 import type { UserRepository } from "../../domain/repositories/user-repository";
 import { Email } from "../../domain/value-objects/email";

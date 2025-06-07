@@ -1,4 +1,4 @@
-import type { ValidationError } from "../../../_shared/validation/validation-error";
+import type { ValidationError } from "@/shared/validation/validation-error";
 import { AuthProviderUnavailableError, TokenVerificationFailedError } from "../../domain/errors/authentication.error";
 import type { AuthProvider } from "../../domain/services/auth-provider";
 import { AuthToken } from "../../domain/value-objects/auth-token";
