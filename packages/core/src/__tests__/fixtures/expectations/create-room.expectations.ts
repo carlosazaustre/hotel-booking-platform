@@ -1,6 +1,6 @@
 import type { RoomRepository } from "../../../rooms/domain/repositories/room-repository";
 
-// Test expectation helpers
+// Test expectation helpers for CreateRoomUseCase
 export function expectCreateRoomRepositoryNotCalled(mockRepository: RoomRepository) {
   expect(mockRepository.findByNumber).not.toHaveBeenCalled();
   expect(mockRepository.save).not.toHaveBeenCalled();
