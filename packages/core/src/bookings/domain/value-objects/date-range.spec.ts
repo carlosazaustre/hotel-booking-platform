@@ -1,4 +1,4 @@
-import { givenEqualsDates, givenInvalidDates, givenValidDates } from "../../../__tests__/fixtures";
+import { givenEqualsDates, givenInvalidDates, givenValidDates } from "@/test/fixtures";
 import { DateRange } from "./date-range";
 
 describe("DateRange - Value Object", () => {

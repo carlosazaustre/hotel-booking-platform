@@ -1,4 +1,4 @@
-import type { UserId } from "../../../users/domain/value-objects/user-id";
+import type { UserId } from "@/users/domain/value-objects/user-id";
 import type { Booking } from "../entities/booking";
 import type { BookingId } from "../value-objects/booking-id";
 import type { DateRange } from "../value-objects/date-range";

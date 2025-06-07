@@ -1,6 +1,6 @@
-import type { DomainEvent } from "../../../_shared/domain/domain-event";
-import type { Money } from "../../../_shared/value-objects/money";
-import type { UserId } from "../../../users/domain/value-objects/user-id";
+import type { DomainEvent } from "@/shared/domain/domain-event";
+import type { Money } from "@/shared/value-objects/money";
+import type { UserId } from "@/users/domain/value-objects/user-id";
 import type { PaymentId } from "../value-objects/payment-id";
 
 export class PaymentRefundedEvent implements DomainEvent {

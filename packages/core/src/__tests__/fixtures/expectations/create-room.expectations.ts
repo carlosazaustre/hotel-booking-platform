@@ -1,4 +1,4 @@
-import type { RoomRepository } from "../../../rooms/domain/repositories/room-repository";
+import type { RoomRepository } from "@/rooms/domain/repositories/room-repository";
 
 // Test expectation helpers for CreateRoomUseCase
 export function expectCreateRoomRepositoryNotCalled(mockRepository: RoomRepository) {

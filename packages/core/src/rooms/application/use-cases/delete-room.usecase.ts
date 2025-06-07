@@ -1,5 +1,5 @@
-import type { ValidationError } from "../../../_shared/validation/validation-error";
-import type { BookingRepository } from "../../../bookings/domain/repositories/BookingRepository";
+import type { BookingRepository } from "@/bookings/domain/repositories/BookingRepository";
+import type { ValidationError } from "@/shared/validation/validation-error";
 import { RoomDeletedEvent } from "../../domain/events/room-deleted.event";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomId } from "../../domain/value-objects/room-id";

@@ -1,6 +1,6 @@
-import { Either } from "../../../_shared/domain/either";
-import type { ValidationError } from "../../../_shared/validation/validation-error";
-import { Id } from "../../../_shared/value-objects/id";
+import { Either } from "@/shared/domain/either";
+import type { ValidationError } from "@/shared/validation/validation-error";
+import { Id } from "@/shared/value-objects/id";
 
 /**
  * Represents a unique identifier for a payment.

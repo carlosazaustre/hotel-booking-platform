@@ -1,4 +1,4 @@
-import type { ValidationError } from "../../../_shared/validation/validation-error";
+import type { ValidationError } from "@/shared/validation/validation-error";
 
 export class ApplicationAuthenticationError implements ValidationError {
   readonly name = "ApplicationAuthenticationError";

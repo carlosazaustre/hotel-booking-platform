@@ -1,5 +1,5 @@
-import { givenValidRoomProps } from "../../../__tests__/fixtures";
-import { Money, MoneyCurrencyValue } from "../../../_shared/value-objects/money";
+import { Money, MoneyCurrencyValue } from "@/shared/value-objects/money";
+import { givenValidRoomProps } from "@/test/fixtures";
 import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
 import { RoomStatusChangedEvent } from "../events/room-status-changed.event";
 import { Capacity } from "../value-objects/capacity";

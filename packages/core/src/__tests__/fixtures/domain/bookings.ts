@@ -1,9 +1,9 @@
-import { Money, MoneyCurrencyValue } from "../../../_shared/value-objects/money";
-import { Booking } from "../../../bookings/domain/entities/booking";
-import { BookingId } from "../../../bookings/domain/value-objects/booking-id";
-import { BookingStatus } from "../../../bookings/domain/value-objects/booking-status";
-import { DateRange } from "../../../bookings/domain/value-objects/date-range";
-import type { RoomId } from "../../../rooms/domain/value-objects/room-id";
+import { Booking } from "@/bookings/domain/entities/booking";
+import { BookingId } from "@/bookings/domain/value-objects/booking-id";
+import { BookingStatus } from "@/bookings/domain/value-objects/booking-status";
+import { DateRange } from "@/bookings/domain/value-objects/date-range";
+import type { RoomId } from "@/rooms/domain/value-objects/room-id";
+import { Money, MoneyCurrencyValue } from "@/shared/value-objects/money";
 import { givenValidMoney } from "../common";
 import { givenValidRoomIds } from "./rooms";
 import { givenValidUserId } from "./users";

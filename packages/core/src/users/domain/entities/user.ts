@@ -1,7 +1,7 @@
+import type { ProviderId } from "@/auth/domain/value-objects/provider-id";
 import { AggregateRoot } from "@/shared/domain/aggregate-root";
 import { Either } from "@/shared/domain/either";
 import type { ValidationError } from "@/shared/validation/validation-error";
-import type { ProviderId } from "@/auth/domain/value-objects/provider-id";
 import { InvalidUserNameError } from "../errors/invalid-user-name.error";
 import { InvalidUserRoleError } from "../errors/invalid-user-role.error";
 import { UserRegisteredDomainEvent } from "../events/user-registered.event";

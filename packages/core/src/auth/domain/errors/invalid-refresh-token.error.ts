@@ -1,4 +1,4 @@
-import { ValidationError } from "../../../_shared/validation/validation-error";
+import { ValidationError } from "@/shared/validation/validation-error";
 
 export class InvalidRefreshTokenError extends ValidationError {
   constructor(message = "Refresh token is invalid or has incorrect format") {
