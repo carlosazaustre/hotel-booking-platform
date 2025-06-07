@@ -3,7 +3,7 @@ import {
   givenInvalidPaymentStatusString,
   givenValidPaymentStatusString,
   givenValidPaymentStatusUpperString,
-} from "../../../_shared/fixtures";
+} from "../../../../__tests__/fixtures";
 import { PaymentStatus } from "./payment-status";
 
 describe("PaymentStatus - Value Object", () => {

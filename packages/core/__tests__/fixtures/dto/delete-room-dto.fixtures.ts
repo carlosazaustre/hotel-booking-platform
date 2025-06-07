@@ -1,4 +1,4 @@
-import type { DeleteRoomDTO } from "../../../rooms/application/dtos/delete-room.dto";
+import type { DeleteRoomDTO } from "../../../src/rooms/application/dtos/delete-room.dto";
 
 // Test data builders
 interface DeleteRoomDTOOverrides {

@@ -1,4 +1,4 @@
-import { givenEmptyNameUserProps, givenInvalidRoleUserProps, givenValidUserProps } from "../../../_shared/fixtures";
+import { givenEmptyNameUserProps, givenInvalidRoleUserProps, givenValidUserProps } from "../../../../__tests__/fixtures";
 import { UserRegisteredDomainEvent } from "../events/user-registered.event";
 import { UserId } from "../value-objects/user-id";
 import { User, type UserRole } from "./user";

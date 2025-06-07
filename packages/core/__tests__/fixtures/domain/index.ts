@@ -1,6 +1,6 @@
 // Re-export all domain fixtures
-export * from "./users";
-export * from "./rooms";
+export * from "./auth";
 export * from "./bookings";
 export * from "./payments";
-export * from "./auth";
+export * from "./rooms";
+export * from "./users";

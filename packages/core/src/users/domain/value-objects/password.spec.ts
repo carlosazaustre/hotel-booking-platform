@@ -2,7 +2,7 @@ import {
   givenPasswordsWithoutComplexity,
   givenValidPasswordString,
   givenWeakPasswordString,
-} from "../../../_shared/fixtures";
+} from "../../../../__tests__/fixtures";
 import { Password } from "./password";
 
 describe("Password - Value Object", () => {

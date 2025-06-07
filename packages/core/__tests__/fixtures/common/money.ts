@@ -1,4 +1,4 @@
-import { Money, MoneyCurrencyValue } from "../../value-objects/money";
+import { Money, MoneyCurrencyValue } from "../../../src/_shared/value-objects/money";
 
 // Money specific primitive builders
 export function givenValidMoneyProps() {

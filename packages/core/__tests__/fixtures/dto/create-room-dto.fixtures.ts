@@ -1,4 +1,4 @@
-import type { CreateRoomDTO } from "../../../rooms/application/dtos/create-room.dto";
+import type { CreateRoomDTO } from "../../../src/rooms/application/dtos/create-room.dto";
 
 // Test data builders
 interface CreateRoomDTOOverrides {

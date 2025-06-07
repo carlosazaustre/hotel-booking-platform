@@ -1,11 +1,11 @@
-import type { RoomProps } from "../../../../rooms/domain/entities/room";
-import { Room } from "../../../../rooms/domain/entities/room";
-import { Capacity } from "../../../../rooms/domain/value-objects/capacity";
-import { RoomId } from "../../../../rooms/domain/value-objects/room-id";
-import { RoomNumber } from "../../../../rooms/domain/value-objects/room-number";
-import { RoomStatus } from "../../../../rooms/domain/value-objects/room-status";
-import { RoomType } from "../../../../rooms/domain/value-objects/room-type";
-import { Money, MoneyCurrencyValue } from "../../../value-objects/money";
+import { Money, MoneyCurrencyValue } from "../../../src/_shared/value-objects/money";
+import type { RoomProps } from "../../../src/rooms/domain/entities/room";
+import { Room } from "../../../src/rooms/domain/entities/room";
+import { Capacity } from "../../../src/rooms/domain/value-objects/capacity";
+import { RoomId } from "../../../src/rooms/domain/value-objects/room-id";
+import { RoomNumber } from "../../../src/rooms/domain/value-objects/room-number";
+import { RoomStatus } from "../../../src/rooms/domain/value-objects/room-status";
+import { RoomType } from "../../../src/rooms/domain/value-objects/room-type";
 import {
   givenAnotherValidUuid,
   givenValidCapacityNumber,
@@ -13,7 +13,7 @@ import {
   givenValidRoomNumberString,
   givenValidRoomTypeString,
   givenValidUuid,
-} from "../../common";
+} from "../common";
 
 /**
  * Room value objects test builders
