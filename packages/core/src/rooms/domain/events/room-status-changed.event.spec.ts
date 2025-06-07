@@ -1,15 +1,14 @@
-import { describe, expect, it } from "vitest";
 import { givenValidRoomId } from "../../../__tests__/fixtures/domain/rooms";
-import { RoomStatus } from "../value-objects/room-status";
+import { RoomStatusValue } from "../value-objects/room-status";
 import { RoomStatusChangedEvent } from "./room-status-changed.event";
 
 describe("RoomStatusChangedEvent", () => {
   describe("constructor", () => {
-    it("should create a room status changed event with valid properties", () => {
+    it("should create an event with the provided values", () => {
       // Given
       const roomId = givenValidRoomId();
-      const previousStatus = "available";
-      const newStatus = "occupied";
+      const previousStatus: RoomStatusValue = RoomStatusValue.AVAILABLE;
+      const newStatus: RoomStatusValue = RoomStatusValue.OCCUPIED;
 
       // When
       const event = new RoomStatusChangedEvent(roomId, previousStatus, newStatus);
@@ -22,11 +21,11 @@ describe("RoomStatusChangedEvent", () => {
       expect(event.occurredOn.getTime()).toBeLessThanOrEqual(Date.now());
     });
 
-    it("should create event with current timestamp", () => {
+    it("should set occurredOn to current date", () => {
       // Given
       const roomId = givenValidRoomId();
-      const previousStatus = "maintenance";
-      const newStatus = "available";
+      const previousStatus: RoomStatusValue = RoomStatusValue.MAINTENANCE;
+      const newStatus: RoomStatusValue = RoomStatusValue.AVAILABLE;
       const beforeCreation = Date.now();
 
       // When
@@ -38,20 +37,22 @@ describe("RoomStatusChangedEvent", () => {
       expect(event.occurredOn.getTime()).toBeLessThanOrEqual(afterCreation);
     });
 
-    it("should handle all valid status transitions", () => {
+    it("should handle all status combinations", () => {
       // Given
       const roomId = givenValidRoomId();
-      const statuses = ["available", "occupied", "maintenance", "cleaning"];
+      const statuses: RoomStatusValue[] = [
+        RoomStatusValue.AVAILABLE,
+        RoomStatusValue.OCCUPIED,
+        RoomStatusValue.MAINTENANCE,
+      ];
 
       // When & Then
       for (const previousStatus of statuses) {
         for (const newStatus of statuses) {
-          if (previousStatus !== newStatus) {
-            // biome-ignore lint/suspicious/noExplicitAny: Testing with string values for status enum
-            const event = new RoomStatusChangedEvent(roomId, previousStatus as any, newStatus as any);
-            expect(event.previousStatus).toBe(previousStatus);
-            expect(event.newStatus).toBe(newStatus);
-          }
+          // biome-ignore lint/suspicious/noExplicitAny: <It is necessary to cast to any for testing purposes>
+          const event = new RoomStatusChangedEvent(roomId, previousStatus as any, newStatus as any);
+          expect(event.previousStatus).toBe(previousStatus);
+          expect(event.newStatus).toBe(newStatus);
         }
       }
     });
@@ -61,7 +62,7 @@ describe("RoomStatusChangedEvent", () => {
     it("should return the correct event name", () => {
       // Given
       const roomId = givenValidRoomId();
-      const event = new RoomStatusChangedEvent(roomId, "available", "occupied");
+      const event = new RoomStatusChangedEvent(roomId, "available" as RoomStatusValue, "occupied" as RoomStatusValue);
 
       // When
       const eventName = event.eventName();
@@ -75,7 +76,7 @@ describe("RoomStatusChangedEvent", () => {
     it("should return the room id as string", () => {
       // Given
       const roomId = givenValidRoomId();
-      const event = new RoomStatusChangedEvent(roomId, "available", "occupied");
+      const event = new RoomStatusChangedEvent(roomId, RoomStatusValue.AVAILABLE, RoomStatusValue.OCCUPIED);
 
       // When
       const aggregateId = event.aggregateId();
