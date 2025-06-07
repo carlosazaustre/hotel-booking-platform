@@ -24,6 +24,7 @@ describe("DeleteRoomUseCase", () => {
     findByType: vi.fn(),
     findAll: vi.fn(),
     deleteById: vi.fn(),
+    findWithFilters: vi.fn(),
   };
 
   const mockBookingRepository: BookingRepository = {

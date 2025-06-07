@@ -12,5 +12,6 @@ export function givenMockedRoomRepository(): RoomRepository {
     findByType: vi.fn(),
     findAll: vi.fn(),
     deleteById: vi.fn(),
+    findWithFilters: vi.fn(),
   } as unknown as RoomRepository;
 }
