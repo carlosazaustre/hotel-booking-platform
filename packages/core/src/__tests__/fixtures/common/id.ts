@@ -1,4 +1,4 @@
-import { Id } from "../value-objects/id";
+import { Id } from "../../../_shared/value-objects/id";
 import { givenAnotherValidUuid, givenValidUuid } from "./primitives";
 
 /**

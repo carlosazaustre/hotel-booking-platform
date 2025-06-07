@@ -1,4 +1,4 @@
-import { givenBookingPropsWithNoRooms, givenValidBookingId, givenValidBookingProps } from "../../../_shared/fixtures";
+import { givenBookingPropsWithNoRooms, givenValidBookingId, givenValidBookingProps } from "../../../__tests__/fixtures";
 import type { BookingCreatedEvent } from "../events/booking-events";
 import { Booking } from "./booking";
 

@@ -1,7 +1,7 @@
 import { vi } from "vitest";
-import { givenInvalidUuid, givenValidUuid } from "../../../_shared/fixtures/primitives";
-import { givenOccupiedRoomStatus, givenValidRoom, givenValidRoomId } from "../../../_shared/fixtures/rooms";
-import { givenMockedRoomRepository } from "../../../_shared/mocks/room-repository.mock";
+import { givenInvalidUuid, givenValidUuid } from "../../../__tests__/fixtures/common";
+import { givenOccupiedRoomStatus, givenValidRoom, givenValidRoomId } from "../../../__tests__/fixtures/domain/rooms";
+import { givenMockedRoomRepository } from "../../../__tests__/mocks/room-repository.mock";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { GetRoomByIdUseCase } from "./get-room-by-id.usecase";

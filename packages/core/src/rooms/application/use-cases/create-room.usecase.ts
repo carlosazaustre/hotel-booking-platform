@@ -1,4 +1,3 @@
-import { vi } from "vitest";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
 import { Money, type MoneyCurrencyValue } from "../../../_shared/value-objects/money";
 import { Room } from "../../domain/entities/room";

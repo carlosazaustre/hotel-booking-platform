@@ -3,7 +3,7 @@ import {
   givenInvalidBookingStatusString,
   givenValidBookingStatusString,
   givenValidBookingStatusUpperString,
-} from "../../../_shared/fixtures";
+} from "../../../__tests__/fixtures";
 import { BookingStatus } from "./booking-status";
 
 describe("BookingStatus - Value Object", () => {

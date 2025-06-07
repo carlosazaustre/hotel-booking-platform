@@ -1,13 +1,13 @@
 import { vi } from "vitest";
-import { givenValidCreateRoomDTO } from "../../../_shared/fixtures/create-room-dto.fixtures";
+import { givenValidRoom } from "../../../__tests__/fixtures/domain/rooms";
+import { givenValidCreateRoomDTO } from "../../../__tests__/fixtures/dto";
 import {
-  expectErrorResult,
+  expectCreateRoomErrorResult,
+  expectCreateRoomRepositoryNotCalled,
   expectFindByNumberCalledWith,
-  expectRepositoryNotCalled,
   expectSaveCalledWithRoom,
   expectSaveNotCalled,
-} from "../../../_shared/fixtures/create-room.expectations";
-import { givenValidRoom } from "../../../_shared/fixtures/rooms";
+} from "../../../__tests__/fixtures/expectations";
 import type { Room } from "../../domain/entities/room";
 import { RoomCreatedEvent } from "../../domain/events/room-created.event";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
@@ -61,14 +61,14 @@ describe("CreateRoomUseCase", () => {
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectCreateRoomErrorResult(result, {
         name: "UnauthorizedRoomCreationError",
         field: "userRole",
         message: "Only administrators can create rooms",
         code: "unauthorized_room_creation",
       });
 
-      expectRepositoryNotCalled(mockRoomRepository);
+      expectCreateRoomRepositoryNotCalled(mockRoomRepository);
     });
 
     it("should return RoomNumberAlreadyExistsError when room number already exists", async () => {
@@ -81,7 +81,7 @@ describe("CreateRoomUseCase", () => {
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectCreateRoomErrorResult(result, {
         name: "RoomNumberAlreadyExistsError",
         field: "number",
         message: `Room number ${createRoomDTO.roomNumber} already exists`,
@@ -100,13 +100,13 @@ describe("CreateRoomUseCase", () => {
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectCreateRoomErrorResult(result, {
         field: "roomNumber",
         message: "Room number is required",
         code: "required",
       });
 
-      expectRepositoryNotCalled(mockRoomRepository);
+      expectCreateRoomRepositoryNotCalled(mockRoomRepository);
     });
 
     it("should return validation error for invalid room type", async () => {
@@ -117,13 +117,13 @@ describe("CreateRoomUseCase", () => {
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectCreateRoomErrorResult(result, {
         field: "roomType",
         message: "Invalid room type",
         code: "invalid_room_type",
       });
 
-      expectRepositoryNotCalled(mockRoomRepository);
+      expectCreateRoomRepositoryNotCalled(mockRoomRepository);
     });
 
     it("should return validation error for invalid capacity", async () => {
@@ -134,13 +134,13 @@ describe("CreateRoomUseCase", () => {
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectCreateRoomErrorResult(result, {
         field: "capacity",
         message: "Capacity must be at least 1",
         code: "too_low",
       });
 
-      expectRepositoryNotCalled(mockRoomRepository);
+      expectCreateRoomRepositoryNotCalled(mockRoomRepository);
     });
 
     it("should return validation error for invalid price", async () => {
@@ -151,13 +151,13 @@ describe("CreateRoomUseCase", () => {
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectCreateRoomErrorResult(result, {
         field: "amount",
         message: "Money amount must be greater than zero",
         code: "invalid_money_amount",
       });
 
-      expectRepositoryNotCalled(mockRoomRepository);
+      expectCreateRoomRepositoryNotCalled(mockRoomRepository);
     });
 
     it("should return validation error for inconsistent capacity with room type", async () => {
@@ -169,7 +169,7 @@ describe("CreateRoomUseCase", () => {
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectCreateRoomErrorResult(result, {
         field: "capacity",
         message: "Capacity 3 is inconsistent with room type single",
         code: "inconsistent_capacity",
@@ -190,7 +190,7 @@ describe("CreateRoomUseCase", () => {
       const result = await createRoomUseCase.execute(createRoomDTO);
 
       // Then
-      expectErrorResult(result, {
+      expectCreateRoomErrorResult(result, {
         name: "RoomRepositoryError",
         field: "repository",
         message: "Room repository error: Database connection failed",

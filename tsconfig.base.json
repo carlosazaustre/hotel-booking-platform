@@ -10,5 +10,5 @@
     "skipLibCheck": true
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "coverage", "build", ".next", "scripts"]
+  "exclude": ["node_modules", "dist", "coverage", "build", ".next", "scripts", "test", "tests", "__tests__", "e2e"]
 }

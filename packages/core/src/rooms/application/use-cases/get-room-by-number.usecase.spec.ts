@@ -1,7 +1,11 @@
 import { vi } from "vitest";
-import { givenInvalidRoomNumberString, givenValidRoomNumberString } from "../../../_shared/fixtures/primitives";
-import { givenOccupiedRoomStatus, givenValidRoom, givenValidRoomNumber } from "../../../_shared/fixtures/rooms";
-import { givenMockedRoomRepository } from "../../../_shared/mocks/room-repository.mock";
+import { givenInvalidRoomNumberString, givenValidRoomNumberString } from "../../../__tests__/fixtures/common";
+import {
+  givenOccupiedRoomStatus,
+  givenValidRoom,
+  givenValidRoomNumber,
+} from "../../../__tests__/fixtures/domain/rooms";
+import { givenMockedRoomRepository } from "../../../__tests__/mocks/room-repository.mock";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { GetRoomByNumberUseCase } from "./get-room-by-number.usecase";

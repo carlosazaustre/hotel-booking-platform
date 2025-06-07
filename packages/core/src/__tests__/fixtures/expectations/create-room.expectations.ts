@@ -1,7 +1,7 @@
-import type { RoomRepository } from "../../rooms/domain/repositories/room-repository";
+import type { RoomRepository } from "../../../rooms/domain/repositories/room-repository";
 
-// Test expectation helpers
-export function expectRepositoryNotCalled(mockRepository: RoomRepository) {
+// Test expectation helpers for CreateRoomUseCase
+export function expectCreateRoomRepositoryNotCalled(mockRepository: RoomRepository) {
   expect(mockRepository.findByNumber).not.toHaveBeenCalled();
   expect(mockRepository.save).not.toHaveBeenCalled();
 }
@@ -27,7 +27,7 @@ export function expectSaveCalledWithRoom(
   );
 }
 
-export function expectErrorResult(
+export function expectCreateRoomErrorResult(
   result: unknown,
   expectedError: { name?: string; field: string; message?: string; code: string },
 ) {

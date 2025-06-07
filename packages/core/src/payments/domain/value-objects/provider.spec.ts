@@ -2,7 +2,7 @@ import {
   givenInvalidPaymentProviderString,
   givenValidPaymentProviderString,
   givenValidPaymentProviderUpperString,
-} from "../../../_shared/fixtures";
+} from "../../../__tests__/fixtures";
 import { Provider } from "./provider";
 
 describe("Provider - Value Object", () => {

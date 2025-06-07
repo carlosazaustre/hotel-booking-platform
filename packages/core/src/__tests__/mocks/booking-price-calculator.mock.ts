@@ -1,7 +1,6 @@
 import { vi } from "vitest";
+import { Money, MoneyCurrencyValue } from "../../_shared/value-objects/money";
 import type { BookingPriceCalculator } from "../../bookings/domain/services/booking-price-calculator.service";
-import type { RoomId } from "../../rooms/domain/value-objects/room-id";
-import { Money, MoneyCurrencyValue } from "../value-objects/money";
 
 /**
  * Creates a mocked BookingPriceCalculator for testing purposes.

@@ -4,16 +4,16 @@ import {
   givenOccupiedRoom,
   givenValidRoomId,
   givenValidRoomPrice,
-} from "../../../_shared/fixtures/rooms";
-import { givenValidUser, givenValidUserId } from "../../../_shared/fixtures/users";
+} from "../../../__tests__/fixtures/domain/rooms";
+import { givenValidUser, givenValidUserId } from "../../../__tests__/fixtures/domain/users";
 import {
   givenMockedBookingPriceCalculator,
   givenPriceCalculatorReturns,
-} from "../../../_shared/mocks/booking-price-calculator.mock";
-import { givenMockedBookingRepository } from "../../../_shared/mocks/booking-repository.mock";
-import { givenMockedPaymentRepository } from "../../../_shared/mocks/payment-repository.mock";
-import { givenMockedRoomRepository } from "../../../_shared/mocks/room-repository.mock";
-import { givenMockedUserRepository } from "../../../_shared/mocks/user-repository.mock";
+} from "../../../__tests__/mocks/booking-price-calculator.mock";
+import { givenMockedBookingRepository } from "../../../__tests__/mocks/booking-repository.mock";
+import { givenMockedPaymentRepository } from "../../../__tests__/mocks/payment-repository.mock";
+import { givenMockedRoomRepository } from "../../../__tests__/mocks/room-repository.mock";
+import { givenMockedUserRepository } from "../../../__tests__/mocks/user-repository.mock";
 import type { ValidationError } from "../../../_shared/validation/validation-error";
 import type { PaymentRepository } from "../../../payments/domain/repositories/payment-repository";
 import type { RoomRepository } from "../../../rooms/domain/repositories/room-repository";
