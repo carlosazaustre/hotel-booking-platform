@@ -121,4 +121,30 @@ describe("Password - Value Object", () => {
     // When & Then
     expect(() => Password.fromStoredValue(invalidStoredValue)).toThrow("Invalid stored password format");
   });
+
+  it("should return protected value when accessing value property", () => {
+    // Given
+    const passwordResult = Password.create(givenValidPasswordString());
+    expect(passwordResult.isRight()).toBe(true);
+    const password = passwordResult.getOrThrow();
+
+    // When
+    const value = password.value;
+
+    // Then
+    expect(value).toBe("[PROTECTED]");
+  });
+
+  it("should return protected string when calling toString", () => {
+    // Given
+    const passwordResult = Password.create(givenValidPasswordString());
+    expect(passwordResult.isRight()).toBe(true);
+    const password = passwordResult.getOrThrow();
+
+    // When
+    const stringValue = password.toString();
+
+    // Then
+    expect(stringValue).toBe("[PROTECTED]");
+  });
 });

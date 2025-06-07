@@ -162,3 +162,17 @@ export function givenOccupiedRoom(overrides: RoomPropsOverrides = {}): Room {
   const props = givenOccupiedRoomProps(overrides);
   return Room.create(props).getOrThrow();
 }
+
+/**
+ * Room event test data builders
+ */
+
+export interface RoomEventTestData {
+  roomId: RoomId;
+  roomNumber: RoomNumber;
+}
+
+export const givenRoomEventTestData = (): RoomEventTestData => ({
+  roomId: givenValidRoomId(),
+  roomNumber: givenValidRoomNumber(),
+});

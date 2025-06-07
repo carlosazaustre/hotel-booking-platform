@@ -93,3 +93,17 @@ export function givenAdminUser(overrides: UserPropsOverrides = {}): User {
   const props = givenAdminUserProps(overrides);
   return User.create(props).getOrThrow();
 }
+
+/**
+ * User event test data builders
+ */
+
+export interface UserEventTestData {
+  userId: UserId;
+  email: Email;
+}
+
+export const givenUserEventTestData = (): UserEventTestData => ({
+  userId: givenValidUserId(),
+  email: givenValidEmail(),
+});

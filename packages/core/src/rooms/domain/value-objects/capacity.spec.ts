@@ -34,6 +34,32 @@ describe("Capacity - Value Object", () => {
     expect(error.code).toBe("not_integer");
   });
 
+  it("should return an error if capacity is null", () => {
+    // Given
+    // biome-ignore lint/suspicious/noExplicitAny: Testing null input on purpose
+    const capacity = null as any;
+    // When
+    const result = Capacity.create(capacity);
+    // Then
+    expect(result.isLeft()).toBe(true);
+    const error = result.getLeft();
+    expect(error.name).toBe("CapacityRequiredError");
+    expect(error.field).toBe("capacity");
+  });
+
+  it("should return an error if capacity is undefined", () => {
+    // Given
+    // biome-ignore lint/suspicious/noExplicitAny: Testing undefined input on purpose
+    const capacity = undefined as any;
+    // When
+    const result = Capacity.create(capacity);
+    // Then
+    expect(result.isLeft()).toBe(true);
+    const error = result.getLeft();
+    expect(error.name).toBe("CapacityRequiredError");
+    expect(error.field).toBe("capacity");
+  });
+
   it("should return an error if capacity is less than minimum", () => {
     // Given
     const capacity = givenCapacityZero();
