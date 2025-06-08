@@ -4,7 +4,7 @@ import { PaymentStatus } from "@/payments/domain/value-objects/payment-status";
 import { Provider } from "@/payments/domain/value-objects/provider";
 import type { Money } from "@/shared/value-objects/money";
 import type { UserId } from "@/users/domain/value-objects/user-id";
-import { givenValidMoney } from "../common";
+import { givenValidMoney, givenValidUuid } from "../common";
 import { givenValidBookingId } from "./bookings";
 import { givenValidUserId } from "./users";
 
@@ -40,12 +40,12 @@ export function givenValidProvider() {
 }
 
 export interface PaymentPropsOverrides {
-  id?: PaymentId;
-  bookingId?: BookingId;
-  userId?: UserId;
-  amount?: Money;
-  status?: PaymentStatus;
-  provider?: Provider;
+  id?: string;
+  bookingId?: string;
+  userId?: string;
+  amountValue?: number;
+  amountCurrency?: string;
+  provider?: string;
   providerTransactionId?: string;
   createdAt?: Date;
   completedAt?: Date;
@@ -55,16 +55,16 @@ export interface PaymentPropsOverrides {
 
 export function givenValidPaymentProps(overrides: PaymentPropsOverrides = {}) {
   return {
-    id: overrides.id || givenValidPaymentId(),
-    bookingId: overrides.bookingId || givenValidBookingId(),
-    userId: overrides.userId || givenValidUserId(),
-    amount: overrides.amount || givenValidMoney(),
-    provider: overrides.provider || givenValidProvider(),
+    id: overrides.id || givenValidUuid(),
+    bookingId: overrides.bookingId || givenValidUuid(),
+    userId: overrides.userId || givenValidUuid(),
+    amountValue: overrides.amountValue || 99.99,
+    amountCurrency: overrides.amountCurrency || "USD",
+    provider: overrides.provider || givenValidPaymentProviderString(),
     providerTransactionId: overrides.providerTransactionId || "txn_123456789",
     createdAt: overrides.createdAt || new Date(),
     completedAt: overrides.completedAt || undefined,
     failedAt: overrides.failedAt || undefined,
     refundedAt: overrides.refundedAt || undefined,
-    ...overrides,
   };
 }

@@ -28,19 +28,6 @@ import { Provider } from "../value-objects/provider";
  */
 
 export interface PaymentProps {
-  id?: PaymentId; // Optional for creation, will be generated if not provided
-  bookingId: BookingId;
-  userId: UserId;
-  provider: Provider;
-  providerTransactionId?: string;
-  amount: Money;
-  createdAt: Date;
-  completedAt?: Date;
-  failedAt?: Date;
-  refundedAt?: Date;
-}
-
-export interface PaymentPrimitiveProps {
   id?: string; // Optional for creation, will be generated if not provided
   bookingId: string;
   userId: string;
@@ -72,35 +59,6 @@ export class Payment extends AggregateRoot {
   }
 
   static create(props: PaymentProps): Either<ValidationError, Payment> {
-    if (!props.amount) {
-      return Either.left(new InvalidPaymentAmountError());
-    }
-
-    if (!props.bookingId || !props.userId || !props.provider) {
-      return Either.left(new RequiredPaymentPropertiesError());
-    }
-
-    const status = PaymentStatus.pending();
-    const paymentId = props.id || PaymentId.generate().getOrThrow();
-    const validPayment = new Payment(
-      paymentId,
-      props.bookingId,
-      props.userId,
-      props.amount,
-      status,
-      props.provider,
-      props.providerTransactionId,
-      props.createdAt,
-      props.completedAt,
-      props.failedAt,
-      props.refundedAt,
-    );
-
-    validPayment.addDomainEvent(new PaymentCreatedEvent(paymentId, props.userId, props.amount));
-    return Either.right(validPayment);
-  }
-
-  static createFromPrimitives(props: PaymentPrimitiveProps): Either<ValidationError, Payment> {
     // Create value objects from primitive data
     const paymentIdResult = props.id ? PaymentId.generate(props.id) : PaymentId.generate();
     if (paymentIdResult.isLeft()) {
@@ -136,7 +94,7 @@ export class Payment extends AggregateRoot {
     const provider = providerResult.getRight();
     const amount = amountResult.getRight();
 
-    // Apply same validation logic as original create method
+    // Apply validation logic
     if (!amount) {
       return Either.left(new InvalidPaymentAmountError());
     }

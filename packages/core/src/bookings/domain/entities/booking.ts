@@ -26,15 +26,6 @@ import { DateRange } from "../value-objects/date-range";
 export type GuestId = Id;
 
 export interface BookingProps {
-  id?: BookingId; // Optional for creation, will be generated if not provided
-  guestId: GuestId;
-  dateRange: DateRange;
-  status: BookingStatus;
-  totalPrice: Money;
-  roomIds?: RoomId[];
-}
-
-export interface BookingPrimitiveProps {
   id?: string; // Optional for creation, will be generated if not provided
   guestId: string;
   checkInDate: string; // ISO date string

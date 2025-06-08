@@ -177,7 +177,7 @@ export class CreateBookingUseCase {
     provider: string;
     amount: Money;
   }): Payment | ValidationError {
-    const paymentResult = Payment.createFromPrimitives({
+    const paymentResult = Payment.create({
       bookingId: params.bookingId,
       userId: params.userId,
       provider: params.provider,
