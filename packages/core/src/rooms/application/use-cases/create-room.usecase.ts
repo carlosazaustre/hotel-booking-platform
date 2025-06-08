@@ -31,7 +31,7 @@ export class CreateRoomUseCase {
       }
 
       // 2. Create room entity from primitives (this validates all value objects)
-      const roomResult = Room.createFromPrimitives({
+      const roomResult = Room.create({
         number: dto.roomNumber,
         type: dto.type,
         priceAmount: dto.priceAmount,

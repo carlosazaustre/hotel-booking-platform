@@ -1,5 +1,5 @@
 import { Money, MoneyCurrencyValue } from "@/shared/value-objects/money";
-import { givenValidRoomProps } from "@/test/fixtures";
+import { givenValidRoomProps, givenValidUuid, givenAnotherValidUuid } from "@/test/fixtures";
 import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
 import { RoomStatusChangedEvent } from "../events/room-status-changed.event";
 import { Capacity } from "../value-objects/capacity";
@@ -16,10 +16,11 @@ describe("Room", () => {
       // When
       const room = Room.create(props).getOrThrow();
       // Then
-      expect(room.number.equals(props.number)).toBe(true);
-      expect(room.type.equals(props.type)).toBe(true);
-      expect(room.price.equals(props.price)).toBe(true);
-      expect(room.capacity.equals(props.capacity)).toBe(true);
+      expect(room.number.value).toBe(props.number);
+      expect(room.type.value).toBe(props.type);
+      expect(room.price.amount).toBe(props.priceAmount);
+      expect(room.price.currency).toBe(props.priceCurrency);
+      expect(room.capacity.value).toBe(props.capacity);
       expect(room.status.isAvailable()).toBe(true);
     });
 
@@ -27,7 +28,7 @@ describe("Room", () => {
       // Given
       const props = {
         ...givenValidRoomProps(),
-        status: RoomStatus.occupied(),
+        status: "occupied",
       };
       // When
       const room = Room.create(props).getOrThrow();
@@ -49,8 +50,8 @@ describe("Room", () => {
           // Given
           const props = {
             ...givenValidRoomProps(),
-            type: RoomType.create(type).getOrThrow(),
-            capacity: Capacity.create(maxCapacity).getOrThrow(),
+            type: type,
+            capacity: maxCapacity,
           };
           // When
           const result = Room.create(props).getOrThrow();
@@ -62,8 +63,8 @@ describe("Room", () => {
           // Given
           const props = {
             ...givenValidRoomProps(),
-            type: RoomType.create(type).getOrThrow(),
-            capacity: Capacity.create(invalidCapacity).getOrThrow(),
+            type: type,
+            capacity: invalidCapacity,
           };
           // When
           const result = Room.create(props);
@@ -104,7 +105,7 @@ describe("Room", () => {
         // Given
         const result = Room.create({
           ...givenValidRoomProps(),
-          status: RoomStatus.occupied(),
+          status: "occupied",
         });
         const room = result.getOrThrow();
         // When
@@ -119,7 +120,7 @@ describe("Room", () => {
         // Given
         const result = Room.create({
           ...givenValidRoomProps(),
-          status: RoomStatus.maintenance(),
+          status: "maintenance",
         });
         const room = result.getOrThrow();
         // When
@@ -140,7 +141,7 @@ describe("Room", () => {
         // Given
         const result = Room.create({
           ...givenValidRoomProps(),
-          status: RoomStatus.occupied(),
+          status: "occupied",
         });
         const room = result.getOrThrow();
         // When
@@ -172,7 +173,7 @@ describe("Room", () => {
         // Given
         const result = Room.create({
           ...givenValidRoomProps(),
-          status: RoomStatus.maintenance(),
+          status: "maintenance",
         });
         const room = result.getOrThrow();
         // When
@@ -231,7 +232,7 @@ describe("Room", () => {
         // Given
         const result = Room.create({
           ...givenValidRoomProps(),
-          status: RoomStatus.maintenance(),
+          status: "maintenance",
         });
         const room = result.getOrThrow();
         // When
@@ -246,7 +247,7 @@ describe("Room", () => {
         // Given
         const result = Room.create({
           ...givenValidRoomProps(),
-          status: RoomStatus.occupied(),
+          status: "occupied",
         });
         const room = result.getOrThrow();
         // When
@@ -274,7 +275,7 @@ describe("Room", () => {
       // Given
       const result = Room.create({
         ...givenValidRoomProps(),
-        status: RoomStatus.occupied(),
+        status: "occupied",
       });
       const room = result.getOrThrow();
       // When & Then
@@ -285,7 +286,7 @@ describe("Room", () => {
       // Given
       const result = Room.create({
         ...givenValidRoomProps(),
-        status: RoomStatus.maintenance(),
+        status: "maintenance",
       });
       const room = result.getOrThrow();
       // When & Then
@@ -300,8 +301,8 @@ describe("Room", () => {
       const room1 = result1.getOrThrow();
       const result2 = Room.create({
         ...givenValidRoomProps(),
-        id: room1.id, // Same ID
-        price: Money.create({ amount: 200, currency: MoneyCurrencyValue.USD }).getOrThrow(), // Different price
+        id: room1.id.value, // Same ID
+        priceAmount: 200, // Different price
       });
       const room2 = result2.getOrThrow();
 
@@ -314,8 +315,8 @@ describe("Room", () => {
       const room1 = Room.create(givenValidRoomProps()).getOrThrow();
       const room2 = Room.create({
         ...givenValidRoomProps(),
-        id: RoomId.generate().getOrThrow(), // Different ID
-        price: Money.create({ amount: 200, currency: MoneyCurrencyValue.USD }).getOrThrow(), // Different price
+        id: givenAnotherValidUuid(), // Different ID
+        priceAmount: 200, // Different price
       }).getOrThrow();
 
       // When & Then
@@ -337,7 +338,7 @@ describe("Room", () => {
       // Given
       const room = Room.create({
         ...givenValidRoomProps(),
-        status: RoomStatus.maintenance(),
+        status: "maintenance",
       }).getOrThrow();
       // When
       const result = room.toString();
@@ -368,86 +369,6 @@ describe("Room", () => {
       // Then
       expect(firstPull).toHaveLength(1);
       expect(secondPull).toHaveLength(0);
-    });
-  });
-
-  describe("createFromPrimitives", () => {
-    it("should create a room from primitive data", () => {
-      // Given
-      const primitiveProps = {
-        number: "101A",
-        type: "double",
-        priceAmount: 99.99,
-        priceCurrency: "USD",
-        capacity: 2,
-      };
-
-      // When
-      const roomResult = Room.createFromPrimitives(primitiveProps);
-
-      // Then
-      expect(roomResult.isRight()).toBe(true);
-      const room = roomResult.getRight();
-      expect(room.number.value).toBe("101A");
-      expect(room.type.value).toBe("double");
-      expect(room.price.amount).toBe(99.99);
-      expect(room.price.currency).toBe("USD");
-      expect(room.capacity.value).toBe(2);
-      expect(room.status.isAvailable()).toBe(true);
-    });
-
-    it("should create a room with specified status from primitive data", () => {
-      // Given
-      const primitiveProps = {
-        number: "102B",
-        type: "single",
-        priceAmount: 79.99,
-        priceCurrency: "USD",
-        capacity: 1,
-        status: "occupied",
-      };
-
-      // When
-      const roomResult = Room.createFromPrimitives(primitiveProps);
-
-      // Then
-      expect(roomResult.isRight()).toBe(true);
-      const room = roomResult.getRight();
-      expect(room.status.isOccupied()).toBe(true);
-    });
-
-    it("should return validation error for invalid primitive data", () => {
-      // Given
-      const primitiveProps = {
-        number: "", // Invalid empty room number
-        type: "double",
-        priceAmount: 99.99,
-        priceCurrency: "USD",
-        capacity: 2,
-      };
-
-      // When
-      const roomResult = Room.createFromPrimitives(primitiveProps);
-
-      // Then
-      expect(roomResult.isLeft()).toBe(true);
-    });
-
-    it("should return validation error for inconsistent capacity", () => {
-      // Given
-      const primitiveProps = {
-        number: "103C",
-        type: "single", // Single room max capacity is 2
-        priceAmount: 99.99,
-        priceCurrency: "USD",
-        capacity: 5, // Invalid capacity for single room
-      };
-
-      // When
-      const roomResult = Room.createFromPrimitives(primitiveProps);
-
-      // Then
-      expect(roomResult.isLeft()).toBe(true);
     });
   });
 });

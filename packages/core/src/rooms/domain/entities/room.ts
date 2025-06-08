@@ -25,15 +25,6 @@ import { RoomType, type RoomTypeValue } from "../value-objects/room-type";
  */
 
 export interface RoomProps {
-  id?: RoomId; // Optional for creation, will be generated if not provided
-  number: RoomNumber;
-  type: RoomType;
-  price: Money;
-  capacity: Capacity;
-  status?: RoomStatus;
-}
-
-export interface RoomPrimitiveProps {
   id?: string; // Optional for creation, will be generated if not provided
   number: string;
   type: string;
@@ -65,20 +56,6 @@ export class Room extends AggregateRoot {
   }
 
   static create(props: RoomProps): Either<ValidationError, Room> {
-    // Validates that room capacity doesn't exceed the maximum allowed for its type.
-    const allowedMax = ROOM_TYPE_MAX_CAPACITY[props.type.value as RoomTypeValue];
-    if (allowedMax !== undefined && props.capacity.value > allowedMax) {
-      return Either.left(new InconsistentCapacityForTypeError(props.type.value, props.capacity.value));
-    }
-
-    const status = props.status || RoomStatus.available();
-    const roomId = props.id || RoomId.generate().getOrThrow();
-    const room = new Room(roomId, props.number, props.type, props.price, props.capacity, status);
-
-    return Either.right(room);
-  }
-
-  static createFromPrimitives(props: RoomPrimitiveProps): Either<ValidationError, Room> {
     // Create value objects from primitive data
     const roomIdResult = props.id ? RoomId.generate(props.id) : RoomId.generate();
     if (roomIdResult.isLeft()) {
