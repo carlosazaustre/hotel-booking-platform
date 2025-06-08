@@ -97,9 +97,7 @@ export class User extends AggregateRoot {
       errors.push(emailResult.getLeft());
     }
 
-    const providerIdResult = props.providerId 
-      ? ProviderId.create(props.providerId)
-      : Either.right(undefined);
+    const providerIdResult = props.providerId ? ProviderId.create(props.providerId) : Either.right(undefined);
     if (providerIdResult.isLeft()) {
       errors.push(providerIdResult.getLeft() as ValidationError);
     }

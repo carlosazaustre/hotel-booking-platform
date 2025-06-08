@@ -1,7 +1,7 @@
 import type { ValidationError } from "@/shared/validation/validation-error";
 import { Room } from "../../domain/entities/room";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
-import { RoomNumber } from "../../domain/value-objects/room-number";
+import type { RoomNumber } from "../../domain/value-objects/room-number";
 import type { CreateRoomDTO, CreateRoomResultDTO } from "../dtos/create-room.dto";
 import {
   RoomNumberAlreadyExistsError,
@@ -74,23 +74,18 @@ export class CreateRoomUseCase {
     return null;
   }
 
-
   /**
    * Checks if the room number is unique in the repository.
-   * @param roomNumber - The RoomNumber value object 
+   * @param roomNumber - The RoomNumber value object
    * @returns A RoomNumberAlreadyExistsError if duplicate, otherwise null
    */
-  private async validateRoomNumberUniqueness(
-    roomNumber: RoomNumber,
-  ): Promise<RoomNumberAlreadyExistsError | null> {
+  private async validateRoomNumberUniqueness(roomNumber: RoomNumber): Promise<RoomNumberAlreadyExistsError | null> {
     const existingRoom = await this.roomRepository.findByNumber(roomNumber);
     if (existingRoom) {
       return new RoomNumberAlreadyExistsError(roomNumber.value);
     }
     return null;
   }
-
-
 
   /**
    * Maps the Room entity to the CreateRoomResultDTO.

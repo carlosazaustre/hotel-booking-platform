@@ -111,10 +111,10 @@ describe("Payment Entity", () => {
         amountCurrency: "USD",
         createdAt: new Date(),
       };
-      
+
       // When
       const paymentResult = Payment.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(paymentResult.isRight()).toBe(true);
       const payment = paymentResult.getRight();
@@ -136,10 +136,10 @@ describe("Payment Entity", () => {
         amountCurrency: "USD",
         createdAt: new Date(),
       };
-      
+
       // When
       const paymentResult = Payment.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(paymentResult.isLeft()).toBe(true);
     });
@@ -154,10 +154,10 @@ describe("Payment Entity", () => {
         amountCurrency: "USD",
         createdAt: new Date(),
       };
-      
+
       // When
       const paymentResult = Payment.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(paymentResult.isLeft()).toBe(true);
     });
@@ -172,10 +172,10 @@ describe("Payment Entity", () => {
         amountCurrency: "USD",
         createdAt: new Date(),
       };
-      
+
       // When
       const paymentResult = Payment.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(paymentResult.isRight()).toBe(true);
       const payment = paymentResult.getRight();

@@ -97,10 +97,10 @@ describe("Booking", () => {
         totalPriceCurrency: "USD",
         roomIds: ["550e8400-e29b-41d4-a716-446655440001"],
       };
-      
+
       // When
       const bookingResult = Booking.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(bookingResult.isRight()).toBe(true);
       const booking = bookingResult.getRight();
@@ -122,10 +122,10 @@ describe("Booking", () => {
         totalPriceCurrency: "USD",
         roomIds: [], // Empty room list
       };
-      
+
       // When
       const bookingResult = Booking.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(bookingResult.isLeft()).toBe(true);
     });
@@ -141,10 +141,10 @@ describe("Booking", () => {
         totalPriceCurrency: "USD",
         roomIds: ["550e8400-e29b-41d4-a716-446655440001"],
       };
-      
+
       // When
       const bookingResult = Booking.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(bookingResult.isLeft()).toBe(true);
     });
@@ -160,10 +160,10 @@ describe("Booking", () => {
         totalPriceCurrency: "USD",
         roomIds: ["550e8400-e29b-41d4-a716-446655440001"],
       };
-      
+
       // When
       const bookingResult = Booking.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(bookingResult.isRight()).toBe(true);
       const booking = bookingResult.getRight();

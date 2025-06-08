@@ -120,12 +120,12 @@ export class Booking extends AggregateRoot {
     // Create room IDs if provided
     let roomIds: RoomId[] = [];
     if (props.roomIds && props.roomIds.length > 0) {
-      const roomIdResults = props.roomIds.map(id => RoomId.generate(id));
-      const invalidRoomIds = roomIdResults.filter(result => result.isLeft());
+      const roomIdResults = props.roomIds.map((id) => RoomId.generate(id));
+      const invalidRoomIds = roomIdResults.filter((result) => result.isLeft());
       if (invalidRoomIds.length > 0) {
         return Either.left(invalidRoomIds[0].getLeft());
       }
-      roomIds = roomIdResults.map(result => result.getRight());
+      roomIds = roomIdResults.map((result) => result.getRight());
     }
 
     // Logic rules: At least one room must be booked.
@@ -139,14 +139,7 @@ export class Booking extends AggregateRoot {
     const status = statusResult.getRight();
     const totalPrice = totalPriceResult.getRight();
 
-    const booking = new Booking(
-      bookingId,
-      guestId,
-      roomIds,
-      dateRange,
-      status,
-      totalPrice,
-    );
+    const booking = new Booking(bookingId, guestId, roomIds, dateRange, status, totalPrice);
 
     booking.addDomainEvent(new BookingCreatedEvent(booking.id, booking.guestId));
     return Either.right(booking);

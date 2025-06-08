@@ -108,9 +108,7 @@ export class Room extends AggregateRoot {
       return Either.left(priceResult.getLeft());
     }
 
-    const statusResult = props.status 
-      ? RoomStatus.create(props.status)
-      : Either.right(RoomStatus.available());
+    const statusResult = props.status ? RoomStatus.create(props.status) : Either.right(RoomStatus.available());
     if (statusResult.isLeft()) {
       return Either.left(statusResult.getLeft() as ValidationError);
     }

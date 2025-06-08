@@ -151,10 +151,10 @@ describe("User Entity", () => {
         email: "john@example.com",
         role: "guest" as const,
       };
-      
+
       // When
       const userResult = User.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(userResult.isRight()).toBe(true);
       const user = userResult.getRight();
@@ -172,10 +172,10 @@ describe("User Entity", () => {
         role: "admin" as const,
         providerId: "provider-123",
       };
-      
+
       // When
       const userResult = User.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(userResult.isRight()).toBe(true);
       const user = userResult.getRight();
@@ -190,12 +190,12 @@ describe("User Entity", () => {
       const primitiveProps = {
         name: "", // Invalid empty name
         email: "invalid-email", // Invalid email format
-        role: "invalid" as any, // Invalid role
+        role: "invalid" as "admin" | "guest", // Invalid role
       };
-      
+
       // When
       const userResult = User.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(userResult.isLeft()).toBe(true);
       const errors = userResult.getLeft();
@@ -209,10 +209,10 @@ describe("User Entity", () => {
         email: "test@example.com",
         role: "guest" as const,
       };
-      
+
       // When
       const userResult = User.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(userResult.isRight()).toBe(true);
       const user = userResult.getRight();

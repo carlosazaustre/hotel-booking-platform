@@ -381,10 +381,10 @@ describe("Room", () => {
         priceCurrency: "USD",
         capacity: 2,
       };
-      
+
       // When
       const roomResult = Room.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(roomResult.isRight()).toBe(true);
       const room = roomResult.getRight();
@@ -406,10 +406,10 @@ describe("Room", () => {
         capacity: 1,
         status: "occupied",
       };
-      
+
       // When
       const roomResult = Room.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(roomResult.isRight()).toBe(true);
       const room = roomResult.getRight();
@@ -425,10 +425,10 @@ describe("Room", () => {
         priceCurrency: "USD",
         capacity: 2,
       };
-      
+
       // When
       const roomResult = Room.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(roomResult.isLeft()).toBe(true);
     });
@@ -442,10 +442,10 @@ describe("Room", () => {
         priceCurrency: "USD",
         capacity: 5, // Invalid capacity for single room
       };
-      
+
       // When
       const roomResult = Room.createFromPrimitives(primitiveProps);
-      
+
       // Then
       expect(roomResult.isLeft()).toBe(true);
     });
