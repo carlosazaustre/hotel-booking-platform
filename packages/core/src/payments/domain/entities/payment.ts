@@ -1,9 +1,9 @@
-import type { BookingId } from "@/bookings/domain/value-objects/booking-id";
+import { BookingId } from "@/bookings/domain/value-objects/booking-id";
 import { AggregateRoot } from "@/shared/domain/aggregate-root";
 import { Either } from "@/shared/domain/either";
 import type { ValidationError } from "@/shared/validation/validation-error";
-import type { Money } from "@/shared/value-objects/money";
-import type { UserId } from "@/users/domain/value-objects/user-id";
+import { Money, type MoneyCurrencyValue } from "@/shared/value-objects/money";
+import { UserId } from "@/users/domain/value-objects/user-id";
 import { InvalidPaymentAmountError, RequiredPaymentPropertiesError } from "../errors/invalid-payment.error";
 import { PaymentCompletedEvent } from "../events/payment-completed.event";
 import { PaymentCreatedEvent } from "../events/payment-created.event";
@@ -11,7 +11,7 @@ import { PaymentFailedEvent } from "../events/payment-failed.event";
 import { PaymentRefundedEvent } from "../events/payment-refunded.event";
 import { PaymentId } from "../value-objects/payment-id";
 import { PaymentStatus } from "../value-objects/payment-status";
-import type { Provider } from "../value-objects/provider";
+import { Provider } from "../value-objects/provider";
 
 /**
  * Payment entity representing a financial transaction related to a booking.
@@ -34,6 +34,20 @@ export interface PaymentProps {
   provider: Provider;
   providerTransactionId?: string;
   amount: Money;
+  createdAt: Date;
+  completedAt?: Date;
+  failedAt?: Date;
+  refundedAt?: Date;
+}
+
+export interface PaymentPrimitiveProps {
+  id?: string; // Optional for creation, will be generated if not provided
+  bookingId: string;
+  userId: string;
+  provider: string;
+  providerTransactionId?: string;
+  amountValue: number;
+  amountCurrency: string;
   createdAt: Date;
   completedAt?: Date;
   failedAt?: Date;
@@ -83,6 +97,66 @@ export class Payment extends AggregateRoot {
     );
 
     validPayment.addDomainEvent(new PaymentCreatedEvent(paymentId, props.userId, props.amount));
+    return Either.right(validPayment);
+  }
+
+  static createFromPrimitives(props: PaymentPrimitiveProps): Either<ValidationError, Payment> {
+    // Create value objects from primitive data
+    const paymentIdResult = props.id ? PaymentId.generate(props.id) : PaymentId.generate();
+    if (paymentIdResult.isLeft()) {
+      return Either.left(paymentIdResult.getLeft());
+    }
+
+    const bookingIdResult = BookingId.generate(props.bookingId);
+    if (bookingIdResult.isLeft()) {
+      return Either.left(bookingIdResult.getLeft());
+    }
+
+    const userIdResult = UserId.generate(props.userId);
+    if (userIdResult.isLeft()) {
+      return Either.left(userIdResult.getLeft());
+    }
+
+    const providerResult = Provider.create(props.provider);
+    if (providerResult.isLeft()) {
+      return Either.left(providerResult.getLeft());
+    }
+
+    const amountResult = Money.create({
+      amount: props.amountValue,
+      currency: props.amountCurrency as MoneyCurrencyValue,
+    });
+    if (amountResult.isLeft()) {
+      return Either.left(amountResult.getLeft());
+    }
+
+    const paymentId = paymentIdResult.getRight();
+    const bookingId = bookingIdResult.getRight();
+    const userId = userIdResult.getRight();
+    const provider = providerResult.getRight();
+    const amount = amountResult.getRight();
+
+    // Apply same validation logic as original create method
+    if (!amount) {
+      return Either.left(new InvalidPaymentAmountError());
+    }
+
+    const status = PaymentStatus.pending();
+    const validPayment = new Payment(
+      paymentId,
+      bookingId,
+      userId,
+      amount,
+      status,
+      provider,
+      props.providerTransactionId,
+      props.createdAt,
+      props.completedAt,
+      props.failedAt,
+      props.refundedAt,
+    );
+
+    validPayment.addDomainEvent(new PaymentCreatedEvent(paymentId, userId, amount));
     return Either.right(validPayment);
   }
 

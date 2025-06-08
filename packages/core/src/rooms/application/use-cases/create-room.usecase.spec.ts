@@ -165,7 +165,6 @@ describe("CreateRoomUseCase", () => {
     it("should return validation error for inconsistent capacity with room type", async () => {
       // Given
       const createRoomDTO = givenValidCreateRoomDTO({ capacity: 3 }); // Too high for single room (max 2)
-      vi.mocked(mockRoomRepository.findByNumber).mockResolvedValue(undefined);
 
       // When
       const result = await createRoomUseCase.execute(createRoomDTO);
@@ -177,8 +176,8 @@ describe("CreateRoomUseCase", () => {
         code: "inconsistent_capacity",
       });
 
-      expectFindByNumberCalledWith(mockRoomRepository, "101");
-      expectSaveNotCalled(mockRoomRepository);
+      // Repository should not be called since validation fails before uniqueness check
+      expectCreateRoomRepositoryNotCalled(mockRoomRepository);
     });
 
     it("should return RoomRepositoryError when repository throws error", async () => {

@@ -1,16 +1,16 @@
 import { AggregateRoot } from "@/shared/domain/aggregate-root";
 import { Either } from "@/shared/domain/either";
 import type { ValidationError } from "@/shared/validation/validation-error";
-import type { Money } from "@/shared/value-objects/money";
+import { Money, type MoneyCurrencyValue } from "@/shared/value-objects/money";
 import { InconsistentCapacityForTypeError } from "../errors/invalid-room.error";
 import { RoomCreatedEvent } from "../events/room-created.event";
 import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
 import { RoomStatusChangedEvent } from "../events/room-status-changed.event";
-import type { Capacity } from "../value-objects/capacity";
+import { Capacity } from "../value-objects/capacity";
 import { RoomId } from "../value-objects/room-id";
-import type { RoomNumber } from "../value-objects/room-number";
+import { RoomNumber } from "../value-objects/room-number";
 import { RoomStatus, RoomStatusValue } from "../value-objects/room-status";
-import type { RoomType, RoomTypeValue } from "../value-objects/room-type";
+import { RoomType, type RoomTypeValue } from "../value-objects/room-type";
 
 /**
  * Room entity representing a hotel room.
@@ -31,6 +31,16 @@ export interface RoomProps {
   price: Money;
   capacity: Capacity;
   status?: RoomStatus;
+}
+
+export interface RoomPrimitiveProps {
+  id?: string; // Optional for creation, will be generated if not provided
+  number: string;
+  type: string;
+  priceAmount: number;
+  priceCurrency: string;
+  capacity: number;
+  status?: string;
 }
 
 const ROOM_TYPE_MAX_CAPACITY: Record<RoomTypeValue, number> = {
@@ -65,6 +75,58 @@ export class Room extends AggregateRoot {
     const roomId = props.id || RoomId.generate().getOrThrow();
     const room = new Room(roomId, props.number, props.type, props.price, props.capacity, status);
 
+    return Either.right(room);
+  }
+
+  static createFromPrimitives(props: RoomPrimitiveProps): Either<ValidationError, Room> {
+    // Create value objects from primitive data
+    const roomIdResult = props.id ? RoomId.generate(props.id) : RoomId.generate();
+    if (roomIdResult.isLeft()) {
+      return Either.left(roomIdResult.getLeft());
+    }
+
+    const roomNumberResult = RoomNumber.create(props.number);
+    if (roomNumberResult.isLeft()) {
+      return Either.left(roomNumberResult.getLeft());
+    }
+
+    const roomTypeResult = RoomType.create(props.type);
+    if (roomTypeResult.isLeft()) {
+      return Either.left(roomTypeResult.getLeft());
+    }
+
+    const capacityResult = Capacity.create(props.capacity);
+    if (capacityResult.isLeft()) {
+      return Either.left(capacityResult.getLeft());
+    }
+
+    const priceResult = Money.create({
+      amount: props.priceAmount,
+      currency: props.priceCurrency as MoneyCurrencyValue,
+    });
+    if (priceResult.isLeft()) {
+      return Either.left(priceResult.getLeft());
+    }
+
+    const statusResult = props.status ? RoomStatus.create(props.status) : Either.right(RoomStatus.available());
+    if (statusResult.isLeft()) {
+      return Either.left(statusResult.getLeft() as ValidationError);
+    }
+
+    // Validate that room capacity doesn't exceed the maximum allowed for its type
+    const roomType = roomTypeResult.getRight();
+    const capacity = capacityResult.getRight();
+    const allowedMax = ROOM_TYPE_MAX_CAPACITY[roomType.value as RoomTypeValue];
+    if (allowedMax !== undefined && capacity.value > allowedMax) {
+      return Either.left(new InconsistentCapacityForTypeError(roomType.value, capacity.value));
+    }
+
+    const roomId = roomIdResult.getRight();
+    const roomNumber = roomNumberResult.getRight();
+    const price = priceResult.getRight();
+    const status = statusResult.getRight();
+
+    const room = new Room(roomId, roomNumber, roomType, price, capacity, status);
     return Either.right(room);
   }
 

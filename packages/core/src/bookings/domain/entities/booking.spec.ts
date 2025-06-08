@@ -84,4 +84,92 @@ describe("Booking", () => {
       expect(events[0].eventName()).toBe("booking.created");
     });
   });
+
+  describe("createFromPrimitives", () => {
+    it("should create a booking from primitive data", () => {
+      // Given
+      const primitiveProps = {
+        guestId: "550e8400-e29b-41d4-a716-446655440000",
+        checkInDate: "2024-06-01T00:00:00.000Z",
+        checkOutDate: "2024-06-05T00:00:00.000Z",
+        status: "confirmed",
+        totalPriceAmount: 199.99,
+        totalPriceCurrency: "USD",
+        roomIds: ["550e8400-e29b-41d4-a716-446655440001"],
+      };
+
+      // When
+      const bookingResult = Booking.createFromPrimitives(primitiveProps);
+
+      // Then
+      expect(bookingResult.isRight()).toBe(true);
+      const booking = bookingResult.getRight();
+      expect(booking.guestId.value).toBe("550e8400-e29b-41d4-a716-446655440000");
+      expect(booking.status.value).toBe("confirmed");
+      expect(booking.totalPrice.amount).toBe(199.99);
+      expect(booking.totalPrice.currency).toBe("USD");
+      expect(booking.roomIds).toHaveLength(1);
+    });
+
+    it("should return validation error for empty room list", () => {
+      // Given
+      const primitiveProps = {
+        guestId: "550e8400-e29b-41d4-a716-446655440000",
+        checkInDate: "2024-06-01T00:00:00.000Z",
+        checkOutDate: "2024-06-05T00:00:00.000Z",
+        status: "confirmed",
+        totalPriceAmount: 199.99,
+        totalPriceCurrency: "USD",
+        roomIds: [], // Empty room list
+      };
+
+      // When
+      const bookingResult = Booking.createFromPrimitives(primitiveProps);
+
+      // Then
+      expect(bookingResult.isLeft()).toBe(true);
+    });
+
+    it("should return validation error for invalid date range", () => {
+      // Given
+      const primitiveProps = {
+        guestId: "550e8400-e29b-41d4-a716-446655440000",
+        checkInDate: "2024-06-05T00:00:00.000Z", // Check-in after check-out
+        checkOutDate: "2024-06-01T00:00:00.000Z",
+        status: "confirmed",
+        totalPriceAmount: 199.99,
+        totalPriceCurrency: "USD",
+        roomIds: ["550e8400-e29b-41d4-a716-446655440001"],
+      };
+
+      // When
+      const bookingResult = Booking.createFromPrimitives(primitiveProps);
+
+      // Then
+      expect(bookingResult.isLeft()).toBe(true);
+    });
+
+    it("should emit BookingCreatedEvent when created from primitives", () => {
+      // Given
+      const primitiveProps = {
+        guestId: "550e8400-e29b-41d4-a716-446655440000",
+        checkInDate: "2024-06-01T00:00:00.000Z",
+        checkOutDate: "2024-06-05T00:00:00.000Z",
+        status: "confirmed",
+        totalPriceAmount: 199.99,
+        totalPriceCurrency: "USD",
+        roomIds: ["550e8400-e29b-41d4-a716-446655440001"],
+      };
+
+      // When
+      const bookingResult = Booking.createFromPrimitives(primitiveProps);
+
+      // Then
+      expect(bookingResult.isRight()).toBe(true);
+      const booking = bookingResult.getRight();
+      const events = booking.pullDomainEvents();
+      expect(events).toHaveLength(1);
+      expect(events[0].eventName()).toBe("booking.created");
+    });
+  });
 });

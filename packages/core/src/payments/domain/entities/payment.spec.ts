@@ -1,4 +1,5 @@
 import { givenValidPaymentId, givenValidPaymentProps } from "@/test/fixtures";
+import { PaymentCreatedEvent } from "../events/payment-created.event";
 import { Payment } from "./payment";
 
 describe("Payment Entity", () => {
@@ -97,5 +98,90 @@ describe("Payment Entity", () => {
 
     // When & Then
     expect(payment1.equals(payment2)).toBe(false);
+  });
+
+  describe("createFromPrimitives", () => {
+    it("should create a payment from primitive data", () => {
+      // Given
+      const primitiveProps = {
+        bookingId: "550e8400-e29b-41d4-a716-446655440000",
+        userId: "550e8400-e29b-41d4-a716-446655440001",
+        provider: "stripe",
+        amountValue: 199.99,
+        amountCurrency: "USD",
+        createdAt: new Date(),
+      };
+
+      // When
+      const paymentResult = Payment.createFromPrimitives(primitiveProps);
+
+      // Then
+      expect(paymentResult.isRight()).toBe(true);
+      const payment = paymentResult.getRight();
+      expect(payment.bookingId.value).toBe("550e8400-e29b-41d4-a716-446655440000");
+      expect(payment.userId.value).toBe("550e8400-e29b-41d4-a716-446655440001");
+      expect(payment.provider.value).toBe("stripe");
+      expect(payment.amount.amount).toBe(199.99);
+      expect(payment.amount.currency).toBe("USD");
+      expect(payment.status.value).toBe("pending");
+    });
+
+    it("should return validation error for invalid booking ID", () => {
+      // Given
+      const primitiveProps = {
+        bookingId: "invalid-id",
+        userId: "550e8400-e29b-41d4-a716-446655440001",
+        provider: "stripe",
+        amountValue: 199.99,
+        amountCurrency: "USD",
+        createdAt: new Date(),
+      };
+
+      // When
+      const paymentResult = Payment.createFromPrimitives(primitiveProps);
+
+      // Then
+      expect(paymentResult.isLeft()).toBe(true);
+    });
+
+    it("should return validation error for invalid amount", () => {
+      // Given
+      const primitiveProps = {
+        bookingId: "550e8400-e29b-41d4-a716-446655440000",
+        userId: "550e8400-e29b-41d4-a716-446655440001",
+        provider: "stripe",
+        amountValue: -199.99, // Invalid negative amount
+        amountCurrency: "USD",
+        createdAt: new Date(),
+      };
+
+      // When
+      const paymentResult = Payment.createFromPrimitives(primitiveProps);
+
+      // Then
+      expect(paymentResult.isLeft()).toBe(true);
+    });
+
+    it("should emit PaymentCreatedEvent when created from primitives", () => {
+      // Given
+      const primitiveProps = {
+        bookingId: "550e8400-e29b-41d4-a716-446655440000",
+        userId: "550e8400-e29b-41d4-a716-446655440001",
+        provider: "stripe",
+        amountValue: 199.99,
+        amountCurrency: "USD",
+        createdAt: new Date(),
+      };
+
+      // When
+      const paymentResult = Payment.createFromPrimitives(primitiveProps);
+
+      // Then
+      expect(paymentResult.isRight()).toBe(true);
+      const payment = paymentResult.getRight();
+      const events = payment.pullDomainEvents();
+      expect(events).toHaveLength(1);
+      expect(events[0]).toBeInstanceOf(PaymentCreatedEvent);
+    });
   });
 });
