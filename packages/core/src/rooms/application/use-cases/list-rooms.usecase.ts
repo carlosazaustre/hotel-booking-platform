@@ -1,3 +1,4 @@
+import { Criteria } from "@/shared/criteria/Criteria";
 import type { ValidationError } from "@/shared/validation/validation-error";
 import { ValidationError as ValidationErrorClass } from "@/shared/validation/validation-error";
 import type {
@@ -18,6 +19,28 @@ import { mapRoomFromDomainToResultDTO } from "../mappers/room.mappers";
 const DEFAULT_PAGE = 1;
 const DEFAULT_PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 100;
+
+/**
+ * Search rooms using the Criteria pattern.
+ * This function demonstrates the new criteria-based approach for filtering and searching rooms.
+ */
+export const searchRooms = async (
+  // biome-ignore lint/suspicious/noExplicitAny: Required by specification to accept any filter type
+  filters: Record<string, any>,
+  roomRepository: RoomRepository,
+  sortBy?: string,
+  sortDirection?: string,
+  offset?: number,
+  limit?: number,
+) => {
+  const criteria = new Criteria({
+    filters,
+    order: sortBy ? { field: sortBy, direction: sortDirection } : undefined,
+    pagination: { offset, limit },
+  });
+
+  return await roomRepository.matching(criteria);
+};
 
 /**
  * Use case for listing rooms with filtering, pagination, and sorting capabilities.

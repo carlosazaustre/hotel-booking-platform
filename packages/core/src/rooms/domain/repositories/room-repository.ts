@@ -1,3 +1,4 @@
+import type { Criteria } from "@/shared/criteria/Criteria";
 import type { Room } from "../entities/room";
 import type { RoomId } from "../value-objects/room-id";
 import type { RoomNumber } from "../value-objects/room-number";
@@ -105,4 +106,11 @@ export interface RoomRepository {
     pagination?: RoomPaginationOptions,
     sort?: RoomSortOptions,
   ): Promise<RoomSearchResult>;
+
+  /**
+   * Find rooms matching the specified criteria.
+   * @param criteria Criteria object containing filters, order, and pagination
+   * @returns Array of rooms matching the criteria
+   */
+  matching(criteria: Criteria): Promise<Room[]>;
 }
