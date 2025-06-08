@@ -63,9 +63,9 @@ export class RegisterUserUseCase {
     // 4. Create user profile (with provider ID but without password)
     const userOrError = User.create({
       name: dto.name,
-      email,
+      email: email.value,
       role: dto.role,
-      providerId,
+      providerId: providerId?.value,
     });
     if (userOrError.isLeft()) {
       const errors = userOrError.getLeft();

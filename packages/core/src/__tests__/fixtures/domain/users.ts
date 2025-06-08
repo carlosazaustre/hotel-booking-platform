@@ -36,17 +36,17 @@ export function givenAnotherEmail(email?: string): Email {
  */
 
 export interface UserPropsOverrides {
-  id?: UserId;
+  id?: string;
   name?: string;
-  email?: Email;
+  email?: string;
   role?: UserRole;
 }
 
 export function givenValidUserProps(overrides: UserPropsOverrides = {}) {
   return {
-    id: overrides.id || givenValidUserId(),
+    id: overrides.id || givenValidUuid(),
     name: overrides.name !== undefined ? overrides.name : "Test User",
-    email: overrides.email || givenValidEmail(),
+    email: overrides.email || givenValidEmailString(),
     role: overrides.role || ("guest" as UserRole),
   };
 }

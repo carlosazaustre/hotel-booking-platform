@@ -19,8 +19,7 @@ describe("GetUserByEmailUseCase", () => {
   it("should return a user by email", async () => {
     // Given
     const email = givenValidEmailString();
-    const emailVO = givenValidEmail(email);
-    const userProps = givenValidUserProps({ email: emailVO });
+    const userProps = givenValidUserProps({ email: email });
     const user = User.create(userProps).getOrThrow();
     vi.mocked(userRepository.findByEmail).mockResolvedValueOnce(user);
 
@@ -28,7 +27,7 @@ describe("GetUserByEmailUseCase", () => {
     const result = await useCase.execute(email);
 
     // Then
-    expect(userRepository.findByEmail).toHaveBeenCalledWith(emailVO);
+    expect(userRepository.findByEmail).toHaveBeenCalledWith(givenValidEmail(email));
     expect(result).toEqual(user);
   });
 

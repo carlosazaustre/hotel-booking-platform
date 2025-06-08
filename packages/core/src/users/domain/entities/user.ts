@@ -27,14 +27,6 @@ import { UserId } from "../value-objects/user-id";
 export type UserRole = "guest" | "admin";
 
 export interface UserProps {
-  id?: UserId; // Optional for creation, will be generated if not provided
-  providerId?: ProviderId; // Optional - external auth provider's user ID
-  name: string;
-  email: Email;
-  role: UserRole;
-}
-
-export interface UserPrimitiveProps {
   id?: string; // Optional for creation, will be generated if not provided
   providerId?: string; // Optional - external auth provider's user ID
   name: string;
@@ -54,28 +46,6 @@ export class User extends AggregateRoot {
   }
 
   static create(props: UserProps): Either<ValidationError[], User> {
-    const errors: ValidationError[] = [];
-
-    if (!props.name || props.name.trim() === "") {
-      errors.push(new InvalidUserNameError());
-    }
-
-    if (!["guest", "admin"].includes(props.role)) {
-      errors.push(new InvalidUserRoleError());
-    }
-
-    if (errors.length > 0) {
-      return Either.left(errors);
-    }
-
-    const userId = props.id || UserId.generate().getOrThrow();
-    const user = new User(userId, props.name, props.email, props.role, props.providerId);
-
-    user.addDomainEvent(new UserRegisteredDomainEvent(user.id, user.email, user.role));
-    return Either.right(user);
-  }
-
-  static createFromPrimitives(props: UserPrimitiveProps): Either<ValidationError[], User> {
     const errors: ValidationError[] = [];
 
     if (!props.name || props.name.trim() === "") {
