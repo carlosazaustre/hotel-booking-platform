@@ -142,4 +142,83 @@ describe("User Entity", () => {
       `User(${user.id.toString()}, ${user.name}, ${user.email.toString()}, ${user.role})`,
     );
   });
+
+  describe("createFromPrimitives", () => {
+    it("should create a user from primitive data", () => {
+      // Given
+      const primitiveProps = {
+        name: "John Doe",
+        email: "john@example.com",
+        role: "guest" as const,
+      };
+      
+      // When
+      const userResult = User.createFromPrimitives(primitiveProps);
+      
+      // Then
+      expect(userResult.isRight()).toBe(true);
+      const user = userResult.getRight();
+      expect(user.name).toBe("John Doe");
+      expect(user.email.value).toBe("john@example.com");
+      expect(user.role).toBe("guest");
+      expect(user.providerId).toBeUndefined();
+    });
+
+    it("should create a user with provider ID from primitive data", () => {
+      // Given
+      const primitiveProps = {
+        name: "Jane Doe",
+        email: "jane@example.com",
+        role: "admin" as const,
+        providerId: "provider-123",
+      };
+      
+      // When
+      const userResult = User.createFromPrimitives(primitiveProps);
+      
+      // Then
+      expect(userResult.isRight()).toBe(true);
+      const user = userResult.getRight();
+      expect(user.name).toBe("Jane Doe");
+      expect(user.email.value).toBe("jane@example.com");
+      expect(user.role).toBe("admin");
+      expect(user.providerId?.value).toBe("provider-123");
+    });
+
+    it("should return validation errors for invalid primitive data", () => {
+      // Given
+      const primitiveProps = {
+        name: "", // Invalid empty name
+        email: "invalid-email", // Invalid email format
+        role: "invalid" as any, // Invalid role
+      };
+      
+      // When
+      const userResult = User.createFromPrimitives(primitiveProps);
+      
+      // Then
+      expect(userResult.isLeft()).toBe(true);
+      const errors = userResult.getLeft();
+      expect(errors.length).toBeGreaterThan(0);
+    });
+
+    it("should emit UserRegisteredDomainEvent when created from primitives", () => {
+      // Given
+      const primitiveProps = {
+        name: "Test User",
+        email: "test@example.com",
+        role: "guest" as const,
+      };
+      
+      // When
+      const userResult = User.createFromPrimitives(primitiveProps);
+      
+      // Then
+      expect(userResult.isRight()).toBe(true);
+      const user = userResult.getRight();
+      const events = user.pullDomainEvents();
+      expect(events).toHaveLength(1);
+      expect(events[0]).toBeInstanceOf(UserRegisteredDomainEvent);
+    });
+  });
 });

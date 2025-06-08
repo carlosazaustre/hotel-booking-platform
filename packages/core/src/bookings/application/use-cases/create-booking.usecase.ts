@@ -98,21 +98,22 @@ export class CreateBookingUseCase {
       // 4. Calculate total price using domain service
       const totalPrice = await this.bookingPriceCalculator.calculateTotalPrice(roomIds);
 
-      // 5. Create booking with pending status
+      // 5. Create booking with pending status using primitives
       const booking = this.createPendingBooking({
-        guestId: userId,
-        roomIds,
-        dateRange,
+        guestId: dto.guestId, // use primitive string
+        roomIds: dto.roomIds, // use primitive strings
+        checkInDate: dto.checkInDate,
+        checkOutDate: dto.checkOutDate,
         totalPrice,
       });
 
       if (booking instanceof Error) return booking;
 
-      // 6. Create associated payment
+      // 6. Create associated payment using primitives
       const payment = this.createPendingPayment({
-        bookingId: booking.id,
-        userId,
-        provider,
+        bookingId: booking.id.value, // use primitive string
+        userId: dto.guestId, // use primitive string
+        provider: dto.paymentProvider, // use primitive string
         amount: totalPrice,
       });
 
@@ -139,27 +140,25 @@ export class CreateBookingUseCase {
   }
 
   /**
-   * Creates a Booking entity with pending status.
-   * @param params - guestId, roomIds, dateRange, totalPrice
+   * Creates a Booking entity with pending status from primitive data.
+   * @param params - guestId string, roomIds strings, dateRange, totalPrice
    * @returns Booking or ValidationError
    */
   private createPendingBooking(params: {
-    guestId: UserId;
-    roomIds: RoomId[];
-    dateRange: DateRange;
+    guestId: string;
+    roomIds: string[];
+    checkInDate: string;
+    checkOutDate: string;
     totalPrice: Money;
   }): Booking | ValidationError {
-    const bookingStatusResult = BookingStatus.create("pending");
-
-    if (bookingStatusResult.isLeft()) return bookingStatusResult.getLeft();
-    const bookingStatus = bookingStatusResult.getRight();
-
-    const bookingResult = Booking.create({
+    const bookingResult = Booking.createFromPrimitives({
       guestId: params.guestId,
       roomIds: params.roomIds,
-      dateRange: params.dateRange,
-      status: bookingStatus,
-      totalPrice: params.totalPrice,
+      checkInDate: params.checkInDate,
+      checkOutDate: params.checkOutDate,
+      status: "pending",
+      totalPriceAmount: params.totalPrice.amount,
+      totalPriceCurrency: params.totalPrice.currency,
     });
 
     if (bookingResult.isLeft()) return bookingResult.getLeft();
@@ -168,21 +167,22 @@ export class CreateBookingUseCase {
   }
 
   /**
-   * Creates a Payment entity associated with the booking, with pending status.
-   * @param params - bookingId, userId, provider, amount
+   * Creates a Payment entity associated with the booking, with pending status from primitives.
+   * @param params - bookingId string, userId string, provider string, amount
    * @returns Payment or ValidationError
    */
   private createPendingPayment(params: {
-    bookingId: BookingId;
-    userId: UserId;
-    provider: Provider;
+    bookingId: string;
+    userId: string;
+    provider: string;
     amount: Money;
   }): Payment | ValidationError {
-    const paymentResult = Payment.create({
+    const paymentResult = Payment.createFromPrimitives({
       bookingId: params.bookingId,
       userId: params.userId,
       provider: params.provider,
-      amount: params.amount,
+      amountValue: params.amount.amount,
+      amountCurrency: params.amount.currency,
       createdAt: new Date(),
     });
 

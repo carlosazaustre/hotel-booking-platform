@@ -1,15 +1,15 @@
-import type { RoomId } from "@/rooms/domain/value-objects/room-id";
+import { RoomId } from "@/rooms/domain/value-objects/room-id";
 import { AggregateRoot } from "@/shared/domain/aggregate-root";
 import { Either } from "@/shared/domain/either";
 import type { ValidationError } from "@/shared/validation/validation-error";
-import type { Id } from "@/shared/value-objects/id";
-import { Money } from "@/shared/value-objects/money";
+import { Id } from "@/shared/value-objects/id";
+import { Money, type MoneyCurrencyValue } from "@/shared/value-objects/money";
 import { BookingRoomNotFoundError, InvalidBookingRoomError } from "../errors/invalid-booking-room.error";
 import { BookingEmptyRooms, BookingPriceError } from "../errors/invalid-booking.error";
 import { BookingCreatedEvent, BookingRoomAddedEvent, BookingRoomRemovedEvent } from "../events/booking-events";
 import { BookingId } from "../value-objects/booking-id";
-import type { BookingStatus } from "../value-objects/booking-status";
-import type { DateRange } from "../value-objects/date-range";
+import { BookingStatus } from "../value-objects/booking-status";
+import { DateRange } from "../value-objects/date-range";
 
 /**`
  * Booking entity representing a reservation made by a guest.
@@ -32,6 +32,17 @@ export interface BookingProps {
   status: BookingStatus;
   totalPrice: Money;
   roomIds?: RoomId[];
+}
+
+export interface BookingPrimitiveProps {
+  id?: string; // Optional for creation, will be generated if not provided
+  guestId: string;
+  checkInDate: string; // ISO date string
+  checkOutDate: string; // ISO date string
+  status: string;
+  totalPriceAmount: number;
+  totalPriceCurrency: string;
+  roomIds?: string[];
 }
 
 export class Booking extends AggregateRoot {
@@ -70,6 +81,71 @@ export class Booking extends AggregateRoot {
       props.dateRange,
       props.status,
       props.totalPrice,
+    );
+
+    booking.addDomainEvent(new BookingCreatedEvent(booking.id, booking.guestId));
+    return Either.right(booking);
+  }
+
+  static createFromPrimitives(props: BookingPrimitiveProps): Either<ValidationError, Booking> {
+    // Create value objects from primitive data
+    const bookingIdResult = props.id ? BookingId.generate(props.id) : BookingId.generate();
+    if (bookingIdResult.isLeft()) {
+      return Either.left(bookingIdResult.getLeft());
+    }
+
+    const guestIdResult = Id.create({ type: "user", id: props.guestId });
+    if (guestIdResult.isLeft()) {
+      return Either.left(guestIdResult.getLeft());
+    }
+
+    const dateRangeResult = DateRange.create(new Date(props.checkInDate), new Date(props.checkOutDate));
+    if (dateRangeResult.isLeft()) {
+      return Either.left(dateRangeResult.getLeft());
+    }
+
+    const statusResult = BookingStatus.create(props.status);
+    if (statusResult.isLeft()) {
+      return Either.left(statusResult.getLeft());
+    }
+
+    const totalPriceResult = Money.create({
+      amount: props.totalPriceAmount,
+      currency: props.totalPriceCurrency as MoneyCurrencyValue,
+    });
+    if (totalPriceResult.isLeft()) {
+      return Either.left(totalPriceResult.getLeft());
+    }
+
+    // Create room IDs if provided
+    let roomIds: RoomId[] = [];
+    if (props.roomIds && props.roomIds.length > 0) {
+      const roomIdResults = props.roomIds.map(id => RoomId.generate(id));
+      const invalidRoomIds = roomIdResults.filter(result => result.isLeft());
+      if (invalidRoomIds.length > 0) {
+        return Either.left(invalidRoomIds[0].getLeft());
+      }
+      roomIds = roomIdResults.map(result => result.getRight());
+    }
+
+    // Logic rules: At least one room must be booked.
+    if (roomIds.length === 0) {
+      return Either.left(new BookingEmptyRooms());
+    }
+
+    const bookingId = bookingIdResult.getRight();
+    const guestId = guestIdResult.getRight();
+    const dateRange = dateRangeResult.getRight();
+    const status = statusResult.getRight();
+    const totalPrice = totalPriceResult.getRight();
+
+    const booking = new Booking(
+      bookingId,
+      guestId,
+      roomIds,
+      dateRange,
+      status,
+      totalPrice,
     );
 
     booking.addDomainEvent(new BookingCreatedEvent(booking.id, booking.guestId));
