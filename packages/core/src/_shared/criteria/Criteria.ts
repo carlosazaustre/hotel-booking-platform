@@ -1,4 +1,4 @@
-type OrderDirection = "asc" | "desc";
+export type OrderDirection = "asc" | "desc";
 
 export class Criteria {
   // biome-ignore lint/suspicious/noExplicitAny: Required by specification to accept any filter type
