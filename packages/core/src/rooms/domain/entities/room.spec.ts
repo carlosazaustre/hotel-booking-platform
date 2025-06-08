@@ -370,4 +370,84 @@ describe("Room", () => {
       expect(secondPull).toHaveLength(0);
     });
   });
+
+  describe("createFromPrimitives", () => {
+    it("should create a room from primitive data", () => {
+      // Given
+      const primitiveProps = {
+        number: "101A",
+        type: "double",
+        priceAmount: 99.99,
+        priceCurrency: "USD",
+        capacity: 2,
+      };
+      
+      // When
+      const roomResult = Room.createFromPrimitives(primitiveProps);
+      
+      // Then
+      expect(roomResult.isRight()).toBe(true);
+      const room = roomResult.getRight();
+      expect(room.number.value).toBe("101A");
+      expect(room.type.value).toBe("double");
+      expect(room.price.amount).toBe(99.99);
+      expect(room.price.currency).toBe("USD");
+      expect(room.capacity.value).toBe(2);
+      expect(room.status.isAvailable()).toBe(true);
+    });
+
+    it("should create a room with specified status from primitive data", () => {
+      // Given
+      const primitiveProps = {
+        number: "102B",
+        type: "single",
+        priceAmount: 79.99,
+        priceCurrency: "USD",
+        capacity: 1,
+        status: "occupied",
+      };
+      
+      // When
+      const roomResult = Room.createFromPrimitives(primitiveProps);
+      
+      // Then
+      expect(roomResult.isRight()).toBe(true);
+      const room = roomResult.getRight();
+      expect(room.status.isOccupied()).toBe(true);
+    });
+
+    it("should return validation error for invalid primitive data", () => {
+      // Given
+      const primitiveProps = {
+        number: "", // Invalid empty room number
+        type: "double",
+        priceAmount: 99.99,
+        priceCurrency: "USD",
+        capacity: 2,
+      };
+      
+      // When
+      const roomResult = Room.createFromPrimitives(primitiveProps);
+      
+      // Then
+      expect(roomResult.isLeft()).toBe(true);
+    });
+
+    it("should return validation error for inconsistent capacity", () => {
+      // Given
+      const primitiveProps = {
+        number: "103C",
+        type: "single", // Single room max capacity is 2
+        priceAmount: 99.99,
+        priceCurrency: "USD",
+        capacity: 5, // Invalid capacity for single room
+      };
+      
+      // When
+      const roomResult = Room.createFromPrimitives(primitiveProps);
+      
+      // Then
+      expect(roomResult.isLeft()).toBe(true);
+    });
+  });
 });
