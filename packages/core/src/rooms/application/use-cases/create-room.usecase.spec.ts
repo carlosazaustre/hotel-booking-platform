@@ -22,6 +22,7 @@ describe("CreateRoomUseCase", () => {
     findAll: vi.fn(),
     deleteById: vi.fn(),
     findWithFilters: vi.fn(),
+    matching: vi.fn(),
   };
 
   const createRoomUseCase = new CreateRoomUseCase(mockRoomRepository);

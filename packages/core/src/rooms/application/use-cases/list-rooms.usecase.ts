@@ -36,137 +36,129 @@ export class ListRoomsUseCase {
    */
   async execute(dto: ListRoomsDTO = {}): Promise<RoomListResponseDTO | ValidationError> {
     try {
-      // 1. Validate and normalize pagination parameters
-      const pagination = this.normalizePaginationOptions(dto);
-
-      // 2. Validate and build filter criteria
-      const filterResult = this.buildFilterCriteria(dto);
-      if (filterResult instanceof Error) {
-        return filterResult;
+      // Validate input and create parameters for repository
+      const validationError = this.validateInput(dto);
+      if (validationError) {
+        return validationError;
       }
 
-      // 3. Validate and build sort options
-      const sortOptions = this.buildSortOptions(dto);
+      const criteria = this.buildCriteria(dto);
+      const pagination = this.buildPagination(dto);
+      const sort = this.buildSort(dto);
 
-      // 4. Fetch rooms from repository
-      const searchResult = await this.roomRepository.findWithFilters(filterResult, pagination, sortOptions);
+      // Fetch rooms from repository
+      const searchResult = await this.roomRepository.findWithFilters(criteria, pagination, sort);
 
-      // 5. Build response with pagination metadata
+      // Build and return response
       return this.buildResponse(searchResult, pagination);
     } catch (error) {
-      // Handle any unexpected repository errors
       const errorMessage = error instanceof Error ? error.message : "Unknown repository error";
       return new RoomRepositoryError(errorMessage);
     }
   }
 
   /**
-   * Normalizes and validates pagination options.
+   * Validates the input DTO including domain objects.
    */
-  private normalizePaginationOptions(dto: ListRoomsDTO): RoomPaginationOptions {
-    const page = Math.max(dto.page || DEFAULT_PAGE, 1);
-    let size = dto.size || DEFAULT_PAGE_SIZE;
-
-    // Ensure page size is within acceptable bounds
-    size = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
-
-    return { page, size };
-  }
-
-  /**
-   * Validates and builds filter criteria from DTO.
-   */
-  private buildFilterCriteria(dto: ListRoomsDTO): RoomFilterCriteria | ValidationError {
-    const criteria: RoomFilterCriteria = {};
-
-    // Validate and set room type filter
+  private validateInput(dto: ListRoomsDTO): ValidationError | null {
+    // Validate room type
     if (dto.type) {
       const roomTypeResult = RoomType.create(dto.type);
       if (roomTypeResult.isLeft()) {
         return roomTypeResult.getLeft();
       }
-      criteria.type = roomTypeResult.getRight();
     }
 
-    // Validate and set room status filter
+    // Validate room status
     if (dto.status) {
       const roomStatusResult = RoomStatus.create(dto.status);
       if (roomStatusResult.isLeft()) {
         return roomStatusResult.getLeft();
       }
-      criteria.status = roomStatusResult.getRight();
     }
 
     // Validate price range
-    if (dto.minPrice !== undefined) {
-      if (typeof dto.minPrice !== "number" || dto.minPrice < 0) {
-        return new ValidationErrorClass({
-          field: "minPrice",
-          message: "Minimum price must be a non-negative number",
-          code: "invalid_min_price",
-        });
-      }
-      criteria.minPrice = dto.minPrice;
+    if (dto.minPrice !== undefined && (typeof dto.minPrice !== "number" || dto.minPrice < 0)) {
+      return new ValidationErrorClass({
+        field: "minPrice",
+        message: "Minimum price must be a non-negative number",
+        code: "invalid_min_price",
+      });
     }
 
-    if (dto.maxPrice !== undefined) {
-      if (typeof dto.maxPrice !== "number" || dto.maxPrice < 0) {
-        return new ValidationErrorClass({
-          field: "maxPrice",
-          message: "Maximum price must be a non-negative number",
-          code: "invalid_max_price",
-        });
-      }
-      criteria.maxPrice = dto.maxPrice;
+    if (dto.maxPrice !== undefined && (typeof dto.maxPrice !== "number" || dto.maxPrice < 0)) {
+      return new ValidationErrorClass({
+        field: "maxPrice",
+        message: "Maximum price must be a non-negative number",
+        code: "invalid_max_price",
+      });
     }
 
-    // Validate price range consistency
-    if (criteria.minPrice !== undefined && criteria.maxPrice !== undefined) {
-      if (criteria.minPrice > criteria.maxPrice) {
-        return new ValidationErrorClass({
-          field: "priceRange",
-          message: "Minimum price cannot be greater than maximum price",
-          code: "invalid_price_range",
-        });
+    if (dto.minPrice !== undefined && dto.maxPrice !== undefined && dto.minPrice > dto.maxPrice) {
+      return new ValidationErrorClass({
+        field: "priceRange",
+        message: "Minimum price cannot be greater than maximum price",
+        code: "invalid_price_range",
+      });
+    }
+
+    if (dto.minCapacity !== undefined && (!Number.isInteger(dto.minCapacity) || dto.minCapacity < 1)) {
+      return new ValidationErrorClass({
+        field: "minCapacity",
+        message: "Minimum capacity must be a positive integer",
+        code: "invalid_min_capacity",
+      });
+    }
+
+    return null;
+  }
+
+  /**
+   * Builds filter criteria from DTO (assumes validation has passed).
+   */
+  private buildCriteria(dto: ListRoomsDTO): RoomFilterCriteria {
+    const criteria: RoomFilterCriteria = {};
+
+    if (dto.type) {
+      const roomTypeResult = RoomType.create(dto.type);
+      if (roomTypeResult.isRight()) {
+        criteria.type = roomTypeResult.getRight();
       }
     }
 
-    // Validate minimum capacity
-    if (dto.minCapacity !== undefined) {
-      if (!Number.isInteger(dto.minCapacity) || dto.minCapacity < 1) {
-        return new ValidationErrorClass({
-          field: "minCapacity",
-          message: "Minimum capacity must be a positive integer",
-          code: "invalid_min_capacity",
-        });
+    if (dto.status) {
+      const roomStatusResult = RoomStatus.create(dto.status);
+      if (roomStatusResult.isRight()) {
+        criteria.status = roomStatusResult.getRight();
       }
-      criteria.minCapacity = dto.minCapacity;
     }
+
+    if (dto.minPrice !== undefined) criteria.minPrice = dto.minPrice;
+    if (dto.maxPrice !== undefined) criteria.maxPrice = dto.maxPrice;
+    if (dto.minCapacity !== undefined) criteria.minCapacity = dto.minCapacity;
 
     return criteria;
   }
 
   /**
+   * Builds pagination options from DTO.
+   */
+  private buildPagination(dto: ListRoomsDTO): RoomPaginationOptions {
+    const page = Math.max(dto.page || DEFAULT_PAGE, 1);
+    const size = Math.min(Math.max(dto.size || DEFAULT_PAGE_SIZE, 1), MAX_PAGE_SIZE);
+    return { page, size };
+  }
+
+  /**
    * Builds sort options from DTO.
    */
-  private buildSortOptions(dto: ListRoomsDTO): RoomSortOptions | undefined {
-    if (!dto.sortBy) {
+  private buildSort(dto: ListRoomsDTO): RoomSortOptions | undefined {
+    if (!dto.sortBy || !["price", "type", "number"].includes(dto.sortBy)) {
       return undefined;
     }
 
-    const validSortFields: Array<"price" | "type" | "number"> = ["price", "type", "number"];
-    const validDirections: Array<"asc" | "desc"> = ["asc", "desc"];
-
-    if (!validSortFields.includes(dto.sortBy)) {
-      return undefined;
-    }
-
-    const direction = dto.sortDirection && validDirections.includes(dto.sortDirection) ? dto.sortDirection : "asc";
-
-    return {
-      field: dto.sortBy,
-      direction,
-    };
+    const direction = dto.sortDirection === "desc" ? "desc" : "asc";
+    return { field: dto.sortBy, direction };
   }
 
   /**
