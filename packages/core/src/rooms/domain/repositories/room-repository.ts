@@ -1,3 +1,5 @@
+import type { Criteria } from "../../../_shared/domain/criteria";
+import type { PaginatedRoomsResult } from "../criteria/room-criteria";
 import type { Room } from "../entities/room";
 import type { RoomId } from "../value-objects/room-id";
 import type { RoomNumber } from "../value-objects/room-number";
@@ -38,6 +40,13 @@ export interface RoomRepository {
    * @returns An array of all rooms.
    */
   findAll(type?: RoomType): Promise<Room[]>;
+
+  /**
+   * Find rooms matching the specified criteria.
+   * @param criteria Search criteria with filters, sorting, and pagination
+   * @returns Paginated results with rooms and metadata
+   */
+  matching(criteria: Criteria): Promise<PaginatedRoomsResult>;
 
   /**
    * Delete (soft/hard) a room by its ID.
