@@ -5,7 +5,8 @@ import { givenValidRoom, givenValidRoomId } from "@/test/fixtures/domain/rooms";
 import { givenMockedRoomRepository } from "@/test/mocks/room-repository.mock";
 import { vi } from "vitest";
 import type { Room } from "../../domain/entities/room";
-import type { PaginatedRoomsResult, RoomRepository } from "../../domain/repositories/room-repository";
+import type { RoomRepository } from "../../domain/repositories/room-repository";
+import type { PaginatedRoomsResult } from "../../domain/criteria/room-criteria";
 import { Capacity } from "../../domain/value-objects/capacity";
 import { RoomNumber } from "../../domain/value-objects/room-number";
 import { RoomStatus } from "../../domain/value-objects/room-status";
@@ -59,7 +60,7 @@ describe("ListRoomsUseCase", () => {
     page = 1,
     limit = 10,
   ): PaginatedRoomsResult => ({
-    rooms,
+    items: rooms,
     total,
     page,
     limit,
@@ -73,7 +74,7 @@ describe("ListRoomsUseCase", () => {
       const room2 = createTestRoom({ number: "102", type: "double" });
       const mockResult = createMockPaginatedResult([room1, room2]);
 
-      vi.mocked(roomRepository.findWithFilters).mockResolvedValue(mockResult);
+      vi.mocked(roomRepository.matching).mockResolvedValue(mockResult);
       const dto: ListRoomsDTO = {};
 
       // When
@@ -88,7 +89,7 @@ describe("ListRoomsUseCase", () => {
       expect(response.pagination.total).toBe(2);
       expect(response.pagination.totalPages).toBe(1);
 
-      expect(roomRepository.findWithFilters).toHaveBeenCalledWith(
+      expect(roomRepository.matching).toHaveBeenCalledWith(
         undefined,
         { field: "number", direction: "asc" },
         { page: 1, limit: 10 },
@@ -102,7 +103,7 @@ describe("ListRoomsUseCase", () => {
       const room = createTestRoom({ type: "suite" });
       const mockResult = createMockPaginatedResult([room]);
 
-      vi.mocked(roomRepository.findWithFilters).mockResolvedValue(mockResult);
+      vi.mocked(roomRepository.matching).mockResolvedValue(mockResult);
       const dto: ListRoomsDTO = { type: "suite" };
 
       // When
@@ -110,7 +111,7 @@ describe("ListRoomsUseCase", () => {
 
       // Then
       expect(result).not.toBeInstanceOf(ValidationError);
-      expect(roomRepository.findWithFilters).toHaveBeenCalledWith(
+      expect(roomRepository.matching).toHaveBeenCalledWith(
         expect.objectContaining({
           type: expect.any(RoomType),
         }),
@@ -139,7 +140,7 @@ describe("ListRoomsUseCase", () => {
       const room = createTestRoom({ status: "occupied" });
       const mockResult = createMockPaginatedResult([room]);
 
-      vi.mocked(roomRepository.findWithFilters).mockResolvedValue(mockResult);
+      vi.mocked(roomRepository.matching).mockResolvedValue(mockResult);
       const dto: ListRoomsDTO = { status: "occupied" };
 
       // When
@@ -147,7 +148,7 @@ describe("ListRoomsUseCase", () => {
 
       // Then
       expect(result).not.toBeInstanceOf(ValidationError);
-      expect(roomRepository.findWithFilters).toHaveBeenCalledWith(
+      expect(roomRepository.matching).toHaveBeenCalledWith(
         expect.objectContaining({
           status: expect.any(RoomStatus),
         }),
@@ -176,7 +177,7 @@ describe("ListRoomsUseCase", () => {
       const room = createTestRoom({ price: 150 });
       const mockResult = createMockPaginatedResult([room]);
 
-      vi.mocked(roomRepository.findWithFilters).mockResolvedValue(mockResult);
+      vi.mocked(roomRepository.matching).mockResolvedValue(mockResult);
       const dto: ListRoomsDTO = { minPrice: 100, maxPrice: 200 };
 
       // When
@@ -184,7 +185,7 @@ describe("ListRoomsUseCase", () => {
 
       // Then
       expect(result).not.toBeInstanceOf(ValidationError);
-      expect(roomRepository.findWithFilters).toHaveBeenCalledWith(
+      expect(roomRepository.matching).toHaveBeenCalledWith(
         expect.objectContaining({
           minPrice: 100,
           maxPrice: 200,
@@ -240,7 +241,7 @@ describe("ListRoomsUseCase", () => {
       const room = createTestRoom({ capacity: 4 });
       const mockResult = createMockPaginatedResult([room]);
 
-      vi.mocked(roomRepository.findWithFilters).mockResolvedValue(mockResult);
+      vi.mocked(roomRepository.matching).mockResolvedValue(mockResult);
       const dto: ListRoomsDTO = { minCapacity: 3 };
 
       // When
@@ -248,7 +249,7 @@ describe("ListRoomsUseCase", () => {
 
       // Then
       expect(result).not.toBeInstanceOf(ValidationError);
-      expect(roomRepository.findWithFilters).toHaveBeenCalledWith(
+      expect(roomRepository.matching).toHaveBeenCalledWith(
         expect.objectContaining({
           minCapacity: 3,
         }),
@@ -277,7 +278,7 @@ describe("ListRoomsUseCase", () => {
       const room = createTestRoom();
       const mockResult = createMockPaginatedResult([room]);
 
-      vi.mocked(roomRepository.findWithFilters).mockResolvedValue(mockResult);
+      vi.mocked(roomRepository.matching).mockResolvedValue(mockResult);
       const dto: ListRoomsDTO = { sortBy: "price", sortDirection: "asc" };
 
       // When
@@ -285,7 +286,7 @@ describe("ListRoomsUseCase", () => {
 
       // Then
       expect(result).not.toBeInstanceOf(ValidationError);
-      expect(roomRepository.findWithFilters).toHaveBeenCalledWith(
+      expect(roomRepository.matching).toHaveBeenCalledWith(
         undefined,
         { field: "price", direction: "asc" },
         expect.any(Object),
@@ -297,7 +298,7 @@ describe("ListRoomsUseCase", () => {
       const room = createTestRoom();
       const mockResult = createMockPaginatedResult([room]);
 
-      vi.mocked(roomRepository.findWithFilters).mockResolvedValue(mockResult);
+      vi.mocked(roomRepository.matching).mockResolvedValue(mockResult);
       const dto: ListRoomsDTO = { sortBy: "type", sortDirection: "desc" };
 
       // When
@@ -305,7 +306,7 @@ describe("ListRoomsUseCase", () => {
 
       // Then
       expect(result).not.toBeInstanceOf(ValidationError);
-      expect(roomRepository.findWithFilters).toHaveBeenCalledWith(
+      expect(roomRepository.matching).toHaveBeenCalledWith(
         undefined,
         { field: "type", direction: "desc" },
         expect.any(Object),
@@ -345,7 +346,7 @@ describe("ListRoomsUseCase", () => {
       const room = createTestRoom();
       const mockResult = createMockPaginatedResult([room], 25, 2, 5);
 
-      vi.mocked(roomRepository.findWithFilters).mockResolvedValue(mockResult);
+      vi.mocked(roomRepository.matching).mockResolvedValue(mockResult);
       const dto: ListRoomsDTO = { page: 2, limit: 5 };
 
       // When
@@ -359,7 +360,7 @@ describe("ListRoomsUseCase", () => {
       expect(response.pagination.total).toBe(25);
       expect(response.pagination.totalPages).toBe(5);
 
-      expect(roomRepository.findWithFilters).toHaveBeenCalledWith(undefined, expect.any(Object), { page: 2, limit: 5 });
+      expect(roomRepository.matching).toHaveBeenCalledWith(undefined, expect.any(Object), { page: 2, limit: 5 });
     });
 
     it("should return validation error for invalid page", async () => {
@@ -405,7 +406,7 @@ describe("ListRoomsUseCase", () => {
   describe("when repository throws error", () => {
     it("should handle repository errors gracefully", async () => {
       // Given
-      vi.mocked(roomRepository.findWithFilters).mockRejectedValue(new Error("Database connection failed"));
+      vi.mocked(roomRepository.matching).mockRejectedValue(new Error("Database connection failed"));
       const dto: ListRoomsDTO = {};
 
       // When
@@ -430,7 +431,7 @@ describe("ListRoomsUseCase", () => {
       });
       const mockResult = createMockPaginatedResult([room]);
 
-      vi.mocked(roomRepository.findWithFilters).mockResolvedValue(mockResult);
+      vi.mocked(roomRepository.matching).mockResolvedValue(mockResult);
       const dto: ListRoomsDTO = {
         type: "suite",
         status: "available",
@@ -448,7 +449,7 @@ describe("ListRoomsUseCase", () => {
 
       // Then
       expect(result).not.toBeInstanceOf(ValidationError);
-      expect(roomRepository.findWithFilters).toHaveBeenCalledWith(
+      expect(roomRepository.matching).toHaveBeenCalledWith(
         expect.objectContaining({
           type: expect.any(RoomType),
           status: expect.any(RoomStatus),

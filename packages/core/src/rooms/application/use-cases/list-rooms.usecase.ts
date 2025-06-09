@@ -1,10 +1,7 @@
 import { ValidationError } from "@/shared/validation/validation-error";
-import type {
-  RoomFilters,
-  RoomPagination,
-  RoomRepository,
-  RoomSorting,
-} from "../../domain/repositories/room-repository";
+import type { RoomRepository } from "../../domain/repositories/room-repository";
+import { RoomCriteria } from "../../domain/criteria/room-criteria";
+import { Criteria } from "../../../_shared/domain/criteria";
 import { RoomStatus } from "../../domain/value-objects/room-status";
 import { RoomType } from "../../domain/value-objects/room-type";
 import type { ListRoomsDTO } from "../dtos/list-rooms.dto";
@@ -30,39 +27,31 @@ export class ListRoomsUseCase {
 
   /**
    * Executes the use case to list rooms with filters and pagination.
-   * Validates input parameters, applies filters, and returns paginated results.
+   * Validates input parameters, builds criteria, and returns paginated results.
    * @param dto - Data transfer object containing filter and pagination parameters
    * @returns The paginated room results or a ValidationError on failure
    */
   async execute(dto: ListRoomsDTO): Promise<RoomListResponseDTO | ValidationError> {
     try {
-      // 1. Validate and normalize pagination parameters
-      const paginationResult = this.validateAndNormalizePagination(dto);
-      if (paginationResult instanceof ValidationError) {
-        return paginationResult;
+      // 1. Validate input parameters
+      const validationResult = this.validateInputParameters(dto);
+      if (validationResult instanceof ValidationError) {
+        return validationResult;
       }
-      const pagination = paginationResult;
 
-      // 2. Validate and convert filters
-      const filtersResult = this.validateAndConvertFilters(dto);
-      if (filtersResult instanceof ValidationError) {
-        return filtersResult;
+      // 2. Build criteria from validated DTO
+      const criteriaResult = this.buildCriteriaFromDTO(dto);
+      if (criteriaResult instanceof ValidationError) {
+        return criteriaResult;
       }
-      const filters = filtersResult;
+      const criteria = criteriaResult;
 
-      // 3. Validate and normalize sorting
-      const sortingResult = this.validateAndNormalizeSorting(dto);
-      if (sortingResult instanceof ValidationError) {
-        return sortingResult;
-      }
-      const sorting = sortingResult;
+      // 3. Fetch rooms from repository using criteria
+      const result = await this.roomRepository.matching(criteria);
 
-      // 4. Fetch rooms from repository
-      const result = await this.roomRepository.findWithFilters(filters, sorting, pagination);
-
-      // 5. Map rooms to DTOs and return response
+      // 4. Map rooms to DTOs and return response
       return {
-        rooms: result.rooms.map((room) => mapRoomFromDomainToResultDTO(room)),
+        rooms: result.items.map((room) => mapRoomFromDomainToResultDTO(room)),
         pagination: {
           page: result.page,
           limit: result.limit,
@@ -76,11 +65,12 @@ export class ListRoomsUseCase {
   }
 
   /**
-   * Validates and normalizes pagination parameters.
-   * @param dto - The input DTO containing pagination parameters
-   * @returns Normalized pagination parameters or a ValidationError
+   * Validates all input parameters in the DTO.
+   * @param dto - The input DTO containing all parameters
+   * @returns ValidationError if any parameter is invalid, null otherwise
    */
-  private validateAndNormalizePagination(dto: ListRoomsDTO): RoomPagination | ValidationError {
+  private validateInputParameters(dto: ListRoomsDTO): ValidationError | null {
+    // Validate pagination parameters
     const page = dto.page ?? ListRoomsUseCase.DEFAULT_PAGE;
     const limit = dto.limit ?? ListRoomsUseCase.DEFAULT_LIMIT;
 
@@ -98,92 +88,43 @@ export class ListRoomsUseCase {
       });
     }
 
-    return { page, limit };
-  }
-
-  /**
-   * Validates and converts string-based filters to domain value objects.
-   * @param dto - The input DTO containing filter parameters
-   * @returns Converted filters or a ValidationError
-   */
-  private validateAndConvertFilters(dto: ListRoomsDTO): RoomFilters | ValidationError | undefined {
-    const filters: RoomFilters = {};
-
-    // Validate room type filter
-    if (dto.type) {
-      const roomTypeResult = RoomType.create(dto.type);
-      if (roomTypeResult.isLeft()) {
-        return roomTypeResult.getLeft();
-      }
-      filters.type = roomTypeResult.getRight();
-    }
-
-    // Validate room status filter
-    if (dto.status) {
-      const roomStatusResult = RoomStatus.create(dto.status);
-      if (roomStatusResult.isLeft()) {
-        return roomStatusResult.getLeft();
-      }
-      filters.status = roomStatusResult.getRight();
-    }
-
     // Validate price range filters
-    if (dto.minPrice !== undefined) {
-      if (typeof dto.minPrice !== "number" || dto.minPrice < 0) {
-        return new ValidationError({
-          field: "minPrice",
-          message: "Minimum price must be a non-negative number",
-        });
-      }
-      filters.minPrice = dto.minPrice;
+    if (dto.minPrice !== undefined && (typeof dto.minPrice !== "number" || dto.minPrice < 0)) {
+      return new ValidationError({
+        field: "minPrice",
+        message: "Minimum price must be a non-negative number",
+      });
     }
 
-    if (dto.maxPrice !== undefined) {
-      if (typeof dto.maxPrice !== "number" || dto.maxPrice < 0) {
-        return new ValidationError({
-          field: "maxPrice",
-          message: "Maximum price must be a non-negative number",
-        });
-      }
-      filters.maxPrice = dto.maxPrice;
+    if (dto.maxPrice !== undefined && (typeof dto.maxPrice !== "number" || dto.maxPrice < 0)) {
+      return new ValidationError({
+        field: "maxPrice",
+        message: "Maximum price must be a non-negative number",
+      });
     }
 
     // Validate price range consistency
-    if (filters.minPrice !== undefined && filters.maxPrice !== undefined) {
-      if (filters.minPrice > filters.maxPrice) {
-        return new ValidationError({
-          field: "priceRange",
-          message: "Minimum price cannot be greater than maximum price",
-        });
-      }
+    if (dto.minPrice !== undefined && dto.maxPrice !== undefined && dto.minPrice > dto.maxPrice) {
+      return new ValidationError({
+        field: "priceRange",
+        message: "Minimum price cannot be greater than maximum price",
+      });
     }
 
     // Validate capacity filter
-    if (dto.minCapacity !== undefined) {
-      if (!Number.isInteger(dto.minCapacity) || dto.minCapacity < 1) {
-        return new ValidationError({
-          field: "minCapacity",
-          message: "Minimum capacity must be a positive integer",
-        });
-      }
-      filters.minCapacity = dto.minCapacity;
+    if (dto.minCapacity !== undefined && (!Number.isInteger(dto.minCapacity) || dto.minCapacity < 1)) {
+      return new ValidationError({
+        field: "minCapacity",
+        message: "Minimum capacity must be a positive integer",
+      });
     }
 
-    // Return undefined if no filters were set
-    return Object.keys(filters).length > 0 ? filters : undefined;
-  }
-
-  /**
-   * Validates and normalizes sorting parameters.
-   * @param dto - The input DTO containing sorting parameters
-   * @returns Normalized sorting parameters or a ValidationError
-   */
-  private validateAndNormalizeSorting(dto: ListRoomsDTO): RoomSorting | ValidationError {
-    const field = dto.sortBy ?? ListRoomsUseCase.DEFAULT_SORT_BY;
-    const direction = dto.sortDirection ?? ListRoomsUseCase.DEFAULT_SORT_DIRECTION;
+    // Validate sorting parameters
+    const sortBy = dto.sortBy ?? ListRoomsUseCase.DEFAULT_SORT_BY;
+    const sortDirection = dto.sortDirection ?? ListRoomsUseCase.DEFAULT_SORT_DIRECTION;
 
     const allowedFields = ["price", "type", "number"];
-    if (!allowedFields.includes(field)) {
+    if (!allowedFields.includes(sortBy)) {
       return new ValidationError({
         field: "sortBy",
         message: `Sort field must be one of: ${allowedFields.join(", ")}`,
@@ -191,17 +132,75 @@ export class ListRoomsUseCase {
     }
 
     const allowedDirections = ["asc", "desc"];
-    if (!allowedDirections.includes(direction)) {
+    if (!allowedDirections.includes(sortDirection)) {
       return new ValidationError({
         field: "sortDirection",
         message: `Sort direction must be one of: ${allowedDirections.join(", ")}`,
       });
     }
 
-    return {
-      field: field as "price" | "type" | "number",
-      direction: direction as "asc" | "desc",
-    };
+    return null;
+  }
+
+  /**
+   * Builds criteria from the validated DTO parameters.
+   * @param dto - The input DTO containing filter and pagination parameters
+   * @returns Built Criteria or ValidationError if conversion fails
+   */
+  private buildCriteriaFromDTO(dto: ListRoomsDTO): Criteria | ValidationError {
+    let criteria = RoomCriteria.empty();
+
+    // Add filters
+    if (dto.type) {
+      const roomTypeResult = RoomType.create(dto.type);
+      if (roomTypeResult.isLeft()) {
+        return roomTypeResult.getLeft();
+      }
+      criteria = criteria.withType(roomTypeResult.getRight());
+    }
+
+    if (dto.status) {
+      const roomStatusResult = RoomStatus.create(dto.status);
+      if (roomStatusResult.isLeft()) {
+        return roomStatusResult.getLeft();
+      }
+      criteria = criteria.withStatus(roomStatusResult.getRight());
+    }
+
+    if (dto.minPrice !== undefined) {
+      criteria = criteria.withMinPrice(dto.minPrice);
+    }
+
+    if (dto.maxPrice !== undefined) {
+      criteria = criteria.withMaxPrice(dto.maxPrice);
+    }
+
+    if (dto.minCapacity !== undefined) {
+      criteria = criteria.withMinCapacity(dto.minCapacity);
+    }
+
+    // Add sorting
+    const sortBy = dto.sortBy ?? ListRoomsUseCase.DEFAULT_SORT_BY;
+    const sortDirection = dto.sortDirection ?? ListRoomsUseCase.DEFAULT_SORT_DIRECTION;
+
+    switch (sortBy) {
+      case "price":
+        criteria = criteria.sortByPrice(sortDirection as "asc" | "desc");
+        break;
+      case "type":
+        criteria = criteria.sortByType(sortDirection as "asc" | "desc");
+        break;
+      case "number":
+        criteria = criteria.sortByNumber(sortDirection as "asc" | "desc");
+        break;
+    }
+
+    // Add pagination
+    const page = dto.page ?? ListRoomsUseCase.DEFAULT_PAGE;
+    const limit = dto.limit ?? ListRoomsUseCase.DEFAULT_LIMIT;
+    criteria = criteria.paginate(page, limit);
+
+    return criteria.getCriteria();
   }
 
   /**
