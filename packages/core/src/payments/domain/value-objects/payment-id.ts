@@ -1,6 +1,6 @@
 import { Either } from "@/shared/domain/either";
+import { Id } from "@/shared/domain/value-objects/id";
 import type { ValidationError } from "@/shared/validation/validation-error";
-import { Id } from "@/shared/value-objects/id";
 
 /**
  * Represents a unique identifier for a payment.

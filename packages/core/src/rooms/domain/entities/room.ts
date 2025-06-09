@@ -1,7 +1,7 @@
 import { AggregateRoot } from "@/shared/domain/aggregate-root";
 import { Either } from "@/shared/domain/either";
+import type { Money } from "@/shared/domain/value-objects/money";
 import type { ValidationError } from "@/shared/validation/validation-error";
-import type { Money } from "@/shared/value-objects/money";
 import { InconsistentCapacityForTypeError } from "../errors/invalid-room.error";
 import { RoomCreatedEvent } from "../events/room-created.event";
 import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";

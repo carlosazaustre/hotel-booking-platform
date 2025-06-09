@@ -1,9 +1,9 @@
 import type { RoomId } from "@/rooms/domain/value-objects/room-id";
 import { AggregateRoot } from "@/shared/domain/aggregate-root";
 import { Either } from "@/shared/domain/either";
+import type { Id } from "@/shared/domain/value-objects/id";
+import { Money } from "@/shared/domain/value-objects/money";
 import type { ValidationError } from "@/shared/validation/validation-error";
-import type { Id } from "@/shared/value-objects/id";
-import { Money } from "@/shared/value-objects/money";
 import { BookingRoomNotFoundError, InvalidBookingRoomError } from "../errors/invalid-booking-room.error";
 import { BookingEmptyRooms, BookingPriceError } from "../errors/invalid-booking.error";
 import { BookingCreatedEvent, BookingRoomAddedEvent, BookingRoomRemovedEvent } from "../events/booking-events";

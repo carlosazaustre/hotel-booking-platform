@@ -1,4 +1,4 @@
-import { Money, MoneyCurrencyValue } from "@/shared/value-objects/money";
+import { Money, MoneyCurrencyValue } from "@/shared/domain/value-objects/money";
 import { givenValidRoomProps } from "@/test/fixtures";
 import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
 import { RoomStatusChangedEvent } from "../events/room-status-changed.event";

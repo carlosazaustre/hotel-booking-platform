@@ -1,13 +1,10 @@
-import { describe, expect, it } from "vitest";
-
 import { AuthToken } from "@/auth/domain/value-objects/auth-token";
 import { Booking } from "@/bookings/domain/entities/booking";
 import { Payment } from "@/payments/domain/entities/payment";
 import { Room } from "@/rooms/domain/entities/room";
 import { Either } from "@/shared/domain/either";
-// Test imports with aliases
+import { Id } from "@/shared/domain/value-objects/id";
 import { ValidationError } from "@/shared/validation/validation-error";
-import { Id } from "@/shared/value-objects/id";
 import { givenValidUserId } from "@/test/fixtures";
 import { User } from "@/users/domain/entities/user";
 

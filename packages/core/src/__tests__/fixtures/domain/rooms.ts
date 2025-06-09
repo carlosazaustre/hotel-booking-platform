@@ -5,7 +5,7 @@ import { RoomId } from "@/rooms/domain/value-objects/room-id";
 import { RoomNumber } from "@/rooms/domain/value-objects/room-number";
 import { RoomStatus } from "@/rooms/domain/value-objects/room-status";
 import { RoomType } from "@/rooms/domain/value-objects/room-type";
-import { Money, MoneyCurrencyValue } from "@/shared/value-objects/money";
+import { Money, MoneyCurrencyValue } from "@/shared/domain/value-objects/money";
 import {
   givenAnotherValidUuid,
   givenValidCapacityNumber,

@@ -1,4 +1,4 @@
-import { Id } from "@/shared/value-objects/id";
+import { Id } from "@/shared/domain/value-objects/id";
 import { describe, expect, it } from "vitest";
 import { givenAnotherId, givenNewId, givenValidId } from "./id";
 

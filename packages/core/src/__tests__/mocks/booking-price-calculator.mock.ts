@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { Money, MoneyCurrencyValue } from "../../_shared/value-objects/money";
+import { Money, MoneyCurrencyValue } from "../../_shared/domain/value-objects/money";
 import type { BookingPriceCalculator } from "../../bookings/domain/services/booking-price-calculator.service";
 
 /**

@@ -1,6 +1,6 @@
 import type { RoomRepository } from "@/rooms/domain/repositories/room-repository";
 import type { RoomId } from "@/rooms/domain/value-objects/room-id";
-import { Money, type MoneyCurrencyValue } from "@/shared/value-objects/money";
+import { Money, type MoneyCurrencyValue } from "@/shared/domain/value-objects/money";
 
 /**
  * Interface for booking price calculation services.

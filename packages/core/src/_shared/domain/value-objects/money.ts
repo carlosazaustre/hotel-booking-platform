@@ -1,7 +1,7 @@
-import { Either } from "../domain/either";
-import { ValueObject } from "../domain/value-object";
-import { InvalidCurrencyError, InvalidMoneyAmountError } from "../errors/invalid-money.error";
-import type { ValidationError } from "../validation/validation-error";
+import { InvalidCurrencyError, InvalidMoneyAmountError } from "../../errors/invalid-money.error";
+import type { ValidationError } from "../../validation/validation-error";
+import { Either } from "../either";
+import { ValueObject } from "../value-object";
 
 /**
  * Enum representing supported currency values.

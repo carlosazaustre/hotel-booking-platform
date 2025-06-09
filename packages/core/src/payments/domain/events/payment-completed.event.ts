@@ -1,5 +1,5 @@
 import type { DomainEvent } from "@/shared/domain/domain-event";
-import type { Money } from "@/shared/value-objects/money";
+import type { Money } from "@/shared/domain/value-objects/money";
 import type { UserId } from "@/users/domain/value-objects/user-id";
 import type { PaymentId } from "../value-objects/payment-id";
 

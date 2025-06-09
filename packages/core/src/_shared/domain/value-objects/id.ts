@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { Either } from "../domain/either";
-import { ValueObject } from "../domain/value-object";
-import { InvalidIdTypeError } from "../errors/invalid-id-type.error";
-import { InvalidIdError } from "../errors/invalid-id.error";
-import type { ValidationError } from "../validation/validation-error";
+import { InvalidIdTypeError } from "../../errors/invalid-id-type.error";
+import { InvalidIdError } from "../../errors/invalid-id.error";
+import type { ValidationError } from "../../validation/validation-error";
+import { Either } from "../either";
+import { ValueObject } from "../value-object";
 
 /**
  * Type definition for allowed ID types in the system.
