@@ -33,9 +33,7 @@ describe("Criteria", () => {
 
   describe("create()", () => {
     it("should create criteria with all parameters", () => {
-      const filters: Filter[] = [
-        { field: "status", operator: "equals", value: "active" },
-      ];
+      const filters: Filter[] = [{ field: "status", operator: "equals", value: "active" }];
       const order: Order = { field: "name", direction: "asc" };
       const pagination: Pagination = { page: 1, limit: 10 };
 
@@ -60,8 +58,7 @@ describe("Criteria", () => {
 
   describe("addFilter()", () => {
     it("should add filter to criteria", () => {
-      const criteria = Criteria.empty()
-        .addFilter("name", "equals", "test");
+      const criteria = Criteria.empty().addFilter("name", "equals", "test");
 
       expect(criteria.hasFilters()).toBe(true);
       expect(criteria.getFilters()).toHaveLength(1);
@@ -73,9 +70,7 @@ describe("Criteria", () => {
     });
 
     it("should add multiple filters", () => {
-      const criteria = Criteria.empty()
-        .addFilter("name", "equals", "test")
-        .addFilter("age", "greater_than", 18);
+      const criteria = Criteria.empty().addFilter("name", "equals", "test").addFilter("age", "greater_than", 18);
 
       expect(criteria.getFilters()).toHaveLength(2);
       expect(criteria.getFilters()).toEqual([
@@ -85,11 +80,8 @@ describe("Criteria", () => {
     });
 
     it("should preserve existing filters when adding new ones", () => {
-      const initialFilters: Filter[] = [
-        { field: "status", operator: "equals", value: "active" },
-      ];
-      const criteria = Criteria.withFilters(initialFilters)
-        .addFilter("name", "contains", "test");
+      const initialFilters: Filter[] = [{ field: "status", operator: "equals", value: "active" }];
+      const criteria = Criteria.withFilters(initialFilters).addFilter("name", "contains", "test");
 
       expect(criteria.getFilters()).toHaveLength(2);
       expect(criteria.getFilters()).toEqual([
@@ -101,8 +93,7 @@ describe("Criteria", () => {
 
   describe("addOrder()", () => {
     it("should add order to criteria", () => {
-      const criteria = Criteria.empty()
-        .addOrder("name", "asc");
+      const criteria = Criteria.empty().addOrder("name", "asc");
 
       expect(criteria.hasOrder()).toBe(true);
       expect(criteria.getOrder()).toEqual({
@@ -112,9 +103,7 @@ describe("Criteria", () => {
     });
 
     it("should replace existing order", () => {
-      const criteria = Criteria.empty()
-        .addOrder("name", "asc")
-        .addOrder("age", "desc");
+      const criteria = Criteria.empty().addOrder("name", "asc").addOrder("age", "desc");
 
       expect(criteria.getOrder()).toEqual({
         field: "age",
@@ -125,8 +114,7 @@ describe("Criteria", () => {
 
   describe("addPagination()", () => {
     it("should add pagination to criteria", () => {
-      const criteria = Criteria.empty()
-        .addPagination(2, 20);
+      const criteria = Criteria.empty().addPagination(2, 20);
 
       expect(criteria.hasPagination()).toBe(true);
       expect(criteria.getPagination()).toEqual({
@@ -136,9 +124,7 @@ describe("Criteria", () => {
     });
 
     it("should replace existing pagination", () => {
-      const criteria = Criteria.empty()
-        .addPagination(1, 10)
-        .addPagination(3, 15);
+      const criteria = Criteria.empty().addPagination(1, 10).addPagination(3, 15);
 
       expect(criteria.getPagination()).toEqual({
         page: 3,
@@ -190,8 +176,7 @@ describe("Criteria", () => {
     ];
 
     it.each(operators)("should support %s operator", (operator) => {
-      const criteria = Criteria.empty()
-        .addFilter("field", operator, "value");
+      const criteria = Criteria.empty().addFilter("field", operator, "value");
 
       expect(criteria.getFilters()[0].operator).toBe(operator);
     });

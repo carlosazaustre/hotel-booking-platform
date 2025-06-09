@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { RoomCriteria } from "./room-criteria";
-import { RoomType } from "../value-objects/room-type";
 import { RoomStatus } from "../value-objects/room-status";
+import { RoomType } from "../value-objects/room-type";
+import { RoomCriteria } from "./room-criteria";
 
 describe("RoomCriteria", () => {
   describe("empty()", () => {
@@ -19,8 +19,7 @@ describe("RoomCriteria", () => {
       const roomType = RoomType.create("single");
       if (roomType.isLeft()) throw new Error("Failed to create room type");
 
-      const criteria = RoomCriteria.empty()
-        .withType(roomType.getRight());
+      const criteria = RoomCriteria.empty().withType(roomType.getRight());
 
       const filters = criteria.getCriteria().getFilters();
       expect(filters).toHaveLength(1);
@@ -37,8 +36,7 @@ describe("RoomCriteria", () => {
       const roomStatus = RoomStatus.create("available");
       if (roomStatus.isLeft()) throw new Error("Failed to create room status");
 
-      const criteria = RoomCriteria.empty()
-        .withStatus(roomStatus.getRight());
+      const criteria = RoomCriteria.empty().withStatus(roomStatus.getRight());
 
       const filters = criteria.getCriteria().getFilters();
       expect(filters).toHaveLength(1);
@@ -52,8 +50,7 @@ describe("RoomCriteria", () => {
 
   describe("price filters", () => {
     it("should add min price filter", () => {
-      const criteria = RoomCriteria.empty()
-        .withMinPrice(100);
+      const criteria = RoomCriteria.empty().withMinPrice(100);
 
       const filters = criteria.getCriteria().getFilters();
       expect(filters).toHaveLength(1);
@@ -65,8 +62,7 @@ describe("RoomCriteria", () => {
     });
 
     it("should add max price filter", () => {
-      const criteria = RoomCriteria.empty()
-        .withMaxPrice(200);
+      const criteria = RoomCriteria.empty().withMaxPrice(200);
 
       const filters = criteria.getCriteria().getFilters();
       expect(filters).toHaveLength(1);
@@ -78,9 +74,7 @@ describe("RoomCriteria", () => {
     });
 
     it("should add both min and max price filters", () => {
-      const criteria = RoomCriteria.empty()
-        .withMinPrice(100)
-        .withMaxPrice(200);
+      const criteria = RoomCriteria.empty().withMinPrice(100).withMaxPrice(200);
 
       const filters = criteria.getCriteria().getFilters();
       expect(filters).toHaveLength(2);
@@ -99,8 +93,7 @@ describe("RoomCriteria", () => {
 
   describe("sorting", () => {
     it("should sort by price", () => {
-      const criteria = RoomCriteria.empty()
-        .sortByPrice("desc");
+      const criteria = RoomCriteria.empty().sortByPrice("desc");
 
       const order = criteria.getCriteria().getOrder();
       expect(order).toEqual({
@@ -110,8 +103,7 @@ describe("RoomCriteria", () => {
     });
 
     it("should sort by type", () => {
-      const criteria = RoomCriteria.empty()
-        .sortByType("asc");
+      const criteria = RoomCriteria.empty().sortByType("asc");
 
       const order = criteria.getCriteria().getOrder();
       expect(order).toEqual({
@@ -121,8 +113,7 @@ describe("RoomCriteria", () => {
     });
 
     it("should sort by number", () => {
-      const criteria = RoomCriteria.empty()
-        .sortByNumber("desc");
+      const criteria = RoomCriteria.empty().sortByNumber("desc");
 
       const order = criteria.getCriteria().getOrder();
       expect(order).toEqual({
@@ -134,8 +125,7 @@ describe("RoomCriteria", () => {
 
   describe("pagination", () => {
     it("should add pagination", () => {
-      const criteria = RoomCriteria.empty()
-        .paginate(2, 15);
+      const criteria = RoomCriteria.empty().paginate(2, 15);
 
       const pagination = criteria.getCriteria().getPagination();
       expect(pagination).toEqual({
@@ -149,7 +139,7 @@ describe("RoomCriteria", () => {
     it("should allow method chaining", () => {
       const roomType = RoomType.create("double");
       const roomStatus = RoomStatus.create("available");
-      
+
       if (roomType.isLeft() || roomStatus.isLeft()) {
         throw new Error("Failed to create domain objects");
       }
@@ -163,7 +153,7 @@ describe("RoomCriteria", () => {
         .paginate(1, 10);
 
       const underlyingCriteria = criteria.getCriteria();
-      
+
       expect(underlyingCriteria.getFilters()).toHaveLength(4);
       expect(underlyingCriteria.getOrder()).toEqual({
         field: "price",

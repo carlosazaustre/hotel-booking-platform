@@ -1,9 +1,9 @@
 import type { Criteria } from "../../_shared/domain/criteria";
+import type { PaginatedRoomsResult } from "../criteria/room-criteria";
 import type { Room } from "../entities/room";
 import type { RoomId } from "../value-objects/room-id";
 import type { RoomNumber } from "../value-objects/room-number";
 import type { RoomType } from "../value-objects/room-type";
-import type { PaginatedRoomsResult } from "../criteria/room-criteria";
 
 export interface RoomRepository {
   /**

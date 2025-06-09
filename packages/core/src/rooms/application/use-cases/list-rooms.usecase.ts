@@ -1,7 +1,7 @@
 import { ValidationError } from "@/shared/validation/validation-error";
-import type { RoomRepository } from "../../domain/repositories/room-repository";
+import type { Criteria } from "../../../_shared/domain/criteria";
 import { RoomCriteria } from "../../domain/criteria/room-criteria";
-import { Criteria } from "../../../_shared/domain/criteria";
+import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomStatus } from "../../domain/value-objects/room-status";
 import { RoomType } from "../../domain/value-objects/room-type";
 import type { ListRoomsDTO } from "../dtos/list-rooms.dto";

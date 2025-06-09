@@ -13,7 +13,7 @@ export interface Filter {
 /**
  * Available filter operators
  */
-export type FilterOperator = 
+export type FilterOperator =
   | "equals"
   | "not_equals"
   | "greater_than"
@@ -71,11 +71,7 @@ export class Criteria {
   /**
    * Create criteria with filters, order and pagination
    */
-  static create(
-    filters: Filter[] = [],
-    order?: Order,
-    pagination?: Pagination,
-  ): Criteria {
+  static create(filters: Filter[] = [], order?: Order, pagination?: Pagination): Criteria {
     return new Criteria(filters, order, pagination);
   }
 
