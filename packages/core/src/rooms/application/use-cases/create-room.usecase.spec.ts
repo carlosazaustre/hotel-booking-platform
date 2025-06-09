@@ -20,7 +20,7 @@ describe("CreateRoomUseCase", () => {
     findByNumber: vi.fn(),
     findByType: vi.fn(),
     findAll: vi.fn(),
-    findWithFilters: vi.fn(),
+    matching: vi.fn(),
     deleteById: vi.fn(),
   };
 

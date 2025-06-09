@@ -31,7 +31,7 @@ export class ListRoomsUseCase {
    * @param dto - Data transfer object containing filter and pagination parameters
    * @returns The paginated room results or a ValidationError on failure
    */
-  async execute(dto: ListRoomsDTO): Promise<RoomListResponseDTO | ValidationError> {
+  async execute(dto: ListRoomsDTO): Promise<RoomListResponseDTO | ValidationError | RoomRepositoryError> {
     try {
       // 1. Validate input parameters
       const validationResult = this.validateInputParameters(dto);
