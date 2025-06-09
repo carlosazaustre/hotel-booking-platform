@@ -90,9 +90,11 @@ describe("ListRoomsUseCase", () => {
       expect(response.pagination.totalPages).toBe(1);
 
       expect(roomRepository.matching).toHaveBeenCalledWith(
-        undefined,
-        { field: "number", direction: "asc" },
-        { page: 1, limit: 10 },
+        expect.objectContaining({
+          filters: [],
+          order: { direction: "asc", field: "number" },
+          pagination: { limit: 10, page: 1 },
+        }),
       );
     });
   });
@@ -113,10 +115,16 @@ describe("ListRoomsUseCase", () => {
       expect(result).not.toBeInstanceOf(ValidationError);
       expect(roomRepository.matching).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: expect.any(RoomType),
+          filters: expect.arrayContaining([
+            expect.objectContaining({
+              field: "type",
+              operator: "equals",
+              value: "suite",
+            }),
+          ]),
+          order: { direction: "asc", field: "number" },
+          pagination: { limit: 10, page: 1 },
         }),
-        expect.any(Object),
-        expect.any(Object),
       );
     });
 
@@ -150,10 +158,16 @@ describe("ListRoomsUseCase", () => {
       expect(result).not.toBeInstanceOf(ValidationError);
       expect(roomRepository.matching).toHaveBeenCalledWith(
         expect.objectContaining({
-          status: expect.any(RoomStatus),
+          filters: expect.arrayContaining([
+            expect.objectContaining({
+              field: "status",
+              operator: "equals",
+              value: "occupied",
+            }),
+          ]),
+          order: { direction: "asc", field: "number" },
+          pagination: { limit: 10, page: 1 },
         }),
-        expect.any(Object),
-        expect.any(Object),
       );
     });
 
@@ -187,11 +201,21 @@ describe("ListRoomsUseCase", () => {
       expect(result).not.toBeInstanceOf(ValidationError);
       expect(roomRepository.matching).toHaveBeenCalledWith(
         expect.objectContaining({
-          minPrice: 100,
-          maxPrice: 200,
+          filters: expect.arrayContaining([
+            expect.objectContaining({
+              field: "price",
+              operator: "greater_than_or_equal",
+              value: 100,
+            }),
+            expect.objectContaining({
+              field: "price",
+              operator: "less_than_or_equal",
+              value: 200,
+            }),
+          ]),
+          order: { direction: "asc", field: "number" },
+          pagination: { limit: 10, page: 1 },
         }),
-        expect.any(Object),
-        expect.any(Object),
       );
     });
 
@@ -251,10 +275,16 @@ describe("ListRoomsUseCase", () => {
       expect(result).not.toBeInstanceOf(ValidationError);
       expect(roomRepository.matching).toHaveBeenCalledWith(
         expect.objectContaining({
-          minCapacity: 3,
+          filters: expect.arrayContaining([
+            expect.objectContaining({
+              field: "capacity",
+              operator: "greater_than_or_equal",
+              value: 3,
+            }),
+          ]),
+          order: { direction: "asc", field: "number" },
+          pagination: { limit: 10, page: 1 },
         }),
-        expect.any(Object),
-        expect.any(Object),
       );
     });
 
@@ -287,9 +317,11 @@ describe("ListRoomsUseCase", () => {
       // Then
       expect(result).not.toBeInstanceOf(ValidationError);
       expect(roomRepository.matching).toHaveBeenCalledWith(
-        undefined,
-        { field: "price", direction: "asc" },
-        expect.any(Object),
+        expect.objectContaining({
+          filters: [],
+          order: { direction: "asc", field: "price" },
+          pagination: { limit: 10, page: 1 },
+        }),
       );
     });
 
@@ -307,9 +339,11 @@ describe("ListRoomsUseCase", () => {
       // Then
       expect(result).not.toBeInstanceOf(ValidationError);
       expect(roomRepository.matching).toHaveBeenCalledWith(
-        undefined,
-        { field: "type", direction: "desc" },
-        expect.any(Object),
+        expect.objectContaining({
+          filters: [],
+          order: { direction: "desc", field: "type" },
+          pagination: { limit: 10, page: 1 },
+        }),
       );
     });
 
@@ -360,7 +394,13 @@ describe("ListRoomsUseCase", () => {
       expect(response.pagination.total).toBe(25);
       expect(response.pagination.totalPages).toBe(5);
 
-      expect(roomRepository.matching).toHaveBeenCalledWith(undefined, expect.any(Object), { page: 2, limit: 5 });
+      expect(roomRepository.matching).toHaveBeenCalledWith(
+        expect.objectContaining({
+          filters: [],
+          order: { direction: "asc", field: "number" },
+          pagination: { limit: 5, page: 2 },
+        }),
+      );
     });
 
     it("should return validation error for invalid page", async () => {
@@ -451,14 +491,36 @@ describe("ListRoomsUseCase", () => {
       expect(result).not.toBeInstanceOf(ValidationError);
       expect(roomRepository.matching).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: expect.any(RoomType),
-          status: expect.any(RoomStatus),
-          minPrice: 200,
-          maxPrice: 300,
-          minCapacity: 3,
+          filters: expect.arrayContaining([
+            expect.objectContaining({
+              field: "type",
+              operator: "equals",
+              value: "suite",
+            }),
+            expect.objectContaining({
+              field: "status",
+              operator: "equals",
+              value: "available",
+            }),
+            expect.objectContaining({
+              field: "price",
+              operator: "greater_than_or_equal",
+              value: 200,
+            }),
+            expect.objectContaining({
+              field: "price",
+              operator: "less_than_or_equal",
+              value: 300,
+            }),
+            expect.objectContaining({
+              field: "capacity",
+              operator: "greater_than_or_equal",
+              value: 3,
+            }),
+          ]),
+          order: { direction: "desc", field: "price" },
+          pagination: { limit: 20, page: 1 },
         }),
-        { field: "price", direction: "desc" },
-        { page: 1, limit: 20 },
       );
     });
   });
