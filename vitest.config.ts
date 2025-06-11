@@ -4,13 +4,13 @@ import path from "node:path";
 export default defineConfig({
   resolve: {
     alias: {
-      "@/shared": path.resolve(__dirname, "packages/core/src/_shared"),
-      "@/auth": path.resolve(__dirname, "packages/core/src/auth"),
-      "@/users": path.resolve(__dirname, "packages/core/src/users"),
-      "@/rooms": path.resolve(__dirname, "packages/core/src/rooms"),
-      "@/bookings": path.resolve(__dirname, "packages/core/src/bookings"),
-      "@/payments": path.resolve(__dirname, "packages/core/src/payments"),
-      "@/test": path.resolve(__dirname, "packages/core/src/__tests__"),
+      "@/shared": path.resolve(__dirname, "src/contexts/shared"),
+      "@/auth": path.resolve(__dirname, "src/contexts/auth"),
+      "@/users": path.resolve(__dirname, "src/contexts/users"),
+      "@/rooms": path.resolve(__dirname, "src/contexts/rooms"),
+      "@/bookings": path.resolve(__dirname, "src/contexts/bookings"),
+      "@/payments": path.resolve(__dirname, "src/contexts/payments"),
+      "@/test": path.resolve(__dirname, "tests"),
     },
   },
   test: {
