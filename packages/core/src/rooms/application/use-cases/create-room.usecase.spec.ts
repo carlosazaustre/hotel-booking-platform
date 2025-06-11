@@ -113,7 +113,7 @@ describe("CreateRoomUseCase", () => {
     it("should return validation error for invalid room type", async () => {
       // Given
       const createRoomDTO = givenValidCreateRoomDTO({ type: "invalid_type", roomNumber: "999" });
-      vi.mocked(mockRoomRepository.findByNumber).mockResolvedValueOnce(null); // Room doesn't exist
+      vi.mocked(mockRoomRepository.findByNumber).mockResolvedValueOnce(undefined); // Room doesn't exist
 
       // When
       const result = await createRoomUseCase.execute(createRoomDTO);
@@ -131,7 +131,7 @@ describe("CreateRoomUseCase", () => {
     it("should return validation error for invalid capacity", async () => {
       // Given
       const createRoomDTO = givenValidCreateRoomDTO({ capacity: 0, roomNumber: "998" }); // Invalid capacity
-      vi.mocked(mockRoomRepository.findByNumber).mockResolvedValueOnce(null); // Room doesn't exist
+      vi.mocked(mockRoomRepository.findByNumber).mockResolvedValueOnce(undefined); // Room doesn't exist
 
       // When
       const result = await createRoomUseCase.execute(createRoomDTO);
@@ -149,7 +149,7 @@ describe("CreateRoomUseCase", () => {
     it("should return validation error for invalid price", async () => {
       // Given
       const createRoomDTO = givenValidCreateRoomDTO({ priceAmount: -99.99, roomNumber: "997" }); // Invalid negative price
-      vi.mocked(mockRoomRepository.findByNumber).mockResolvedValueOnce(null); // Room doesn't exist
+      vi.mocked(mockRoomRepository.findByNumber).mockResolvedValueOnce(undefined); // Room doesn't exist
 
       // When
       const result = await createRoomUseCase.execute(createRoomDTO);

@@ -20,7 +20,7 @@ describe("GetRoomByIdUseCase", () => {
       // Given
       const uuid = givenValidUuid();
       const roomId = givenValidRoomId(uuid);
-      const room = givenValidRoom({ id: roomId });
+      const room = givenValidRoom({ id: uuid });
       const dto = { roomId: uuid };
 
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(room);
@@ -46,7 +46,7 @@ describe("GetRoomByIdUseCase", () => {
       // Given
       const uuid = givenValidUuid();
       const roomId = givenValidRoomId(uuid);
-      const room = givenValidRoom({ id: roomId }); // Default status is available
+      const room = givenValidRoom({ id: uuid }); // Default status is available
       const dto = { roomId: uuid };
 
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(room);
@@ -66,7 +66,7 @@ describe("GetRoomByIdUseCase", () => {
       const uuid = givenValidUuid();
       const roomId = givenValidRoomId(uuid);
       const room = givenValidRoom({
-        id: roomId,
+        id: uuid,
         status: "occupied",
       });
       const dto = { roomId: uuid };

@@ -46,7 +46,7 @@ describe("DeleteRoomUseCase", () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
       const room = givenValidRoom({
-        id: RoomId.generate(deleteRoomDTO.roomId).getOrThrow(),
+        id: deleteRoomDTO.roomId,
         status: "available",
       });
 
@@ -111,7 +111,7 @@ describe("DeleteRoomUseCase", () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
       const room = givenValidRoom({
-        id: RoomId.generate(deleteRoomDTO.roomId).getOrThrow(),
+        id: deleteRoomDTO.roomId,
         status: "occupied",
       });
 
@@ -135,9 +135,8 @@ describe("DeleteRoomUseCase", () => {
     it("should return RoomHasActiveBookingsError when room has active bookings", async () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
-      const roomId = RoomId.generate(deleteRoomDTO.roomId).getOrThrow();
       const room = givenValidRoom({
-        id: roomId,
+        id: deleteRoomDTO.roomId,
         status: "available",
       });
 
@@ -146,7 +145,7 @@ describe("DeleteRoomUseCase", () => {
       futureDate.setDate(futureDate.getDate() + 7);
 
       const booking = givenValidBooking({
-        roomIds: [roomId.value],
+        roomIds: [room.id.value],
         status: "confirmed",
         checkOut: futureDate,
       });
@@ -174,7 +173,7 @@ describe("DeleteRoomUseCase", () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
       const room = givenValidRoom({
-        id: RoomId.generate(deleteRoomDTO.roomId).getOrThrow(),
+        id: deleteRoomDTO.roomId,
         status: "available",
       });
 
@@ -198,7 +197,7 @@ describe("DeleteRoomUseCase", () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
       const room = givenValidRoom({
-        id: RoomId.generate(deleteRoomDTO.roomId).getOrThrow(),
+        id: deleteRoomDTO.roomId,
         status: "available",
       });
 
@@ -221,15 +220,14 @@ describe("DeleteRoomUseCase", () => {
     it("should allow deletion when room has only cancelled bookings", async () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
-      const roomId = RoomId.generate(deleteRoomDTO.roomId).getOrThrow();
       const room = givenValidRoom({
-        id: roomId,
+        id: deleteRoomDTO.roomId,
         status: "available",
       });
 
       // Create a cancelled booking with this room
       const booking = givenValidBooking({
-        roomIds: [roomId.value],
+        roomIds: [room.id.value],
         status: "cancelled",
       });
 
@@ -251,9 +249,8 @@ describe("DeleteRoomUseCase", () => {
     it("should allow deletion when room has only past bookings", async () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
-      const roomId = RoomId.generate(deleteRoomDTO.roomId).getOrThrow();
       const room = givenValidRoom({
-        id: roomId,
+        id: deleteRoomDTO.roomId,
         status: "available",
       });
 
@@ -262,7 +259,7 @@ describe("DeleteRoomUseCase", () => {
       pastDate.setDate(pastDate.getDate() - 7);
 
       const booking = givenValidBooking({
-        roomIds: [roomId.value],
+        roomIds: [room.id.value],
         status: "checked_out",
         checkOut: pastDate,
       });

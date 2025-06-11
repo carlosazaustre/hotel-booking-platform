@@ -1,4 +1,5 @@
 import { givenEmptyNameUserProps, givenInvalidRoleUserProps, givenValidUserProps } from "@/test/fixtures";
+import { givenAnotherValidUuid, givenValidUuid } from "@/test/fixtures/common";
 import { UserRegisteredDomainEvent } from "../events/user-registered.event";
 import { UserId } from "../value-objects/user-id";
 import { User, type UserRole } from "./user";
@@ -82,7 +83,7 @@ describe("User Entity", () => {
     const user1Result = User.create(givenValidUserProps());
     const user2Result = User.create(
       givenValidUserProps({
-        id: UserId.generate().getOrThrow(),
+        id: givenAnotherValidUuid(),
       }),
     );
     // When & Then

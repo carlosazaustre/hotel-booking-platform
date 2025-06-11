@@ -91,7 +91,7 @@ describe("Payment Entity", () => {
     const props1 = givenValidPaymentProps();
     const props2 = givenValidPaymentProps({
       ...props1,
-      id: givenValidPaymentId("123e4567-e89b-12d3-a456-426614174991"),
+      id: "123e4567-e89b-12d3-a456-426614174991",
     });
     const payment1 = Payment.create(props1).getOrThrow();
     const payment2 = Payment.create(props2).getOrThrow();
