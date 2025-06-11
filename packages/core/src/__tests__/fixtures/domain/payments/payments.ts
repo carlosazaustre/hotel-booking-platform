@@ -40,12 +40,12 @@ export function givenValidProvider() {
 }
 
 export interface PaymentPropsOverrides {
-  id?: PaymentId;
-  bookingId?: BookingId;
-  userId?: UserId;
-  amount?: Money;
-  status?: PaymentStatus;
-  provider?: Provider;
+  id?: string;
+  bookingId?: string;
+  userId?: string;
+  amount?: number;
+  currency?: string;
+  provider?: string;
   providerTransactionId?: string;
   createdAt?: Date;
   completedAt?: Date;
@@ -55,11 +55,12 @@ export interface PaymentPropsOverrides {
 
 export function givenValidPaymentProps(overrides: PaymentPropsOverrides = {}) {
   return {
-    id: overrides.id || givenValidPaymentId(),
-    bookingId: overrides.bookingId || givenValidBookingId(),
-    userId: overrides.userId || givenValidUserId(),
-    amount: overrides.amount || givenValidMoney(),
-    provider: overrides.provider || givenValidProvider(),
+    id: overrides.id || "123e4567-e89b-12d3-a456-426614174999",
+    bookingId: overrides.bookingId || "123e4567-e89b-12d3-a456-426614174000",
+    userId: overrides.userId || "123e4567-e89b-12d3-a456-426614174001",
+    amount: overrides.amount || 100,
+    currency: overrides.currency || "USD",
+    provider: overrides.provider || "stripe",
     providerTransactionId: overrides.providerTransactionId || "txn_123456789",
     createdAt: overrides.createdAt || new Date(),
     completedAt: overrides.completedAt || undefined,

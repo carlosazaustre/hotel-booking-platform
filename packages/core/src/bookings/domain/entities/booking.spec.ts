@@ -10,12 +10,14 @@ describe("Booking", () => {
     const result = Booking.create(props);
     const booking = result.getOrThrow();
     // Then
-    expect(booking.id).toEqual(props.id);
-    expect(booking.guestId).toEqual(props.guestId);
-    expect(booking.roomIds).toEqual(props.roomIds);
-    expect(booking.dateRange).toEqual(props.dateRange);
-    expect(booking.status).toEqual(props.status);
-    expect(booking.totalPrice).toEqual(props.totalPrice);
+    expect(booking.id.value).toEqual(props.id);
+    expect(booking.guestId.value).toEqual(props.guestId);
+    expect(booking.roomIds.map(r => r.value)).toEqual(props.roomIds);
+    expect(booking.dateRange.checkIn).toEqual(props.checkInDate);
+    expect(booking.dateRange.checkOut).toEqual(props.checkOutDate);
+    expect(booking.status.value).toEqual(props.status);
+    expect(booking.totalPrice.amount).toEqual(props.totalAmount);
+    expect(booking.totalPrice.currency).toEqual(props.totalCurrency);
   });
 
   it("should return an error if booking has no rooms", () => {

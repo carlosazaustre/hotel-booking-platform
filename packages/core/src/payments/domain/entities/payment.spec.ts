@@ -8,12 +8,13 @@ describe("Payment Entity", () => {
     // When
     const payment = Payment.create(props).getOrThrow();
     // Then
-    expect(payment.id.equals(props.id)).toBe(true);
-    expect(payment.bookingId.equals(props.bookingId)).toBe(true);
-    expect(payment.userId.equals(props.userId)).toBe(true);
-    expect(payment.amount.equals(props.amount)).toBe(true);
+    expect(payment.id.value).toBe(props.id);
+    expect(payment.bookingId.value).toBe(props.bookingId);
+    expect(payment.userId.value).toBe(props.userId);
+    expect(payment.amount.amount).toBe(props.amount);
+    expect(payment.amount.currency).toBe(props.currency);
     expect(payment.status.value).toBe("pending");
-    expect(payment.provider.equals(props.provider)).toBe(true);
+    expect(payment.provider.value).toBe(props.provider);
     expect(payment.providerTransactionId).toBe(props.providerTransactionId);
   });
 
