@@ -1,4 +1,4 @@
-import type { Criteria } from "../../../_shared/domain/criteria";
+import type { Criteria } from "@/shared/domain/criteria";
 import type { PaginatedRoomsResult } from "../criteria/room-criteria";
 import type { Room } from "../entities/room";
 import type { RoomId } from "../value-objects/room-id";

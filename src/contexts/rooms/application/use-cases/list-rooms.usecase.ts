@@ -1,5 +1,5 @@
+import type { Criteria } from "@/shared/domain/criteria";
 import { ValidationError } from "@/shared/validation/validation-error";
-import type { Criteria } from "../../../_shared/domain/criteria";
 import { RoomCriteria } from "../../domain/criteria/room-criteria";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomStatus } from "../../domain/value-objects/room-status";

@@ -2,21 +2,21 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "./dist",
-    "rootDir": "./src",
+    "rootDir": "../../src",
     "composite": true,
     "declaration": true,
     "declarationMap": true,
-    "baseUrl": "./src",
+    "baseUrl": "../../src",
     "paths": {
-      "@/shared/*": ["_shared/*"],
-      "@/auth/*": ["auth/*"],
-      "@/users/*": ["users/*"],
-      "@/rooms/*": ["rooms/*"],
-      "@/bookings/*": ["bookings/*"],
-      "@/payments/*": ["payments/*"],
+      "@/shared/*": ["contexts/shared/*"],
+      "@/auth/*": ["contexts/auth/*"],
+      "@/users/*": ["contexts/users/*"],
+      "@/rooms/*": ["contexts/rooms/*"],
+      "@/bookings/*": ["contexts/bookings/*"],
+      "@/payments/*": ["contexts/payments/*"],
       "@/test/*": ["__tests__/*"]
     }
   },
-  "include": ["src/**/*"],
+  "include": ["../../src/**/*"],
   "exclude": ["node_modules", "dist", "build"]
 }

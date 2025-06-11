@@ -1,5 +1,5 @@
-import { Criteria } from "../../../_shared/domain/criteria";
-import type { PaginatedResult } from "../../../_shared/domain/criteria";
+import { Criteria } from "@/shared/domain/criteria";
+import type { PaginatedResult } from "@/shared/domain/criteria";
 import type { Room } from "../entities/room";
 import type { RoomStatus } from "../value-objects/room-status";
 import type { RoomType } from "../value-objects/room-type";

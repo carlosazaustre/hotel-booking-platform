@@ -6,13 +6,13 @@ This project now uses TypeScript path aliases to make imports cleaner and more m
 
 The following aliases are configured and ready to use:
 
-- `@/shared/*` → `packages/core/src/_shared/*` - Shared domain components, value objects, and utilities
-- `@/auth/*` → `packages/core/src/auth/*` - Authentication module
-- `@/users/*` → `packages/core/src/users/*` - Users module
-- `@/rooms/*` → `packages/core/src/rooms/*` - Rooms module
-- `@/bookings/*` → `packages/core/src/bookings/*` - Bookings module
-- `@/payments/*` → `packages/core/src/payments/*` - Payments module
-- `@/test/*` → `packages/core/src/__tests__/*` - Test fixtures and utilities
+- `@/shared/*` → `src/contexts/shared/*` - Shared domain components, value objects, and utilities
+- `@/auth/*` → `src/contexts/auth/*` - Authentication context
+- `@/users/*` → `src/contexts/users/*` - Users context
+- `@/rooms/*` → `src/contexts/rooms/*` - Rooms context
+- `@/bookings/*` → `src/contexts/bookings/*` - Bookings context
+- `@/payments/*` → `src/contexts/payments/*` - Payments context
+- `@/test/*` → `src/__tests__/*` - Test fixtures and utilities
 
 ## Usage Examples
 
@@ -43,8 +43,8 @@ import { givenValidUserId } from "@/test/fixtures";
 
 The aliases are configured in:
 
-- `packages/core/tsconfig.json` - For TypeScript compilation
-- `vitest.config.ts` - For test runner
+- `packages/core/tsconfig.json` - For TypeScript compilation (pointing to the new contexts structure)
+- `vitest.config.ts` - For test runner (running from root with contexts structure)
 - Build process uses `tsc-alias` to transform aliases in compiled output
 
 ## Development Workflow

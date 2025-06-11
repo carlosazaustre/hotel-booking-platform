@@ -1,5 +1,5 @@
+import type { PaymentRepository } from "@/payments/domain/repositories/payment-repository";
 import { vi } from "vitest";
-import type { PaymentRepository } from "../../payments/domain/repositories/payment-repository";
 
 /**
  * Creates a mocked PaymentRepository for testing

@@ -1,6 +1,6 @@
+import type { BookingPriceCalculator } from "@/bookings/domain/services/booking-price-calculator.service";
+import { Money, MoneyCurrencyValue } from "@/shared/domain/value-objects/money";
 import { vi } from "vitest";
-import { Money, MoneyCurrencyValue } from "../../_shared/domain/value-objects/money";
-import type { BookingPriceCalculator } from "../../bookings/domain/services/booking-price-calculator.service";
 
 /**
  * Creates a mocked BookingPriceCalculator for testing purposes.

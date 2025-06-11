@@ -1,5 +1,5 @@
+import type { RoomRepository } from "@/rooms/domain/repositories/room-repository";
 import { vi } from "vitest";
-import type { RoomRepository } from "../../rooms/domain/repositories/room-repository";
 
 /**
  * Creates a mocked RoomRepository for testing
