@@ -21,7 +21,7 @@ out/
 *.tsbuildinfo
 
 # Generated Documentation (TypeDoc output)
-packages/*/docs/
+docs/codebase
 
 # Misc
 .DS_Store
