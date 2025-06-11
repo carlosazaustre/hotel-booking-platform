@@ -1,4 +1,4 @@
-# Rooms Module Documentation
+# Documentación del Contexto Rooms
 
 Gestión de habitaciones del hotel siguiendo Clean Architecture y DDD.
 

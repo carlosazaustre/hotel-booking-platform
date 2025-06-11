@@ -447,4 +447,4 @@ git push origin :refs/tags/v1.2.3  # Eliminar tag remoto
 
 ---
 
-**Última actualización**: Mayo 2025
+**Última actualización**: Junio 2025

@@ -1,4 +1,4 @@
-# Booking Module Documentation
+# Documentación del Contexto Bookings
 
 Gestión de reservas del hotel siguiendo Clean Architecture y DDD.
 

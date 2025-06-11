@@ -1,4 +1,4 @@
-# Shared Module Documentation
+# Documentación del Contexto Shared
 
 Componentes compartidos fundamentales para la implementación de Clean Architecture y DDD.
 

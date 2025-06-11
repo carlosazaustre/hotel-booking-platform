@@ -13,12 +13,11 @@ Please follow these guidelines when contributing or generating code using GitHub
 - Test: `npm run test`
 
 ## Repository Structure
-- `[package]/src/[module]/domain/`: Contains Entities, Value Objects, Aggregates, and domain interfaces.
-- `[package]/src/[module]/application/`: Contains Use Cases (Commands, Queries), DTOs, Policies, and Mappers.
-- `[package]/src/[module]/infrastructure/`: Repositories, Adapters, External Services, DB Models, and Mappers.
-- `[package]/src/[module]/presentation/`: Express v5 controllers, routes, middlewares.
-- `[package]/src/_shared/`: Cross-cutting concerns such as logging, config, error handling, DI, etc.
-- `[package]/src/[module]/[layer]/*.spec.ts`: Unit, integration and BDD-style tests (Vitest, etc.)
+- `src/contexts/[context]/domain/`: Contains Entities, Value Objects, Aggregates, and domain interfaces.
+- `src/contexts/[context]/application/`: Contains Use Cases (Commands, Queries), DTOs, Policies, and Mappers.
+- `src/contexts/[context]/infrastructure/`: Repositories, Adapters, External Services (when needed).
+- `src/contexts/shared/`: Cross-cutting concerns such as base classes, value objects, utilities.
+- `tests/contexts/[context]/`: Unit, integration and BDD-style tests organized by context (Vitest).
 
 ## Security and Best Practices
 - Follow OWASP Node.js best practices (`docs/recommendations/rest-security.md` and `docs/recommendations/node-top-10-security.md`).
@@ -32,7 +31,7 @@ Please follow these guidelines when contributing or generating code using GitHub
 - Use **Given-When-Then** pattern in tests.
 - Use `supertest` or similar for HTTP integration tests.
 - Use `@openapi` annotations or decorators to document endpoints.
-- Use helpers/mocks for creating test fixtures in `_shared/fixtures` and `_shared/mocks`.
+- Use helpers/mocks for creating test fixtures in `tests/fixtures` and `tests/mocks`.
 
 ## Anti-Patterns to Avoid
 - Avoid circular dependencies between layers.

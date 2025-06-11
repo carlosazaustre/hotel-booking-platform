@@ -33,20 +33,24 @@ This code style guide defines the standards for developing and maintaining code 
 
 ## Project Structure
 
-- Organize by feature/module (vertical slicing)
-- Follow Clean Architecture: `domain/`, `application/`, `infra/`, `presentation/`
-- Each layer has its own substructure (entities, value-objects, usecases, repositories, adapters, controllers, etc.)
+- Organize by bounded context (vertical slicing)
+- Follow Clean Architecture: `domain/`, `application/`, `infrastructure/` (when needed)
+- Each context has its own clear structure
 
 Example:
 ```
 - src/
-  - users/
-    - domain/
-    - application/
-    - infra/
-    - presentation/
-  - products/
-  - shared/
+  - contexts/
+    - users/
+      - domain/
+      - application/
+    - bookings/
+      - domain/
+      - application/
+    - shared/
+      - domain/
+      - validation/
+      - errors/
 ```
 
 

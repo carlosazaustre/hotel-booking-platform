@@ -1,4 +1,4 @@
-# Payments Module Documentation
+# Documentación del Contexto Payments
 
 Gestión de pagos del sistema siguiendo Clean Architecture y DDD.
 
