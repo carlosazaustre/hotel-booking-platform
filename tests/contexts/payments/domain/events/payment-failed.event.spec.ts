@@ -1,0 +1,67 @@
+import {
+  expectEventProperties,
+  expectTimestampWithinRange,
+  testAggregateId,
+  testEventName,
+} from "@/test/fixtures/common";
+import { givenPaymentEventTestData } from "@/test/fixtures/domain/payments/payment-event-fixtures";
+import { describe, expect, it } from "vitest";
+import { PaymentFailedEvent } from "@/payments/domain/events/payment-failed.event";
+
+describe("PaymentFailedEvent", () => {
+  describe("constructor", () => {
+    it("should create a payment failed event with valid properties", () => {
+      // Given
+      const { paymentId, userId, amount } = givenPaymentEventTestData();
+      const reason = "Insufficient funds";
+
+      // When
+      const event = new PaymentFailedEvent(paymentId, userId, amount, reason);
+
+      // Then
+      expectEventProperties(event, { paymentId, userId, amount, reason });
+    });
+
+    it("should create event without reason when not provided", () => {
+      // Given
+      const { paymentId, userId, amount } = givenPaymentEventTestData();
+
+      // When
+      const event = new PaymentFailedEvent(paymentId, userId, amount);
+
+      // Then
+      expectEventProperties(event, { paymentId, userId, amount });
+      expect(event.reason).toBeUndefined();
+    });
+
+    it("should create event with current timestamp", () => {
+      // Given
+      const { paymentId, userId, amount } = givenPaymentEventTestData();
+      const beforeCreation = Date.now();
+
+      // When
+      const event = new PaymentFailedEvent(paymentId, userId, amount);
+
+      // Then
+      const afterCreation = Date.now();
+      expectTimestampWithinRange(event, beforeCreation, afterCreation);
+    });
+  });
+
+  describe("eventName", () => {
+    it("should return the correct event name", () => {
+      const { paymentId, userId, amount } = givenPaymentEventTestData();
+      testEventName(() => new PaymentFailedEvent(paymentId, userId, amount), "payment.failed");
+    });
+  });
+
+  describe("aggregateId", () => {
+    it("should return the payment id as string", () => {
+      const { paymentId, userId, amount } = givenPaymentEventTestData();
+      testAggregateId(
+        () => new PaymentFailedEvent(paymentId, userId, amount),
+        (event) => event.paymentId.value,
+      );
+    });
+  });
+});

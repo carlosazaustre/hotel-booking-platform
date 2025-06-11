@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "declaration": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "baseUrl": "./src",
+    "paths": {
+      "@/shared/*": ["contexts/shared/*"],
+      "@/auth/*": ["contexts/auth/*"],
+      "@/users/*": ["contexts/users/*"],
+      "@/rooms/*": ["contexts/rooms/*"],
+      "@/bookings/*": ["contexts/bookings/*"],
+      "@/payments/*": ["contexts/payments/*"],
+      "@/test/*": ["../tests/*"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "coverage", "build", ".next", "scripts", "test", "tests", "__tests__", "e2e"]
+}

@@ -10,7 +10,7 @@ export default defineConfig({
       "@/rooms": path.resolve(__dirname, "src/contexts/rooms"),
       "@/bookings": path.resolve(__dirname, "src/contexts/bookings"),
       "@/payments": path.resolve(__dirname, "src/contexts/payments"),
-      "@/test": path.resolve(__dirname, "src/__tests__"),
+      "@/test": path.resolve(__dirname, "tests"),
     },
   },
   test: {
