@@ -1,7 +1,7 @@
 import type { ValidationError } from "@/shared/validation/validation-error";
 import { Room } from "../../domain/entities/room";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
-import { RoomNumber } from "../../domain/value-objects/room-number";
+import type { RoomNumber } from "../../domain/value-objects/room-number";
 import type { CreateRoomDTO, CreateRoomResultDTO } from "../dtos/create-room.dto";
 import {
   RoomNumberAlreadyExistsError,
