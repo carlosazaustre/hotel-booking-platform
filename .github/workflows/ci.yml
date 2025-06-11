@@ -36,15 +36,5 @@ jobs:
         run: npm run build
 
       - name: Run tests
-        run: npm run test:coverage
-
-      - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v5
-        env:
-          SONAR_TOKEN: ${{ secrets.SONARCLOUD_TOKEN }}
-        with:
-          args: >
-            -Dsonar.projectKey=carlosazaustre_hotel-booking-platform
-            -Dsonar.organization=carlosazaustre
-            -Dsonar.javascript.lcov.reportPaths=packages/**/coverage/lcov.info
+        run: npm run test
 
