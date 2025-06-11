@@ -43,13 +43,11 @@ export class CreateRoomUseCase {
         return roomValidationResult.getLeft();
       }
 
-      // 3. Check room number uniqueness only after validation passes
-      const roomNumberResult = RoomNumber.create(dto.roomNumber);
-      if (roomNumberResult.isLeft()) {
-        return roomNumberResult.getLeft();
-      }
-      const roomNumber = roomNumberResult.getRight();
+      // Extract the validated RoomNumber object from the Room entity
+      const room = roomValidationResult.getRight();
+      const roomNumber = room.number;
 
+      // 3. Check room number uniqueness only after validation passes
       const uniquenessError = await this.validateRoomNumberUniqueness(roomNumber, dto.roomNumber);
       if (uniquenessError) {
         return uniquenessError;
