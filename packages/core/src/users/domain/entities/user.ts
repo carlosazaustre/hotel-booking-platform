@@ -5,7 +5,7 @@ import type { ValidationError } from "@/shared/validation/validation-error";
 import { InvalidUserNameError } from "../errors/invalid-user-name.error";
 import { InvalidUserRoleError } from "../errors/invalid-user-role.error";
 import { UserRegisteredDomainEvent } from "../events/user-registered.event";
-import type { Email } from "../value-objects/email";
+import { Email } from "../value-objects/email";
 import { UserId } from "../value-objects/user-id";
 
 /**
@@ -27,10 +27,10 @@ import { UserId } from "../value-objects/user-id";
 export type UserRole = "guest" | "admin";
 
 export interface UserProps {
-  id?: UserId; // Optional for creation, will be generated if not provided
+  id?: string; // Optional for creation, will be generated if not provided
   providerId?: ProviderId; // Optional - external auth provider's user ID
   name: string;
-  email: Email;
+  email: string;
   role: UserRole;
 }
 
@@ -48,6 +48,7 @@ export class User extends AggregateRoot {
   static create(props: UserProps): Either<ValidationError[], User> {
     const errors: ValidationError[] = [];
 
+    // Validate primitive values first
     if (!props.name || props.name.trim() === "") {
       errors.push(new InvalidUserNameError());
     }
@@ -56,12 +57,34 @@ export class User extends AggregateRoot {
       errors.push(new InvalidUserRoleError());
     }
 
+    // Create Value Objects from primitives
+    const emailResult = Email.create(props.email);
+    if (emailResult.isLeft()) {
+      errors.push(emailResult.getLeft());
+    }
+
+    // Return early if there are validation errors
     if (errors.length > 0) {
       return Either.left(errors);
     }
 
-    const userId = props.id || UserId.generate().getOrThrow();
-    const user = new User(userId, props.name, props.email, props.role, props.providerId);
+    // Extract successful Value Objects
+    const email = emailResult.getRight();
+
+    // Generate ID if not provided
+    let userId: UserId;
+    if (props.id) {
+      const idResult = UserId.generate(props.id);
+      if (idResult.isLeft()) {
+        errors.push(idResult.getLeft());
+        return Either.left(errors);
+      }
+      userId = idResult.getRight();
+    } else {
+      userId = UserId.generate().getOrThrow();
+    }
+
+    const user = new User(userId, props.name, email, props.role, props.providerId);
 
     user.addDomainEvent(new UserRegisteredDomainEvent(user.id, user.email, user.role));
     return Either.right(user);

@@ -1,6 +1,6 @@
 import type { ValidationError } from "@/shared/validation/validation-error";
 import { givenInvalidUuid, givenValidUuid } from "@/test/fixtures/common";
-import { givenOccupiedRoomStatus, givenValidRoom, givenValidRoomId } from "@/test/fixtures/domain/rooms";
+import { givenValidRoom, givenValidRoomId } from "@/test/fixtures/domain/rooms";
 import { givenMockedRoomRepository } from "@/test/mocks/room-repository.mock";
 import { vi } from "vitest";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
@@ -20,7 +20,7 @@ describe("GetRoomByIdUseCase", () => {
       // Given
       const uuid = givenValidUuid();
       const roomId = givenValidRoomId(uuid);
-      const room = givenValidRoom({ id: roomId });
+      const room = givenValidRoom({ id: uuid });
       const dto = { roomId: uuid };
 
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(room);
@@ -46,7 +46,7 @@ describe("GetRoomByIdUseCase", () => {
       // Given
       const uuid = givenValidUuid();
       const roomId = givenValidRoomId(uuid);
-      const room = givenValidRoom({ id: roomId }); // Default status is available
+      const room = givenValidRoom({ id: uuid }); // Default status is available
       const dto = { roomId: uuid };
 
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(room);
@@ -66,8 +66,8 @@ describe("GetRoomByIdUseCase", () => {
       const uuid = givenValidUuid();
       const roomId = givenValidRoomId(uuid);
       const room = givenValidRoom({
-        id: roomId,
-        status: givenOccupiedRoomStatus(),
+        id: uuid,
+        status: "occupied",
       });
       const dto = { roomId: uuid };
 

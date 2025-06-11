@@ -149,17 +149,14 @@ export class CreateBookingUseCase {
     dateRange: DateRange;
     totalPrice: Money;
   }): Booking | ValidationError {
-    const bookingStatusResult = BookingStatus.create("pending");
-
-    if (bookingStatusResult.isLeft()) return bookingStatusResult.getLeft();
-    const bookingStatus = bookingStatusResult.getRight();
-
     const bookingResult = Booking.create({
-      guestId: params.guestId,
-      roomIds: params.roomIds,
-      dateRange: params.dateRange,
-      status: bookingStatus,
-      totalPrice: params.totalPrice,
+      guestId: params.guestId.value,
+      roomIds: params.roomIds.map((r) => r.value),
+      checkInDate: params.dateRange.checkIn,
+      checkOutDate: params.dateRange.checkOut,
+      status: "pending",
+      totalAmount: params.totalPrice.amount,
+      totalCurrency: params.totalPrice.currency,
     });
 
     if (bookingResult.isLeft()) return bookingResult.getLeft();
@@ -179,10 +176,11 @@ export class CreateBookingUseCase {
     amount: Money;
   }): Payment | ValidationError {
     const paymentResult = Payment.create({
-      bookingId: params.bookingId,
-      userId: params.userId,
-      provider: params.provider,
-      amount: params.amount,
+      bookingId: params.bookingId.value,
+      userId: params.userId.value,
+      provider: params.provider.value,
+      amount: params.amount.amount,
+      currency: params.amount.currency,
       createdAt: new Date(),
     });
 

@@ -16,10 +16,11 @@ describe("Room", () => {
       // When
       const room = Room.create(props).getOrThrow();
       // Then
-      expect(room.number.equals(props.number)).toBe(true);
-      expect(room.type.equals(props.type)).toBe(true);
-      expect(room.price.equals(props.price)).toBe(true);
-      expect(room.capacity.equals(props.capacity)).toBe(true);
+      expect(room.number.value).toBe(props.number);
+      expect(room.type.value).toBe(props.type);
+      expect(room.price.amount).toBe(props.priceAmount);
+      expect(room.price.currency).toBe(props.priceCurrency);
+      expect(room.capacity.value).toBe(props.capacity);
       expect(room.status.isAvailable()).toBe(true);
     });
 
@@ -27,7 +28,7 @@ describe("Room", () => {
       // Given
       const props = {
         ...givenValidRoomProps(),
-        status: RoomStatus.occupied(),
+        status: "occupied",
       };
       // When
       const room = Room.create(props).getOrThrow();
@@ -49,8 +50,8 @@ describe("Room", () => {
           // Given
           const props = {
             ...givenValidRoomProps(),
-            type: RoomType.create(type).getOrThrow(),
-            capacity: Capacity.create(maxCapacity).getOrThrow(),
+            type: type,
+            capacity: maxCapacity,
           };
           // When
           const result = Room.create(props).getOrThrow();
@@ -62,8 +63,8 @@ describe("Room", () => {
           // Given
           const props = {
             ...givenValidRoomProps(),
-            type: RoomType.create(type).getOrThrow(),
-            capacity: Capacity.create(invalidCapacity).getOrThrow(),
+            type: type,
+            capacity: invalidCapacity,
           };
           // When
           const result = Room.create(props);
@@ -104,7 +105,7 @@ describe("Room", () => {
         // Given
         const result = Room.create({
           ...givenValidRoomProps(),
-          status: RoomStatus.occupied(),
+          status: "occupied",
         });
         const room = result.getOrThrow();
         // When
@@ -119,7 +120,7 @@ describe("Room", () => {
         // Given
         const result = Room.create({
           ...givenValidRoomProps(),
-          status: RoomStatus.maintenance(),
+          status: "maintenance",
         });
         const room = result.getOrThrow();
         // When
@@ -140,7 +141,7 @@ describe("Room", () => {
         // Given
         const result = Room.create({
           ...givenValidRoomProps(),
-          status: RoomStatus.occupied(),
+          status: "occupied",
         });
         const room = result.getOrThrow();
         // When
@@ -172,7 +173,7 @@ describe("Room", () => {
         // Given
         const result = Room.create({
           ...givenValidRoomProps(),
-          status: RoomStatus.maintenance(),
+          status: "maintenance",
         });
         const room = result.getOrThrow();
         // When
@@ -231,7 +232,7 @@ describe("Room", () => {
         // Given
         const result = Room.create({
           ...givenValidRoomProps(),
-          status: RoomStatus.maintenance(),
+          status: "maintenance",
         });
         const room = result.getOrThrow();
         // When
@@ -246,7 +247,7 @@ describe("Room", () => {
         // Given
         const result = Room.create({
           ...givenValidRoomProps(),
-          status: RoomStatus.occupied(),
+          status: "occupied",
         });
         const room = result.getOrThrow();
         // When
@@ -274,7 +275,7 @@ describe("Room", () => {
       // Given
       const result = Room.create({
         ...givenValidRoomProps(),
-        status: RoomStatus.occupied(),
+        status: "occupied",
       });
       const room = result.getOrThrow();
       // When & Then
@@ -285,7 +286,7 @@ describe("Room", () => {
       // Given
       const result = Room.create({
         ...givenValidRoomProps(),
-        status: RoomStatus.maintenance(),
+        status: "maintenance",
       });
       const room = result.getOrThrow();
       // When & Then
@@ -300,8 +301,8 @@ describe("Room", () => {
       const room1 = result1.getOrThrow();
       const result2 = Room.create({
         ...givenValidRoomProps(),
-        id: room1.id, // Same ID
-        price: Money.create({ amount: 200, currency: MoneyCurrencyValue.USD }).getOrThrow(), // Different price
+        id: room1.id.value, // Same ID as string
+        priceAmount: 200, // Different price
       });
       const room2 = result2.getOrThrow();
 
@@ -311,11 +312,14 @@ describe("Room", () => {
 
     it("should return false for rooms with different ids", () => {
       // Given
-      const room1 = Room.create(givenValidRoomProps()).getOrThrow();
+      const room1 = Room.create({
+        ...givenValidRoomProps(),
+        id: "123e4567-e89b-12d3-a456-426614174000",
+      }).getOrThrow();
       const room2 = Room.create({
         ...givenValidRoomProps(),
-        id: RoomId.generate().getOrThrow(), // Different ID
-        price: Money.create({ amount: 200, currency: MoneyCurrencyValue.USD }).getOrThrow(), // Different price
+        id: "123e4567-e89b-12d3-a456-426614174001",
+        priceAmount: 200, // Different price
       }).getOrThrow();
 
       // When & Then
@@ -337,7 +341,7 @@ describe("Room", () => {
       // Given
       const room = Room.create({
         ...givenValidRoomProps(),
-        status: RoomStatus.maintenance(),
+        status: "maintenance",
       }).getOrThrow();
       // When
       const result = room.toString();

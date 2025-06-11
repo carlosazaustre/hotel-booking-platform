@@ -4,7 +4,7 @@ import { BookingStatus } from "@/bookings/domain/value-objects/booking-status";
 import { DateRange } from "@/bookings/domain/value-objects/date-range";
 import type { RoomId } from "@/rooms/domain/value-objects/room-id";
 import { Money, MoneyCurrencyValue } from "@/shared/domain/value-objects/money";
-import { givenValidMoney } from "../common";
+import { givenValidDates, givenValidMoney, givenValidPrice, givenValidUuid } from "../common";
 import { givenValidRoomIds } from "./rooms";
 import { givenValidUserId } from "./users";
 
@@ -23,15 +23,17 @@ export function givenValidDateRange(): DateRange {
 
 // biome-ignore lint/suspicious/noExplicitAny: <It is a test fixture, using any is acceptable>
 export function givenValidBookingProps(overrides: Partial<any> = {}) {
-  const validMoney = givenValidMoney();
+  const validDates = givenValidDates();
 
   return {
-    id: givenValidBookingId(),
-    guestId: givenValidUserId(),
-    roomIds: givenValidRoomIds(),
-    dateRange: givenValidDateRange(),
-    status: givenValidBookingStatus(),
-    totalPrice: validMoney, // Pass the Money value object directly
+    id: givenValidUuid(),
+    guestId: givenValidUuid(),
+    roomIds: [givenValidUuid(), givenValidUuid()],
+    checkInDate: validDates.checkIn,
+    checkOutDate: validDates.checkOut,
+    status: "confirmed",
+    totalAmount: givenValidPrice(),
+    totalCurrency: "USD",
     ...overrides,
   };
 }
@@ -59,7 +61,7 @@ export function givenBookingPropsWithZeroTotalPrice() {
 }
 
 interface BookingOverrides {
-  roomIds?: RoomId[];
+  roomIds?: string[];
   status?: string;
   checkOut?: Date;
 }
@@ -79,19 +81,17 @@ export function givenValidBooking(overrides: BookingOverrides = {}): Booking {
   }
 
   if (overrides.status) {
-    const statusResult = BookingStatus.create(overrides.status);
-    if (statusResult.isRight()) {
-      bookingProps = { ...bookingProps, status: statusResult.getRight() };
-    }
+    bookingProps = { ...bookingProps, status: overrides.status };
   }
 
   if (overrides.checkOut) {
     const checkIn = new Date();
     checkIn.setDate(overrides.checkOut.getDate() - 3); // 3 days before checkout
-    const dateRangeResult = DateRange.create(checkIn, overrides.checkOut);
-    if (dateRangeResult.isRight()) {
-      bookingProps = { ...bookingProps, dateRange: dateRangeResult.getRight() };
-    }
+    bookingProps = {
+      ...bookingProps,
+      checkInDate: checkIn,
+      checkOutDate: overrides.checkOut,
+    };
   }
 
   return Booking.create(bookingProps).getOrThrow();

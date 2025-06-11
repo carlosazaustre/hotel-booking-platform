@@ -1,9 +1,9 @@
-import type { BookingId } from "@/bookings/domain/value-objects/booking-id";
+import { BookingId } from "@/bookings/domain/value-objects/booking-id";
 import { AggregateRoot } from "@/shared/domain/aggregate-root";
 import { Either } from "@/shared/domain/either";
-import type { Money } from "@/shared/domain/value-objects/money";
+import { Money, type MoneyCurrencyValue } from "@/shared/domain/value-objects/money";
 import type { ValidationError } from "@/shared/validation/validation-error";
-import type { UserId } from "@/users/domain/value-objects/user-id";
+import { UserId } from "@/users/domain/value-objects/user-id";
 import { InvalidPaymentAmountError, RequiredPaymentPropertiesError } from "../errors/invalid-payment.error";
 import { PaymentCompletedEvent } from "../events/payment-completed.event";
 import { PaymentCreatedEvent } from "../events/payment-created.event";
@@ -11,7 +11,7 @@ import { PaymentFailedEvent } from "../events/payment-failed.event";
 import { PaymentRefundedEvent } from "../events/payment-refunded.event";
 import { PaymentId } from "../value-objects/payment-id";
 import { PaymentStatus } from "../value-objects/payment-status";
-import type { Provider } from "../value-objects/provider";
+import { Provider } from "../value-objects/provider";
 
 /**
  * Payment entity representing a financial transaction related to a booking.
@@ -28,12 +28,13 @@ import type { Provider } from "../value-objects/provider";
  */
 
 export interface PaymentProps {
-  id?: PaymentId; // Optional for creation, will be generated if not provided
-  bookingId: BookingId;
-  userId: UserId;
-  provider: Provider;
+  id?: string; // Optional for creation, will be generated if not provided
+  bookingId: string;
+  userId: string;
+  provider: string;
   providerTransactionId?: string;
-  amount: Money;
+  amount: number;
+  currency: string;
   createdAt: Date;
   completedAt?: Date;
   failedAt?: Date;
@@ -58,7 +59,10 @@ export class Payment extends AggregateRoot {
   }
 
   static create(props: PaymentProps): Either<ValidationError, Payment> {
-    if (!props.amount) {
+    const errors: ValidationError[] = [];
+
+    // Validate basic required properties
+    if (!props.amount || props.amount <= 0) {
       return Either.left(new InvalidPaymentAmountError());
     }
 
@@ -66,15 +70,61 @@ export class Payment extends AggregateRoot {
       return Either.left(new RequiredPaymentPropertiesError());
     }
 
+    // Create Value Objects from primitives
+    const amountResult = Money.create({
+      amount: props.amount,
+      currency: props.currency as MoneyCurrencyValue,
+    });
+    if (amountResult.isLeft()) {
+      errors.push(amountResult.getLeft());
+    }
+
+    const providerResult = Provider.create(props.provider);
+    if (providerResult.isLeft()) {
+      errors.push(providerResult.getLeft());
+    }
+
+    const bookingIdResult = BookingId.generate(props.bookingId);
+    if (bookingIdResult.isLeft()) {
+      errors.push(bookingIdResult.getLeft());
+    }
+
+    const userIdResult = UserId.generate(props.userId);
+    if (userIdResult.isLeft()) {
+      errors.push(userIdResult.getLeft());
+    }
+
+    // Return early if there are validation errors
+    if (errors.length > 0) {
+      return Either.left(errors[0]); // Return first error for now
+    }
+
+    // Extract successful Value Objects
+    const amount = amountResult.getRight();
+    const provider = providerResult.getRight();
+    const bookingId = bookingIdResult.getRight();
+    const userId = userIdResult.getRight();
+
+    // Generate payment ID if not provided
+    let paymentId: PaymentId;
+    if (props.id) {
+      const idResult = PaymentId.generate(props.id);
+      if (idResult.isLeft()) {
+        return Either.left(idResult.getLeft());
+      }
+      paymentId = idResult.getRight();
+    } else {
+      paymentId = PaymentId.generate().getOrThrow();
+    }
+
     const status = PaymentStatus.pending();
-    const paymentId = props.id || PaymentId.generate().getOrThrow();
     const validPayment = new Payment(
       paymentId,
-      props.bookingId,
-      props.userId,
-      props.amount,
+      bookingId,
+      userId,
+      amount,
       status,
-      props.provider,
+      provider,
       props.providerTransactionId,
       props.createdAt,
       props.completedAt,
@@ -82,7 +132,7 @@ export class Payment extends AggregateRoot {
       props.refundedAt,
     );
 
-    validPayment.addDomainEvent(new PaymentCreatedEvent(paymentId, props.userId, props.amount));
+    validPayment.addDomainEvent(new PaymentCreatedEvent(paymentId, userId, amount));
     return Either.right(validPayment);
   }
 

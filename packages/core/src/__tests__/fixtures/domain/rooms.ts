@@ -81,62 +81,64 @@ export function givenMaintenanceRoomStatus(): RoomStatus {
  */
 
 export interface RoomPropsOverrides {
-  id?: RoomId;
-  number?: RoomNumber;
-  type?: RoomType;
-  price?: Money;
-  capacity?: Capacity;
-  status?: RoomStatus;
+  id?: string;
+  number?: string;
+  type?: string;
+  priceAmount?: number;
+  priceCurrency?: string;
+  capacity?: number;
+  status?: string;
 }
 
 export function givenValidRoomProps(overrides: RoomPropsOverrides = {}): RoomProps {
   return {
-    id: overrides.id || givenValidRoomId(),
-    number: overrides.number || givenValidRoomNumber(),
-    type: overrides.type || givenValidRoomType(),
-    price: overrides.price || givenValidRoomPrice(),
-    capacity: overrides.capacity || givenValidCapacity(),
-    status: overrides.status || givenAvailableRoomStatus(),
+    id: overrides.id || givenValidUuid(),
+    number: overrides.number || givenValidRoomNumberString(),
+    type: overrides.type || givenValidRoomTypeString(),
+    priceAmount: overrides.priceAmount || givenValidPrice(),
+    priceCurrency: overrides.priceCurrency || "USD",
+    capacity: overrides.capacity || givenValidCapacityNumber(),
+    status: overrides.status || "available",
   };
 }
 
 export function givenSingleRoomProps(overrides: RoomPropsOverrides = {}): RoomProps {
   return givenValidRoomProps({
-    type: givenSingleRoomType(),
-    capacity: givenValidCapacity(1),
-    price: givenValidRoomPrice(79.99),
+    type: "single",
+    capacity: 1,
+    priceAmount: 79.99,
     ...overrides,
   });
 }
 
 export function givenDoubleRoomProps(overrides: RoomPropsOverrides = {}): RoomProps {
   return givenValidRoomProps({
-    type: givenDoubleRoomType(),
-    capacity: givenValidCapacity(2),
-    price: givenValidRoomPrice(199.99),
+    type: "double",
+    capacity: 2,
+    priceAmount: 199.99,
     ...overrides,
   });
 }
 
 export function givenSuiteRoomProps(overrides: RoomPropsOverrides = {}): RoomProps {
   return givenValidRoomProps({
-    type: givenSuiteRoomType(),
-    capacity: givenValidCapacity(4),
-    price: givenValidRoomPrice(299.99),
+    type: "suite",
+    capacity: 4,
+    priceAmount: 299.99,
     ...overrides,
   });
 }
 
 export function givenOccupiedRoomProps(overrides: RoomPropsOverrides = {}): RoomProps {
   return givenValidRoomProps({
-    status: givenOccupiedRoomStatus(),
+    status: "occupied",
     ...overrides,
   });
 }
 
 export function givenMaintenanceRoomProps(overrides: RoomPropsOverrides = {}): RoomProps {
   return givenValidRoomProps({
-    status: givenMaintenanceRoomStatus(),
+    status: "maintenance",
     ...overrides,
   });
 }
@@ -152,7 +154,7 @@ export function givenValidRoom(overrides: RoomPropsOverrides = {}): Room {
 
 export function givenAvailableRoom(overrides: RoomPropsOverrides = {}): Room {
   const props = givenValidRoomProps({
-    status: givenAvailableRoomStatus(),
+    status: "available",
     ...overrides,
   });
   return Room.create(props).getOrThrow();

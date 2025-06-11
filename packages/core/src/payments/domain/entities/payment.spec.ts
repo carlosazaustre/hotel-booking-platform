@@ -8,12 +8,13 @@ describe("Payment Entity", () => {
     // When
     const payment = Payment.create(props).getOrThrow();
     // Then
-    expect(payment.id.equals(props.id)).toBe(true);
-    expect(payment.bookingId.equals(props.bookingId)).toBe(true);
-    expect(payment.userId.equals(props.userId)).toBe(true);
-    expect(payment.amount.equals(props.amount)).toBe(true);
+    expect(payment.id.value).toBe(props.id);
+    expect(payment.bookingId.value).toBe(props.bookingId);
+    expect(payment.userId.value).toBe(props.userId);
+    expect(payment.amount.amount).toBe(props.amount);
+    expect(payment.amount.currency).toBe(props.currency);
     expect(payment.status.value).toBe("pending");
-    expect(payment.provider.equals(props.provider)).toBe(true);
+    expect(payment.provider.value).toBe(props.provider);
     expect(payment.providerTransactionId).toBe(props.providerTransactionId);
   });
 
@@ -90,7 +91,7 @@ describe("Payment Entity", () => {
     const props1 = givenValidPaymentProps();
     const props2 = givenValidPaymentProps({
       ...props1,
-      id: givenValidPaymentId("123e4567-e89b-12d3-a456-426614174991"),
+      id: "123e4567-e89b-12d3-a456-426614174991",
     });
     const payment1 = Payment.create(props1).getOrThrow();
     const payment2 = Payment.create(props2).getOrThrow();

@@ -1,10 +1,7 @@
-import { Money, type MoneyCurrencyValue } from "@/shared/domain/value-objects/money";
 import type { ValidationError } from "@/shared/validation/validation-error";
 import { Room } from "../../domain/entities/room";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
-import { Capacity } from "../../domain/value-objects/capacity";
-import { RoomNumber } from "../../domain/value-objects/room-number";
-import { RoomType } from "../../domain/value-objects/room-type";
+import type { RoomNumber } from "../../domain/value-objects/room-number";
 import type { CreateRoomDTO, CreateRoomResultDTO } from "../dtos/create-room.dto";
 import {
   RoomNumberAlreadyExistsError,
@@ -21,7 +18,7 @@ export class CreateRoomUseCase {
 
   /**
    * Executes the use case to create a new room.
-   * Validates user authorization, value objects, uniqueness, and persists the room.
+   * Validates user authorization, room number uniqueness, and persists the room.
    * @param dto - Data transfer object containing room creation data
    * @returns The result DTO on success or a ValidationError on failure
    */
@@ -33,26 +30,31 @@ export class CreateRoomUseCase {
         return authorizationError;
       }
 
-      // 2. Create and validate value objects
-      const valueObjectsResult = this.createValueObjects(dto);
-      if ("field" in valueObjectsResult) {
-        return valueObjectsResult;
-      }
-      const { roomNumber, roomType, capacity, price } = valueObjectsResult as {
-        roomNumber: RoomNumber;
-        roomType: RoomType;
-        capacity: Capacity;
-        price: Money;
-      };
+      // 2. Validate room data first (without persisting)
+      const roomValidationResult = Room.create({
+        number: dto.roomNumber,
+        type: dto.type,
+        priceAmount: dto.priceAmount,
+        priceCurrency: dto.priceCurrency,
+        capacity: dto.capacity,
+      });
 
-      // 3. Check room number uniqueness
+      if (roomValidationResult.isLeft()) {
+        return roomValidationResult.getLeft();
+      }
+
+      // Extract the validated RoomNumber object from the Room entity
+      const room = roomValidationResult.getRight();
+      const roomNumber = room.number;
+
+      // 3. Check room number uniqueness only after validation passes
       const uniquenessError = await this.validateRoomNumberUniqueness(roomNumber, dto.roomNumber);
       if (uniquenessError) {
         return uniquenessError;
       }
 
-      // 4. Create and persist the room
-      const roomResult = await this.createAndPersistRoom({ roomNumber, roomType, capacity, price });
+      // 4. Create and persist the room (we already know it's valid)
+      const roomResult = await this.createAndPersistRoom(dto);
       if ("field" in roomResult) {
         return roomResult;
       }
@@ -77,44 +79,6 @@ export class CreateRoomUseCase {
   }
 
   /**
-   * Creates and validates value objects for room creation.
-   * @param dto - Data transfer object containing room creation data
-   * @returns An object with value objects or a ValidationError
-   */
-  private createValueObjects(
-    dto: CreateRoomDTO,
-  ): { roomNumber: RoomNumber; roomType: RoomType; capacity: Capacity; price: Money } | ValidationError {
-    const roomNumberResult = RoomNumber.create(dto.roomNumber);
-    if (roomNumberResult.isLeft()) {
-      return roomNumberResult.getLeft();
-    }
-    const roomNumber = roomNumberResult.getRight();
-
-    const roomTypeResult = RoomType.create(dto.type);
-    if (roomTypeResult.isLeft()) {
-      return roomTypeResult.getLeft();
-    }
-    const roomType = roomTypeResult.getRight();
-
-    const capacityResult = Capacity.create(dto.capacity);
-    if (capacityResult.isLeft()) {
-      return capacityResult.getLeft();
-    }
-    const capacity = capacityResult.getRight();
-
-    const priceResult = Money.create({
-      amount: dto.priceAmount,
-      currency: dto.priceCurrency as MoneyCurrencyValue,
-    });
-    if (priceResult.isLeft()) {
-      return priceResult.getLeft();
-    }
-    const price = priceResult.getRight();
-
-    return { roomNumber, roomType, capacity, price };
-  }
-
-  /**
    * Checks if the room number is unique in the repository.
    * @param roomNumber - The RoomNumber value object
    * @param roomNumberValue - The raw room number value
@@ -133,23 +97,17 @@ export class CreateRoomUseCase {
 
   /**
    * Creates the Room entity and persists it in the repository.
-   * @param valueObjects - The validated value objects for the room
+   * @param dto - The DTO containing primitive room data
    * @returns The created Room entity or a ValidationError
    */
-  private async createAndPersistRoom(valueObjects: {
-    roomNumber: RoomNumber;
-    roomType: RoomType;
-    capacity: Capacity;
-    price: Money;
-  }): Promise<Room | ValidationError> {
-    const { roomNumber, roomType, capacity, price } = valueObjects;
-
-    // Create room entity (this will validate capacity consistency)
+  private async createAndPersistRoom(dto: CreateRoomDTO): Promise<Room | ValidationError> {
+    // Create room entity directly from primitives (entity will create Value Objects internally)
     const roomResult = Room.create({
-      number: roomNumber,
-      type: roomType,
-      price: price,
-      capacity: capacity,
+      number: dto.roomNumber,
+      type: dto.type,
+      priceAmount: dto.priceAmount,
+      priceCurrency: dto.priceCurrency,
+      capacity: dto.capacity,
       // status defaults to available
     });
 

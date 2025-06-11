@@ -13,7 +13,6 @@ import {
 import { vi } from "vitest";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
 import { RoomId } from "../../domain/value-objects/room-id";
-import { RoomStatus } from "../../domain/value-objects/room-status";
 import { DeleteRoomUseCase } from "./delete-room.usecase";
 
 describe("DeleteRoomUseCase", () => {
@@ -47,8 +46,8 @@ describe("DeleteRoomUseCase", () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
       const room = givenValidRoom({
-        id: RoomId.generate(deleteRoomDTO.roomId).getOrThrow(),
-        status: RoomStatus.available(),
+        id: deleteRoomDTO.roomId,
+        status: "available",
       });
 
       vi.mocked(mockRoomRepository.findById).mockResolvedValue(room);
@@ -112,8 +111,8 @@ describe("DeleteRoomUseCase", () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
       const room = givenValidRoom({
-        id: RoomId.generate(deleteRoomDTO.roomId).getOrThrow(),
-        status: RoomStatus.occupied(),
+        id: deleteRoomDTO.roomId,
+        status: "occupied",
       });
 
       vi.mocked(mockRoomRepository.findById).mockResolvedValue(room);
@@ -136,10 +135,9 @@ describe("DeleteRoomUseCase", () => {
     it("should return RoomHasActiveBookingsError when room has active bookings", async () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
-      const roomId = RoomId.generate(deleteRoomDTO.roomId).getOrThrow();
       const room = givenValidRoom({
-        id: roomId,
-        status: RoomStatus.available(),
+        id: deleteRoomDTO.roomId,
+        status: "available",
       });
 
       // Create a booking with this room that is confirmed and in the future
@@ -147,7 +145,7 @@ describe("DeleteRoomUseCase", () => {
       futureDate.setDate(futureDate.getDate() + 7);
 
       const booking = givenValidBooking({
-        roomIds: [roomId],
+        roomIds: [room.id.value],
         status: "confirmed",
         checkOut: futureDate,
       });
@@ -175,8 +173,8 @@ describe("DeleteRoomUseCase", () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
       const room = givenValidRoom({
-        id: RoomId.generate(deleteRoomDTO.roomId).getOrThrow(),
-        status: RoomStatus.available(),
+        id: deleteRoomDTO.roomId,
+        status: "available",
       });
 
       vi.mocked(mockRoomRepository.findById).mockResolvedValue(room);
@@ -199,8 +197,8 @@ describe("DeleteRoomUseCase", () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
       const room = givenValidRoom({
-        id: RoomId.generate(deleteRoomDTO.roomId).getOrThrow(),
-        status: RoomStatus.available(),
+        id: deleteRoomDTO.roomId,
+        status: "available",
       });
 
       vi.mocked(mockRoomRepository.findById).mockResolvedValue(room);
@@ -222,15 +220,14 @@ describe("DeleteRoomUseCase", () => {
     it("should allow deletion when room has only cancelled bookings", async () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
-      const roomId = RoomId.generate(deleteRoomDTO.roomId).getOrThrow();
       const room = givenValidRoom({
-        id: roomId,
-        status: RoomStatus.available(),
+        id: deleteRoomDTO.roomId,
+        status: "available",
       });
 
       // Create a cancelled booking with this room
       const booking = givenValidBooking({
-        roomIds: [roomId],
+        roomIds: [room.id.value],
         status: "cancelled",
       });
 
@@ -252,10 +249,9 @@ describe("DeleteRoomUseCase", () => {
     it("should allow deletion when room has only past bookings", async () => {
       // Given
       const deleteRoomDTO = givenValidDeleteRoomDTO();
-      const roomId = RoomId.generate(deleteRoomDTO.roomId).getOrThrow();
       const room = givenValidRoom({
-        id: roomId,
-        status: RoomStatus.available(),
+        id: deleteRoomDTO.roomId,
+        status: "available",
       });
 
       // Create a past booking that has checked out
@@ -263,7 +259,7 @@ describe("DeleteRoomUseCase", () => {
       pastDate.setDate(pastDate.getDate() - 7);
 
       const booking = givenValidBooking({
-        roomIds: [roomId],
+        roomIds: [room.id.value],
         status: "checked_out",
         checkOut: pastDate,
       });

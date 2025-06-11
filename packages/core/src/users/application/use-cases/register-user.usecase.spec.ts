@@ -45,7 +45,7 @@ describe("RegisterUserUseCase", () => {
     const existingUserProps = givenValidUserProps();
     const existingUser = User.create(existingUserProps).getOrThrow();
     const dto = {
-      email: existingUserProps.email.value,
+      email: existingUserProps.email,
       password: "Password123",
       name: "John Doe",
       role: "guest" as const,

@@ -74,7 +74,7 @@ export class DeleteRoomUseCase {
 
       return {
         success: true,
-        roomId: room.id.value,
+        roomId: dto.roomId,
         roomNumber: room.number.value,
       };
     } catch (error) {

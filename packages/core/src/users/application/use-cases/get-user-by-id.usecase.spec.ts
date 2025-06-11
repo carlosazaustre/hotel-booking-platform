@@ -20,7 +20,7 @@ describe("GetUserByIdUseCase", () => {
     // Given
     const uuid = givenValidUuid();
     const userId = givenValidUserId(uuid);
-    const userProps = givenValidUserProps({ id: userId });
+    const userProps = givenValidUserProps({ id: uuid });
     const user = User.create(userProps).getOrThrow();
     vi.mocked(userRepository.findById).mockResolvedValueOnce(user);
 

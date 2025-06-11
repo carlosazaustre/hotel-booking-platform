@@ -63,7 +63,7 @@ export class RegisterUserUseCase {
     // 4. Create user profile (with provider ID but without password)
     const userOrError = User.create({
       name: dto.name,
-      email,
+      email: dto.email, // Pass primitive email string
       role: dto.role,
       providerId,
     });
