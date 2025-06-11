@@ -12,8 +12,8 @@ describe("User Entity", () => {
     // Then
     expect(result.isRight()).toBe(true);
     const user = result.getOrThrow();
-    expect(user.id.equals(props.id)).toBe(true);
-    expect(user.email.equals(props.email)).toBe(true);
+    expect(user.id.value).toBe(props.id);
+    expect(user.email.value).toBe(props.email);
     expect(user.name).toBe(props.name);
     expect(user.role).toBe(props.role);
   });
@@ -108,8 +108,8 @@ describe("User Entity", () => {
     expect(events[0]).toBeInstanceOf(UserRegisteredDomainEvent);
 
     const event = events[0] as UserRegisteredDomainEvent;
-    expect(event.userId.equals(props.id)).toBe(true);
-    expect(event.email.equals(props.email)).toBe(true);
+    expect(event.userId.value).toBe(props.id);
+    expect(event.email.value).toBe(props.email);
     expect(event.userRole).toBe(props.role);
     expect(event.occurredOn).toBeInstanceOf(Date);
   });
