@@ -1,16 +1,11 @@
-import { Money, MoneyCurrencyValue } from "@/shared/domain/value-objects/money";
 import { ValidationError } from "@/shared/validation/validation-error";
 import { givenValidUuid } from "@/test/fixtures/common";
-import { givenValidRoom, givenValidRoomId } from "@/test/fixtures/domain/rooms";
+import { givenValidRoom } from "@/test/fixtures/domain/rooms";
 import { givenMockedRoomRepository } from "@/test/mocks/room-repository.mock";
 import { vi } from "vitest";
 import type { PaginatedRoomsResult } from "../../domain/criteria/room-criteria";
 import type { Room } from "../../domain/entities/room";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
-import { Capacity } from "../../domain/value-objects/capacity";
-import { RoomNumber } from "../../domain/value-objects/room-number";
-import { RoomStatus } from "../../domain/value-objects/room-status";
-import { RoomType } from "../../domain/value-objects/room-type";
 import type { ListRoomsDTO } from "../dtos/list-rooms.dto";
 import type { RoomListResponseDTO } from "../dtos/room-list-response.dto";
 import { ListRoomsUseCase } from "./list-rooms.usecase";
@@ -34,23 +29,14 @@ describe("ListRoomsUseCase", () => {
       status: string;
     }> = {},
   ): Room => {
-    const roomId = givenValidRoomId(overrides.id || givenValidUuid());
-    const roomNumber = RoomNumber.create(overrides.number || "101").getOrThrow();
-    const roomType = RoomType.create(overrides.type || "double").getOrThrow();
-    const price = Money.create({
-      amount: overrides.price || 100,
-      currency: MoneyCurrencyValue.USD,
-    }).getOrThrow();
-    const capacity = Capacity.create(overrides.capacity || 2).getOrThrow();
-    const status = overrides.status ? RoomStatus.create(overrides.status).getOrThrow() : RoomStatus.available();
-
     return givenValidRoom({
-      id: roomId,
-      number: roomNumber,
-      type: roomType,
-      price,
-      capacity,
-      status,
+      id: overrides.id || givenValidUuid(),
+      number: overrides.number || "101",
+      type: overrides.type || "double",
+      priceAmount: overrides.price || 100,
+      priceCurrency: "USD",
+      capacity: overrides.capacity || 2,
+      status: overrides.status || "available",
     });
   };
 

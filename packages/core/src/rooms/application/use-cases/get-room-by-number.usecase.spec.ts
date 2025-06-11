@@ -1,6 +1,6 @@
 import type { ValidationError } from "@/shared/validation/validation-error";
 import { givenInvalidRoomNumberString, givenValidRoomNumberString } from "@/test/fixtures/common";
-import { givenOccupiedRoomStatus, givenValidRoom, givenValidRoomNumber } from "@/test/fixtures/domain/rooms";
+import { givenValidRoom, givenValidRoomNumber } from "@/test/fixtures/domain/rooms";
 import { givenMockedRoomRepository } from "@/test/mocks/room-repository.mock";
 import { vi } from "vitest";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
@@ -20,7 +20,7 @@ describe("GetRoomByNumberUseCase", () => {
       // Given
       const roomNumberString = givenValidRoomNumberString();
       const roomNumber = givenValidRoomNumber(roomNumberString);
-      const room = givenValidRoom({ number: roomNumber });
+      const room = givenValidRoom({ number: roomNumberString });
       const dto = { roomNumber: roomNumberString };
 
       vi.mocked(roomRepository.findByNumber).mockResolvedValueOnce(room);
@@ -46,7 +46,7 @@ describe("GetRoomByNumberUseCase", () => {
       // Given
       const roomNumberString = givenValidRoomNumberString();
       const roomNumber = givenValidRoomNumber(roomNumberString);
-      const room = givenValidRoom({ number: roomNumber }); // Default status is available
+      const room = givenValidRoom({ number: roomNumberString }); // Default status is available
       const dto = { roomNumber: roomNumberString };
 
       vi.mocked(roomRepository.findByNumber).mockResolvedValueOnce(room);
@@ -66,8 +66,8 @@ describe("GetRoomByNumberUseCase", () => {
       const roomNumberString = givenValidRoomNumberString();
       const roomNumber = givenValidRoomNumber(roomNumberString);
       const room = givenValidRoom({
-        number: roomNumber,
-        status: givenOccupiedRoomStatus(),
+        number: roomNumberString,
+        status: "occupied",
       });
       const dto = { roomNumber: roomNumberString };
 
@@ -87,7 +87,7 @@ describe("GetRoomByNumberUseCase", () => {
       // Given
       const roomNumberString = "  101a  "; // lowercase with spaces
       const normalizedRoomNumber = givenValidRoomNumber("101A"); // normalized version
-      const room = givenValidRoom({ number: normalizedRoomNumber });
+      const room = givenValidRoom({ number: "101A" });
       const dto = { roomNumber: roomNumberString };
 
       vi.mocked(roomRepository.findByNumber).mockResolvedValueOnce(room);

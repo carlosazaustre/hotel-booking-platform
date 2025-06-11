@@ -20,7 +20,7 @@ describe("GetUserByEmailUseCase", () => {
     // Given
     const email = givenValidEmailString();
     const emailVO = givenValidEmail(email);
-    const userProps = givenValidUserProps({ email: emailVO });
+    const userProps = givenValidUserProps({ email });
     const user = User.create(userProps).getOrThrow();
     vi.mocked(userRepository.findByEmail).mockResolvedValueOnce(user);
 

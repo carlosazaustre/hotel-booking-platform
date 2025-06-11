@@ -30,7 +30,20 @@ export class CreateRoomUseCase {
         return authorizationError;
       }
 
-      // 2. Check room number uniqueness (we need to create RoomNumber VO for repository lookup)
+      // 2. Validate room data first (without persisting)
+      const roomValidationResult = Room.create({
+        number: dto.roomNumber,
+        type: dto.type,
+        priceAmount: dto.priceAmount,
+        priceCurrency: dto.priceCurrency,
+        capacity: dto.capacity,
+      });
+
+      if (roomValidationResult.isLeft()) {
+        return roomValidationResult.getLeft();
+      }
+
+      // 3. Check room number uniqueness only after validation passes
       const roomNumberResult = RoomNumber.create(dto.roomNumber);
       if (roomNumberResult.isLeft()) {
         return roomNumberResult.getLeft();
@@ -42,13 +55,13 @@ export class CreateRoomUseCase {
         return uniquenessError;
       }
 
-      // 3. Create and persist the room (entity will handle primitive validation)
+      // 4. Create and persist the room (we already know it's valid)
       const roomResult = await this.createAndPersistRoom(dto);
       if ("field" in roomResult) {
         return roomResult;
       }
 
-      // 4. Return success result
+      // 5. Return success result
       return this.createSuccessResult(roomResult as Room);
     } catch (error) {
       return this.handleRepositoryError(error);

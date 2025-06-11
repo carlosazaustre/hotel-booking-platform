@@ -4,7 +4,7 @@ import { BookingStatus } from "@/bookings/domain/value-objects/booking-status";
 import { DateRange } from "@/bookings/domain/value-objects/date-range";
 import type { RoomId } from "@/rooms/domain/value-objects/room-id";
 import { Money, MoneyCurrencyValue } from "@/shared/domain/value-objects/money";
-import { givenValidMoney, givenValidPrice, givenValidDates, givenValidUuid } from "../common";
+import { givenValidDates, givenValidMoney, givenValidPrice, givenValidUuid } from "../common";
 import { givenValidRoomIds } from "./rooms";
 import { givenValidUserId } from "./users";
 
@@ -61,7 +61,7 @@ export function givenBookingPropsWithZeroTotalPrice() {
 }
 
 interface BookingOverrides {
-  roomIds?: RoomId[];
+  roomIds?: string[];
   status?: string;
   checkOut?: Date;
 }
@@ -81,10 +81,7 @@ export function givenValidBooking(overrides: BookingOverrides = {}): Booking {
   }
 
   if (overrides.status) {
-    const statusResult = BookingStatus.create(overrides.status);
-    if (statusResult.isRight()) {
-      bookingProps = { ...bookingProps, status: statusResult.getRight() };
-    }
+    bookingProps = { ...bookingProps, status: overrides.status };
   }
 
   if (overrides.checkOut) {

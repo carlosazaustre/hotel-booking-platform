@@ -120,14 +120,7 @@ export class Booking extends AggregateRoot {
       bookingId = BookingId.generate().getOrThrow();
     }
 
-    const booking = new Booking(
-      bookingId,
-      guestId,
-      roomIds,
-      dateRange,
-      status,
-      totalPrice,
-    );
+    const booking = new Booking(bookingId, guestId, roomIds, dateRange, status, totalPrice);
 
     booking.addDomainEvent(new BookingCreatedEvent(booking.id, booking.guestId));
     return Either.right(booking);

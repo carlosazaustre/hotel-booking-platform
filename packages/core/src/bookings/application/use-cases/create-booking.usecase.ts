@@ -151,7 +151,7 @@ export class CreateBookingUseCase {
   }): Booking | ValidationError {
     const bookingResult = Booking.create({
       guestId: params.guestId.value,
-      roomIds: params.roomIds.map(r => r.value),
+      roomIds: params.roomIds.map((r) => r.value),
       checkInDate: params.dateRange.checkIn,
       checkOutDate: params.dateRange.checkOut,
       status: "pending",

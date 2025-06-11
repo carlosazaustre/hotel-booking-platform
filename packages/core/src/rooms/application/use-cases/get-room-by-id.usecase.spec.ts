@@ -1,6 +1,6 @@
 import type { ValidationError } from "@/shared/validation/validation-error";
 import { givenInvalidUuid, givenValidUuid } from "@/test/fixtures/common";
-import { givenOccupiedRoomStatus, givenValidRoom, givenValidRoomId } from "@/test/fixtures/domain/rooms";
+import { givenValidRoom, givenValidRoomId } from "@/test/fixtures/domain/rooms";
 import { givenMockedRoomRepository } from "@/test/mocks/room-repository.mock";
 import { vi } from "vitest";
 import type { RoomRepository } from "../../domain/repositories/room-repository";
@@ -67,7 +67,7 @@ describe("GetRoomByIdUseCase", () => {
       const roomId = givenValidRoomId(uuid);
       const room = givenValidRoom({
         id: roomId,
-        status: givenOccupiedRoomStatus(),
+        status: "occupied",
       });
       const dto = { roomId: uuid };
 

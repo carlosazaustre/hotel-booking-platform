@@ -12,7 +12,7 @@ describe("Booking", () => {
     // Then
     expect(booking.id.value).toEqual(props.id);
     expect(booking.guestId.value).toEqual(props.guestId);
-    expect(booking.roomIds.map(r => r.value)).toEqual(props.roomIds);
+    expect(booking.roomIds.map((r) => r.value)).toEqual(props.roomIds);
     expect(booking.dateRange.checkIn).toEqual(props.checkInDate);
     expect(booking.dateRange.checkOut).toEqual(props.checkOutDate);
     expect(booking.status.value).toEqual(props.status);
