@@ -87,10 +87,11 @@ export function givenValidBooking(overrides: BookingOverrides = {}): Booking {
   if (overrides.checkOut) {
     const checkIn = new Date();
     checkIn.setDate(overrides.checkOut.getDate() - 3); // 3 days before checkout
-    const dateRangeResult = DateRange.create(checkIn, overrides.checkOut);
-    if (dateRangeResult.isRight()) {
-      bookingProps = { ...bookingProps, dateRange: dateRangeResult.getRight() };
-    }
+    bookingProps = {
+      ...bookingProps,
+      checkInDate: checkIn,
+      checkOutDate: overrides.checkOut,
+    };
   }
 
   return Booking.create(bookingProps).getOrThrow();
