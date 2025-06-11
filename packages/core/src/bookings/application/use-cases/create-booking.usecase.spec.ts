@@ -50,8 +50,8 @@ describe("CreateBookingUseCase", () => {
     it("should create a booking with payment when all conditions are met", async () => {
       // Given
       const user = givenValidUser();
-      const room1 = givenAvailableRoom({ price: givenValidRoomPrice(100) });
-      const room2 = givenAvailableRoom({ price: givenValidRoomPrice(150) });
+      const room1 = givenAvailableRoom({ priceAmount: 100 });
+      const room2 = givenAvailableRoom({ priceAmount: 150 });
 
       const dto: CreateBookingDTO = {
         guestId: user.id.value,
@@ -86,7 +86,7 @@ describe("CreateBookingUseCase", () => {
     it("should create a booking with single room", async () => {
       // Given
       const user = givenValidUser();
-      const room = givenAvailableRoom({ price: givenValidRoomPrice(200) });
+      const room = givenAvailableRoom({ priceAmount: 200 });
 
       const dto: CreateBookingDTO = {
         guestId: user.id.value,
