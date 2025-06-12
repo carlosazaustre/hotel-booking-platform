@@ -6,6 +6,7 @@ import { InconsistentCapacityForTypeError } from "../errors/invalid-room.error";
 import { RoomCreatedEvent } from "../events/room-created.event";
 import { RoomMarkedForMaintenanceEvent } from "../events/room-marked-for-maintenance.event";
 import { RoomStatusChangedEvent } from "../events/room-status-changed.event";
+import { RoomUpdatedEvent } from "../events/room-updated.event";
 import { Capacity } from "../value-objects/capacity";
 import { RoomId } from "../value-objects/room-id";
 import { RoomNumber } from "../value-objects/room-number";
@@ -32,6 +33,13 @@ export interface RoomProps {
   priceCurrency: string;
   capacity: number;
   status?: string;
+}
+
+export interface RoomUpdateProps {
+  type?: string;
+  priceAmount?: number;
+  priceCurrency?: string;
+  capacity?: number;
 }
 
 const ROOM_TYPE_MAX_CAPACITY: Record<RoomTypeValue, number> = {
@@ -172,6 +180,110 @@ export class Room extends AggregateRoot {
     this.addDomainEvent(
       new RoomCreatedEvent(this.id, this.number, this.type.value as RoomTypeValue, this.capacity.value),
     );
+  }
+
+  /**
+   * Updates the room with new properties and emits a RoomUpdatedEvent.
+   * Only allows updating mutable properties (type, price, capacity).
+   * Room number is immutable and cannot be changed.
+   * @param updateProps - Properties to update
+   * @returns Either a validation error or the updated room
+   */
+  update(updateProps: RoomUpdateProps): Either<ValidationError, Room> {
+    const errors: ValidationError[] = [];
+    const changes: RoomUpdatedEvent["changes"] = {};
+
+    // Use current values as defaults
+    let newType = this.type;
+    let newPrice = this.price;
+    let newCapacity = this.capacity;
+
+    // Validate and update type if provided
+    if (updateProps.type !== undefined) {
+      const typeResult = RoomType.create(updateProps.type);
+      if (typeResult.isLeft()) {
+        errors.push(typeResult.getLeft());
+      } else {
+        const updatedType = typeResult.getRight();
+        if (!updatedType.equals(this.type)) {
+          changes.type = {
+            previous: this.type.value as RoomTypeValue,
+            current: updatedType.value as RoomTypeValue,
+          };
+          newType = updatedType;
+        }
+      }
+    }
+
+    // Validate and update capacity if provided
+    if (updateProps.capacity !== undefined) {
+      const capacityResult = Capacity.create(updateProps.capacity);
+      if (capacityResult.isLeft()) {
+        errors.push(capacityResult.getLeft());
+      } else {
+        const updatedCapacity = capacityResult.getRight();
+        if (updatedCapacity.value !== this.capacity.value) {
+          changes.capacity = {
+            previous: this.capacity.value,
+            current: updatedCapacity.value,
+          };
+          newCapacity = updatedCapacity;
+        }
+      }
+    }
+
+    // Validate and update price if provided
+    if (updateProps.priceAmount !== undefined || updateProps.priceCurrency !== undefined) {
+      const priceAmount = updateProps.priceAmount ?? this.price.amount;
+      const priceCurrency = updateProps.priceCurrency ?? this.price.currency;
+
+      const priceResult = Money.create({
+        amount: priceAmount,
+        currency: priceCurrency as MoneyCurrencyValue,
+      });
+
+      if (priceResult.isLeft()) {
+        errors.push(priceResult.getLeft());
+      } else {
+        const updatedPrice = priceResult.getRight();
+        if (!updatedPrice.equals(this.price)) {
+          if (updatedPrice.amount !== this.price.amount) {
+            changes.priceAmount = {
+              previous: this.price.amount,
+              current: updatedPrice.amount,
+            };
+          }
+          if (updatedPrice.currency !== this.price.currency) {
+            changes.priceCurrency = {
+              previous: this.price.currency,
+              current: updatedPrice.currency,
+            };
+          }
+          newPrice = updatedPrice;
+        }
+      }
+    }
+
+    // Return early if there are validation errors
+    if (errors.length > 0) {
+      return Either.left(errors[0]);
+    }
+
+    // Validate capacity consistency with type
+    const allowedMax = ROOM_TYPE_MAX_CAPACITY[newType.value as RoomTypeValue];
+    if (allowedMax !== undefined && newCapacity.value > allowedMax) {
+      return Either.left(new InconsistentCapacityForTypeError(newType.value, newCapacity.value));
+    }
+
+    // Create updated room with same ID and number but new properties
+    const updatedRoom = new Room(this.id, this.number, newType, newPrice, newCapacity, this._status);
+
+    // Emit update event only if there are actual changes
+    if (Object.keys(changes).length > 0) {
+      updatedRoom.addDomainEvent(new RoomUpdatedEvent(this.id, changes));
+    }
+
+    return Either.right(updatedRoom);
   }
 
   equals(other: Room): boolean {

@@ -87,3 +87,25 @@ export class RoomHasActiveBookingsError extends ValidationError {
     this.name = "RoomHasActiveBookingsError";
   }
 }
+
+export class UnauthorizedRoomUpdateError extends ValidationError {
+  constructor() {
+    super({
+      field: "userRole",
+      message: "Only administrators can update rooms",
+      code: "unauthorized_room_update",
+    });
+    this.name = "UnauthorizedRoomUpdateError";
+  }
+}
+
+export class RoomCannotBeUpdatedWhileOccupiedError extends ValidationError {
+  constructor(roomId: string) {
+    super({
+      field: "roomId",
+      message: `Room ${roomId} is currently occupied and cannot be updated`,
+      code: "room_cannot_be_updated_while_occupied",
+    });
+    this.name = "RoomCannotBeUpdatedWhileOccupiedError";
+  }
+}
