@@ -199,7 +199,9 @@ describe("RoomAvailabilityService", () => {
       const dateRange = DateRange.create(new Date("2024-06-01"), new Date("2024-06-05")).getRight();
       
       vi.mocked(roomRepository.findAll).mockResolvedValueOnce([room1, room2]);
-      vi.mocked(roomRepository.findById).mockResolvedValue(room1).mockResolvedValue(room2);
+      vi.mocked(roomRepository.findById)
+        .mockResolvedValueOnce(room1)
+        .mockResolvedValueOnce(room2);
       vi.mocked(bookingRepository.findByDateRange).mockResolvedValue(undefined);
 
       // When
