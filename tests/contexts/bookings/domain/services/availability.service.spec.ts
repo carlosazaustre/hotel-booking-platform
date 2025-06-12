@@ -181,7 +181,6 @@ describe("RoomAvailabilityService", () => {
       const dateRange = DateRange.create(new Date("2024-06-01"), new Date("2024-06-05")).getRight();
       
       vi.mocked(roomRepository.findAll).mockResolvedValueOnce([availableRoom, maintenanceRoom]);
-      vi.mocked(roomRepository.findById).mockResolvedValue(availableRoom);
       vi.mocked(bookingRepository.findByDateRange).mockResolvedValue(undefined);
 
       // When
@@ -189,7 +188,7 @@ describe("RoomAvailabilityService", () => {
 
       // Then
       expect(result).toEqual([availableRoom.id]);
-      expect(roomRepository.findById).toHaveBeenCalledTimes(1); // Only called for available room
+      expect(roomRepository.findAll).toHaveBeenCalledOnce();
     });
 
     it("should return available rooms without bookings", async () => {
