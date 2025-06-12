@@ -260,7 +260,7 @@ export class CreateBookingUseCase {
       }
 
       // Use AvailabilityService to check if room is available for the date range
-      const isAvailable = await this.availabilityService.checkRoomAvailability(roomId, dateRange);
+      const isAvailable = await this.availabilityService.checkRoomAvailability(room, dateRange);
       if (!isAvailable) {
         return new ApplicationRoomNotAvailableError(roomId.value);
       }
