@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.11.0](https://github.com/carlosazaustre/hotel-booking-platform/compare/hotel-booking-platform-v1.10.0...hotel-booking-platform-v1.11.0) (2025-06-12)
+
+
+### Features
+
+* Add CreateBookingUseCase for hotel reservation management ([#32](https://github.com/carlosazaustre/hotel-booking-platform/issues/32)) ([e84cb0e](https://github.com/carlosazaustre/hotel-booking-platform/commit/e84cb0eeda9988dd8e7937b7f16fad06cbbcfd24))
+* Add GetUserByEmailUseCase for retrieving user information by email ([#16](https://github.com/carlosazaustre/hotel-booking-platform/issues/16)) ([955a368](https://github.com/carlosazaustre/hotel-booking-platform/commit/955a3683f04711f512f3c484f92993abc68d1eb8))
+* Add TypeScript path aliases for cleaner module imports ([#75](https://github.com/carlosazaustre/hotel-booking-platform/issues/75)) ([cef4754](https://github.com/carlosazaustre/hotel-booking-platform/commit/cef47546423ee19112dccdf598ef289c75d06d8f))
+* **auth:** introduce RefreshToken value object for stronger type safety ([#27](https://github.com/carlosazaustre/hotel-booking-platform/issues/27)) ([9774c33](https://github.com/carlosazaustre/hotel-booking-platform/commit/9774c331c1b54bb19abb43ec54d2211acb1a1737))
+* **ci:** add Copilot setup workflow for GitHub Actions ([170eab7](https://github.com/carlosazaustre/hotel-booking-platform/commit/170eab76a9627a36b4523c5f768821c374426221))
+* **ci:** update dependency installation to use workspaces ([b8e036f](https://github.com/carlosazaustre/hotel-booking-platform/commit/b8e036f6d4b428b5c2e7fd434845cbd576a294da))
+* **copilot:** modify setup steps for Node.js and streamline dependencies ([b8e036f](https://github.com/carlosazaustre/hotel-booking-platform/commit/b8e036f6d4b428b5c2e7fd434845cbd576a294da))
+* **devcontainer:** add initial devcontainer configuration for Node.js and TypeScript ([7fed056](https://github.com/carlosazaustre/hotel-booking-platform/commit/7fed0567af9ceb1b5e2d5d865b8b389b791eb5ea))
+* **devcontainer:** configure Dockerfile and devcontainer settings for Node.js and TypeScript ([54a66df](https://github.com/carlosazaustre/hotel-booking-platform/commit/54a66df4f851e4672eb934958f0c14714c48c642))
+* Implement auth module with external provider delegation ([#24](https://github.com/carlosazaustre/hotel-booking-platform/issues/24)) ([310a6ea](https://github.com/carlosazaustre/hotel-booking-platform/commit/310a6ea3e4b277a95e6033db63ed0677848375f1))
+* **users:** :wrench: add typescript config and central module to repo ([#1](https://github.com/carlosazaustre/hotel-booking-platform/issues/1)) ([6d4c7fb](https://github.com/carlosazaustre/hotel-booking-platform/commit/6d4c7fbbcaf0850b78f5319ac5353f0850117deb))
+
+
+### Bug Fixes
+
+* **ci:** remove workspaces flag from npm install command ([1932533](https://github.com/carlosazaustre/hotel-booking-platform/commit/193253377ab47d40c0770f5f1b64585abbd85845))
+* **config:** update coverage exclude patterns in vitest configuration ([7be52eb](https://github.com/carlosazaustre/hotel-booking-platform/commit/7be52eb2ab69136c6a71eb1eca572077732809ad))
+* **config:** update coverage exclude patterns in vitest configuration ([41bf4d0](https://github.com/carlosazaustre/hotel-booking-platform/commit/41bf4d0056abd5a306096fcf1e125ae983780abd))
+* fix formatting in prepare script ([2ab77cb](https://github.com/carlosazaustre/hotel-booking-platform/commit/2ab77cbd3e951c45e373bcd05fa46ced45ebfad3))
+* **scripts:** remove npm install from prepare script ([a336148](https://github.com/carlosazaustre/hotel-booking-platform/commit/a3361488c7f7b87b8621713bdcbcdf2df6650431))
+
 ## [1.10.0](https://github.com/carlosazaustre/hotel-booking-platform/compare/v1.9.0...v1.10.0) (2025-06-02)
 
 
