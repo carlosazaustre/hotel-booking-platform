@@ -16,10 +16,16 @@ import { givenMockedBookingRepository } from "@/test/mocks/booking-repository.mo
 import { givenMockedPaymentRepository } from "@/test/mocks/payment-repository.mock";
 import { givenMockedRoomRepository } from "@/test/mocks/room-repository.mock";
 import { givenMockedUserRepository } from "@/test/mocks/user-repository.mock";
+import {
+  givenMockedAvailabilityService,
+  givenAvailabilityServiceReturns,
+  givenRoomIsNotAvailable,
+} from "@/test/mocks/availability-service.mock";
 import type { UserRepository } from "@/users/domain/repositories/user-repository";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BookingRepository } from "@/bookings/domain/repositories/BookingRepository";
 import type { BookingPriceCalculator } from "@/bookings/domain/services/booking-price-calculator.service";
+import type { AvailabilityService } from "@/bookings/domain/services/availability.service";
 import type { CreateBookingDTO } from "@/bookings/application/dtos/create-booking.dto";
 import { CreateBookingUseCase } from "@/bookings/application/use-cases/create-booking.usecase";
 
@@ -29,6 +35,7 @@ describe("CreateBookingUseCase", () => {
   let paymentRepository: PaymentRepository;
   let userRepository: UserRepository;
   let bookingPriceCalculator: BookingPriceCalculator;
+  let availabilityService: AvailabilityService;
   let useCase: CreateBookingUseCase;
 
   beforeEach(() => {
@@ -37,12 +44,14 @@ describe("CreateBookingUseCase", () => {
     paymentRepository = givenMockedPaymentRepository();
     userRepository = givenMockedUserRepository();
     bookingPriceCalculator = givenMockedBookingPriceCalculator();
+    availabilityService = givenMockedAvailabilityService();
     useCase = new CreateBookingUseCase(
       bookingRepository,
       roomRepository,
       paymentRepository,
       userRepository,
       bookingPriceCalculator,
+      availabilityService,
     );
   });
 
@@ -64,6 +73,7 @@ describe("CreateBookingUseCase", () => {
       vi.mocked(userRepository.findById).mockResolvedValueOnce(user);
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(room1).mockResolvedValueOnce(room2);
       givenPriceCalculatorReturns(bookingPriceCalculator, 250); // 100 + 150
+      givenAvailabilityServiceReturns(availabilityService, true); // Rooms are available
 
       // When
       const result = await useCase.execute(dto);
@@ -71,6 +81,7 @@ describe("CreateBookingUseCase", () => {
       // Then
       expect(userRepository.findById).toHaveBeenCalledWith(user.id);
       expect(roomRepository.findById).toHaveBeenCalledTimes(2);
+      expect(availabilityService.checkRoomAvailability).toHaveBeenCalledTimes(2);
       expect(bookingPriceCalculator.calculateTotalPrice).toHaveBeenCalledWith([room1.id, room2.id]);
       expect(bookingRepository.save).toHaveBeenCalledWith(expect.any(Object));
       expect(paymentRepository.save).toHaveBeenCalledWith(expect.any(Object));
@@ -99,6 +110,7 @@ describe("CreateBookingUseCase", () => {
       vi.mocked(userRepository.findById).mockResolvedValueOnce(user);
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(room);
       givenPriceCalculatorReturns(bookingPriceCalculator, 200);
+      givenAvailabilityServiceReturns(availabilityService, true); // Room is available
 
       // When
       const result = await useCase.execute(dto);
@@ -245,6 +257,7 @@ describe("CreateBookingUseCase", () => {
 
       vi.mocked(userRepository.findById).mockResolvedValueOnce(user);
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(occupiedRoom);
+      givenRoomIsNotAvailable(availabilityService, occupiedRoom.id); // Room is not available
 
       // When
       const result = await useCase.execute(dto);
@@ -269,6 +282,7 @@ describe("CreateBookingUseCase", () => {
 
       vi.mocked(userRepository.findById).mockResolvedValueOnce(user);
       vi.mocked(roomRepository.findById).mockResolvedValueOnce(availableRoom).mockResolvedValueOnce(undefined);
+      givenAvailabilityServiceReturns(availabilityService, true); // First room is available
 
       // When
       const result = await useCase.execute(dto);

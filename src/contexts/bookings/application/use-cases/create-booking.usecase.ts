@@ -10,6 +10,7 @@ import type { UserRepository } from "@/users/domain/repositories/user-repository
 import { UserId } from "@/users/domain/value-objects/user-id";
 import { Booking } from "../../domain/entities/booking";
 import type { BookingRepository } from "../../domain/repositories/BookingRepository";
+import type { AvailabilityService } from "../../domain/services/availability.service";
 import type { BookingPriceCalculator } from "../../domain/services/booking-price-calculator.service";
 import type { BookingId } from "../../domain/value-objects/booking-id";
 import { BookingStatus } from "../../domain/value-objects/booking-status";
@@ -28,7 +29,7 @@ import {
  *
  * This use case handles the complete booking flow:
  * 1. Validates the requesting user exists
- * 2. Validates all requested rooms exist and are available
+ * 2. Validates all requested rooms exist and are available for the date range
  * 3. Calculates the total price using the booking price calculator domain service
  * 4. Creates a booking in pending status
  * 5. Creates a payment record for the booking
@@ -41,7 +42,8 @@ import {
  *   roomRepository,
  *   paymentRepository,
  *   userRepository,
- *   bookingPriceCalculator
+ *   bookingPriceCalculator,
+ *   availabilityService
  * );
  *
  * const result = await useCase.execute({
@@ -60,6 +62,7 @@ export class CreateBookingUseCase {
     private readonly paymentRepository: PaymentRepository,
     private readonly userRepository: UserRepository,
     private readonly bookingPriceCalculator: BookingPriceCalculator,
+    private readonly availabilityService: AvailabilityService,
   ) {}
 
   /**
@@ -85,8 +88,8 @@ export class CreateBookingUseCase {
       return new ApplicationUserNotFoundError(dto.guestId);
     }
 
-    // 3. Validate rooms exist and are available
-    const roomsOrError = await this.validateRooms(roomIds);
+    // 3. Validate rooms exist and are available for the date range
+    const roomsOrError = await this.validateRooms(roomIds, dateRange);
     if (
       roomsOrError instanceof ApplicationRoomNotFoundError ||
       roomsOrError instanceof ApplicationRoomNotAvailableError
@@ -239,13 +242,15 @@ export class CreateBookingUseCase {
   }
 
   /**
-   * Validates that all rooms exist and are available.
+   * Validates that all rooms exist and are available for the given date range.
    *
    * @param roomIds - List of RoomId to validate
+   * @param dateRange - The date range for the booking
    * @returns An array of Room entities if all exist and are available, or a domain error
    */
   private async validateRooms(
     roomIds: RoomId[],
+    dateRange: DateRange,
   ): Promise<Room[] | ApplicationRoomNotFoundError | ApplicationRoomNotAvailableError> {
     const rooms: Room[] = [];
     for (const roomId of roomIds) {
@@ -253,9 +258,13 @@ export class CreateBookingUseCase {
       if (!room) {
         return new ApplicationRoomNotFoundError(roomId.value);
       }
-      if (!room.isAvailable()) {
+
+      // Use AvailabilityService to check if room is available for the date range
+      const isAvailable = await this.availabilityService.checkRoomAvailability(roomId, dateRange);
+      if (!isAvailable) {
         return new ApplicationRoomNotAvailableError(roomId.value);
       }
+
       rooms.push(room);
     }
 
