@@ -113,16 +113,33 @@ export class RoomAvailabilityService implements AvailabilityService {
     // Filter out rooms in maintenance
     const availableRooms = allRooms.filter((room) => !room.status.isInMaintenance());
 
-    // Check availability for each room
-    const availabilityChecks = await Promise.all(
-      availableRooms.map(async (room) => ({
-        roomId: room.id,
-        isAvailable: await this.checkRoomAvailability(room.id, dateRange),
-      })),
-    );
+    // Check availability for each room directly using allRooms data
+    const existingBookings = await this.bookingRepository.findByDateRange(dateRange);
+    const availableRoomIds = availableRooms.filter((room) => {
+      // Check if room is in maintenance
+      if (room.status.isInMaintenance()) {
+        return false;
+      }
 
-    // Return only available room IDs
-    return availabilityChecks.filter((check) => check.isAvailable).map((check) => check.roomId);
+      // Check for overlapping bookings
+      if (existingBookings) {
+        for (const booking of existingBookings) {
+          if (booking.status.value === "cancelled") {
+            continue;
+          }
+
+          // Check if this booking includes the room and overlaps with the date range
+          const hasRoom = booking.roomIds.some((id) => id.equals(room.id));
+          if (hasRoom && this.dateRangesOverlap(dateRange, booking.dateRange)) {
+            return false; // Room is booked during this period
+          }
+        }
+      }
+
+      return true; // Room is available
+    }).map((room) => room.id);
+
+    return availableRoomIds;
   }
 
   /**
