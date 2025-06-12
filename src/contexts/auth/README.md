@@ -1,6 +1,6 @@
-# Documentación del Módulo Auth
+# Documentación del Contexto Auth
 
-Módulo de autenticación para delegar la autenticación a proveedores externos (Clerk, Auth0, etc.) siguiendo principios de Arquitectura Limpia y DDD.
+Contexto de autenticación para delegar la autenticación a proveedores externos (Clerk, Auth0, etc.) siguiendo principios de Arquitectura Limpia y DDD.
 
 ## Lenguaje Ubicuo
 

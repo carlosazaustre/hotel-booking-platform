@@ -1,8 +1,8 @@
-# Documentación del Módulo Users
+# Documentación del Contexto Users
 
 Gestión de perfiles de usuario siguiendo principios de Arquitectura Limpia y DDD.
 
-**NOTA:** La autenticación ahora es manejada por el módulo `auth` separado. Este módulo solo gestiona datos de perfil de usuario y roles.
+**NOTA:** La autenticación ahora es manejada por el contexto `auth` separado. Este contexto solo gestiona datos de perfil de usuario y roles.
 
 ## Lenguaje Ubicuo
 

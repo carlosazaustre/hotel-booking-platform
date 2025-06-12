@@ -12,11 +12,11 @@
 
 ## Visión General
 
-Hotel Booking Platform implementa Clean Architecture con Domain-Driven Design, organizando el código en módulos verticales que encapsulan toda la funcionalidad relacionada con un contexto de negocio específico.
+Hotel Booking Platform implementa Clean Architecture con Domain-Driven Design, organizando el código en bounded contexts que encapsulan toda la funcionalidad relacionada con un área específica del negocio.
 
 ```mermaid
 graph TB
-    subgraph "Presentation Layer"
+    subgraph "Presentation Layer (Futuro)"
         API[REST API]
         WEB[Web App]
         ADMIN[Admin Panel]
@@ -40,9 +40,9 @@ graph TB
         REPO[Repositories]
     end
     
-    API --> UC
-    WEB --> UC
-    ADMIN --> UC
+    API -.-> UC
+    WEB -.-> UC
+    ADMIN -.-> UC
     UC --> E
     UC --> DS
     E --> VO
@@ -205,12 +205,12 @@ Los agregados emiten eventos de dominio que pueden ser procesados de forma asín
 ### MongoDB
 - Flexibilidad en el modelo de datos
 - Escalabilidad horizontal
-- Buen soporte para event sourcing
+- Buen soporte para agregados de DDD
 
-### Monorepo con npm workspaces
-- Compartir código entre aplicaciones
-- Versionado unificado
-- Desarrollo más ágil
+### Arquitectura Monolítica Modular
+- Separación clara por bounded contexts
+- Facilidad de desarrollo inicial
+- Preparado para migrar a microservicios si es necesario
 
 ### Vitest
 - Compatibilidad con Jest
@@ -224,4 +224,4 @@ Los agregados emiten eventos de dominio que pueden ser procesados de forma asín
 
 ---
 
-**Última actualización**: Mayo 2025
+**Última actualización**: Junio 2025

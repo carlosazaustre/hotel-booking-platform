@@ -7,14 +7,14 @@ This project uses JSDoc comments to document all public APIs, classes, interface
 To generate the HTML documentation:
 
 ```bash
-# Generate documentation for all packages
+# Generate documentation for the entire project
 npm run docs
 
-# Or generate documentation for the core package only
-cd packages/core && npm run docs
+# View the generated documentation
+open docs/codebase/index.html
 ```
 
-The generated documentation will be available in `packages/core/docs/index.html`.
+The generated documentation will be available in `docs/codebase/index.html`.
 
 ## Documentation Standards
 
@@ -159,7 +159,7 @@ The following components have been documented with JSDoc:
 
 ## Viewing Documentation
 
-After running `npm run docs`, open `packages/core/docs/index.html` in your browser to view the generated documentation.
+After running `npm run docs`, open `docs/codebase/index.html` in your browser to view the generated documentation.
 
 The documentation includes:
 - Class and interface hierarchies

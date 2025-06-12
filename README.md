@@ -13,9 +13,9 @@ Plataforma de reservas hoteleras construida con Node.js y TypeScript, siguiendo 
   - [🏗️ Arquitectura](#️-arquitectura)
     - [Principios de Diseño](#principios-de-diseño)
   - [📁 Estructura del Proyecto](#-estructura-del-proyecto)
-    - [Estructura de un Módulo](#estructura-de-un-módulo)
-  - [📚 Documentación de Módulos](#-documentación-de-módulos)
-    - [Core Modules](#core-modules)
+    - [Estructura de un Contexto](#estructura-de-un-contexto)
+  - [📚 Documentación de Contextos](#-documentación-de-contextos)
+    - [Core Contexts](#core-contexts)
     - [Aplicaciones](#aplicaciones)
   - [🚀 Inicio Rápido](#-inicio-rápido)
     - [Requisitos](#requisitos)
@@ -38,55 +38,53 @@ Este proyecto implementa **Clean Architecture** con vertical slicing, organizand
 - **SOLID**: Principios de diseño orientado a objetos
 - **Vertical Slicing**: Organización por features/módulos
 
-Para más detalles sobre la arquitectura y patrones utilizados, consulta [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Para más detalles sobre la arquitectura y patrones utilizados, consulta [docs/architecture.md](docs/architecture.md).
 
 ## 📁 Estructura del Proyecto
 
 ```
 hotel-booking-platform/
-├── packages/
-│   ├── core/                 # Lógica de negocio central
-│   │   └── src/
-│   │       ├── _shared/      # Componentes compartidos (VOs, base classes)
-│   │       ├── auth/         # Módulo de autenticación (delegación externa)
-│   │       ├── users/        # Módulo de usuarios (perfiles y roles)
-│   │       ├── rooms/        # Módulo de habitaciones
-│   │       ├── booking/      # Módulo de reservas
-│   │       └── payments/     # Módulo de pagos
-│   ├── api/                  # API REST pública
-│   ├── webapp/               # Frontend para usuarios
-│   └── admin/                # Frontend administrativo
+├── src/
+│   └── contexts/             # Bounded contexts de DDD
+│       ├── shared/           # Componentes compartidos (VOs, base classes)
+│       ├── auth/             # Módulo de autenticación (delegación externa)
+│       ├── users/            # Módulo de usuarios (perfiles y roles)
+│       ├── rooms/            # Módulo de habitaciones
+│       ├── bookings/         # Módulo de reservas
+│       └── payments/         # Módulo de pagos
+├── tests/                    # Tests organizados por contexto
 ├── docs/                     # Documentación del proyecto
-└── e2e/                      # Tests end-to-end
+└── coverage/                 # Reportes de cobertura de tests
 ```
 
-### Estructura de un Módulo
+### Estructura de un Contexto
 
-Cada módulo sigue la misma estructura:
+Cada contexto sigue la misma estructura:
 
 ```
-module/
+context/
 ├── domain/           # Entidades, VOs, eventos, errores
 ├── application/      # Casos de uso, DTOs, servicios
-├── infrastructure/   # Repositorios, adaptadores externos
-└── presentation/     # Controladores, validadores
+└── infrastructure/   # Repositorios, adaptadores externos (cuando aplique)
 ```
 
-## 📚 Documentación de Módulos
+## 📚 Documentación de Contextos
 
-### Core Modules
+### Core Contexts
 
-- **[Shared](packages/core/src/_shared/README.md)**: Componentes base y value objects compartidos
-- **[Auth](packages/core/src/auth/README.md)**: Autenticación delegada a proveedores externos
-- **[Users](packages/core/src/users/README.md)**: Gestión de perfiles de usuario y roles
-- **[Rooms](packages/core/src/rooms/README.md)**: Gestión de habitaciones del hotel
-- **[Booking](packages/core/src/booking/README.md)**: Sistema de reservas
+- **[Shared](src/contexts/shared/README.md)**: Componentes base y value objects compartidos
+- **[Auth](src/contexts/auth/README.md)**: Autenticación delegada a proveedores externos
+- **[Users](src/contexts/users/README.md)**: Gestión de perfiles de usuario y roles
+- **[Rooms](src/contexts/rooms/README.md)**: Gestión de habitaciones del hotel
+- **[Bookings](src/contexts/bookings/README.md)**: Sistema de reservas
+- **[Payments](src/contexts/payments/README.md)**: Gestión de pagos y transacciones
 
 ### Aplicaciones
 
-- **API**: REST API con Express 5 y autenticación JWT
-- **WebApp**: Aplicación web para usuarios finales
-- **Admin**: Panel de administración
+- **Monolítico modular**: Arquitectura basada en contextos dentro de una aplicación Node.js
+- **API**: REST API con Express 5 y autenticación JWT (en desarrollo)
+- **WebApp**: Aplicación web para usuarios finales (planificado)
+- **Admin**: Panel de administración (planificado)
 
 ## 🚀 Inicio Rápido
 
@@ -151,7 +149,7 @@ Usamos Vitest como framework de testing con el patrón Given-When-Then.
 
 ## 📖 Recursos Adicionales
 
-- [Arquitectura y Diseño](docs/ARCHITECTURE.md)
+- [Arquitectura y Diseño](docs/architecture.md)
 - [Guía de Desarrollo](docs/DEVELOPMENT_GUIDE.md)
 - [Guía de Contribución](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)

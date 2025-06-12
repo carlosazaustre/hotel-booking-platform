@@ -69,3 +69,6 @@ logs/
 .cache/
 .parcel-cache/
 .eslintcache
+
+# Release Please
+.release-please-manifest.json.backup

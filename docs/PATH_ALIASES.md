@@ -12,7 +12,7 @@ The following aliases are configured and ready to use:
 - `@/rooms/*` → `src/contexts/rooms/*` - Rooms context
 - `@/bookings/*` → `src/contexts/bookings/*` - Bookings context
 - `@/payments/*` → `src/contexts/payments/*` - Payments context
-- `@/test/*` → `src/__tests__/*` - Test fixtures and utilities
+- `@/test/*` → `tests/*` - Test fixtures and utilities
 
 ## Usage Examples
 
@@ -43,8 +43,8 @@ import { givenValidUserId } from "@/test/fixtures";
 
 The aliases are configured in:
 
-- `packages/core/tsconfig.json` - For TypeScript compilation (pointing to the new contexts structure)
-- `vitest.config.ts` - For test runner (running from root with contexts structure)
+- `tsconfig.json` - For TypeScript compilation
+- `vitest.config.ts` - For test runner
 - Build process uses `tsc-alias` to transform aliases in compiled output
 
 ## Development Workflow
