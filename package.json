@@ -36,7 +36,7 @@
     "tsx": "^4.20.2",
     "typedoc": "^0.28.5",
     "typescript": "^5.8.3",
-    "vitest": "^3.2.3"
+    "vitest": "^3.2.4"
   },
   "repository": {
     "type": "git",
