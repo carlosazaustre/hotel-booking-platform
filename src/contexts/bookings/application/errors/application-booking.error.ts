@@ -55,3 +55,15 @@ export class ApplicationUserNotFoundError implements ValidationError {
     this.message = `User with ID ${userId} not found`;
   }
 }
+
+/**
+ * Error thrown when a booking is not found during confirmation.
+ */
+export class ApplicationBookingNotFoundError implements ValidationError {
+  public readonly name = "ApplicationBookingNotFoundError";
+  public readonly message: string;
+
+  constructor(bookingId: string) {
+    this.message = `Booking with ID ${bookingId} not found`;
+  }
+}

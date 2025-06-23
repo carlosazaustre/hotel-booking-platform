@@ -13,3 +13,14 @@ export class InvalidBookingStatusError extends ValidationError {
     this.name = "InvalidBookingStatusError";
   }
 }
+
+export class InvalidBookingStatusTransitionError extends ValidationError {
+  constructor(from: string, to: string) {
+    super({
+      field: "status",
+      message: `Invalid booking status transition from ${from} to ${to}`,
+      code: "invalid_status_transition",
+    });
+    this.name = "InvalidBookingStatusTransitionError";
+  }
+}

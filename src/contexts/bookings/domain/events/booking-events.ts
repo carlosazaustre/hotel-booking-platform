@@ -59,3 +59,22 @@ export class BookingRoomRemovedEvent implements DomainEvent {
     return this.bookingId.value;
   }
 }
+
+export class BookingConfirmedEvent implements DomainEvent {
+  public readonly occurredOn: Date;
+
+  constructor(
+    public readonly bookingId: BookingId,
+    public readonly guestId: UserId,
+  ) {
+    this.occurredOn = new Date();
+  }
+
+  eventName(): string {
+    return "booking.confirmed";
+  }
+
+  aggregateId(): string {
+    return this.bookingId.value;
+  }
+}
