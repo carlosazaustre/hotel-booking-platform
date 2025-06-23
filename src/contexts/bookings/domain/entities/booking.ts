@@ -5,10 +5,16 @@ import { Id } from "@/shared/domain/value-objects/id";
 import { Money, type MoneyCurrencyValue } from "@/shared/domain/value-objects/money";
 import type { ValidationError } from "@/shared/validation/validation-error";
 import { BookingRoomNotFoundError, InvalidBookingRoomError } from "../errors/invalid-booking-room.error";
+import { InvalidBookingStatusTransitionError } from "../errors/invalid-booking-status.error";
 import { BookingEmptyRooms, BookingPriceError } from "../errors/invalid-booking.error";
-import { BookingCreatedEvent, BookingRoomAddedEvent, BookingRoomRemovedEvent } from "../events/booking-events";
+import {
+  BookingConfirmedEvent,
+  BookingCreatedEvent,
+  BookingRoomAddedEvent,
+  BookingRoomRemovedEvent,
+} from "../events/booking-events";
 import { BookingId } from "../value-objects/booking-id";
-import { BookingStatus } from "../value-objects/booking-status";
+import { BookingStatus, BookingStatusValue } from "../value-objects/booking-status";
 import { DateRange } from "../value-objects/date-range";
 
 /**`
@@ -39,18 +45,20 @@ export interface BookingProps {
 export class Booking extends AggregateRoot {
   private _roomIds: RoomId[];
   private _totalPrice: Money;
+  private _status: BookingStatus;
 
   private constructor(
     public readonly id: BookingId,
     public readonly guestId: GuestId,
     roomIds: RoomId[],
     public readonly dateRange: DateRange,
-    public readonly status: BookingStatus,
+    status: BookingStatus,
     totalPrice: Money,
   ) {
     super();
     this._roomIds = roomIds;
     this._totalPrice = totalPrice;
+    this._status = status;
   }
 
   static create(props: BookingProps): Either<ValidationError, Booking> {
@@ -132,6 +140,33 @@ export class Booking extends AggregateRoot {
 
   get roomIds(): RoomId[] {
     return this._roomIds;
+  }
+
+  get status(): BookingStatus {
+    return this._status;
+  }
+
+  /**
+   * Confirms the booking by transitioning from pending to confirmed status.
+   * Only bookings in pending status can be confirmed.
+   * Emits a BookingConfirmedEvent when successful.
+   *
+   * @returns Either a ValidationError or void
+   */
+  confirm(): Either<ValidationError, void> {
+    if (this._status.value !== BookingStatusValue.PENDING) {
+      return Either.left(new InvalidBookingStatusTransitionError(this._status.value, BookingStatusValue.CONFIRMED));
+    }
+
+    const confirmedStatusResult = BookingStatus.create(BookingStatusValue.CONFIRMED);
+    if (confirmedStatusResult.isLeft()) {
+      return Either.left(confirmedStatusResult.getLeft());
+    }
+
+    this._status = confirmedStatusResult.getRight();
+    this.addDomainEvent(new BookingConfirmedEvent(this.id, this.guestId));
+
+    return Either.right(undefined);
   }
 
   addRoom(roomId: RoomId, roomPrice: Money): Either<ValidationError, void> {

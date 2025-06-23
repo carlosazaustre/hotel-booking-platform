@@ -86,4 +86,65 @@ describe("Booking", () => {
       expect(events[0].eventName()).toBe("booking.created");
     });
   });
+
+  describe("Booking Confirmation", () => {
+    it("should confirm a pending booking successfully", () => {
+      // Given
+      const props = givenValidBookingProps({ status: "pending" });
+      const booking = Booking.create(props).getOrThrow();
+      
+      // When
+      const result = booking.confirm();
+      
+      // Then
+      expect(result.isRight()).toBe(true);
+      expect(booking.status.value).toBe("confirmed");
+    });
+
+    it("should emit BookingConfirmedEvent when confirming a booking", () => {
+      // Given
+      const props = givenValidBookingProps({ status: "pending" });
+      const booking = Booking.create(props).getOrThrow();
+      // Clear creation event
+      booking.pullDomainEvents();
+      
+      // When
+      booking.confirm();
+      const events = booking.pullDomainEvents();
+      
+      // Then
+      expect(events.length).toBe(1);
+      const event = events[0];
+      expect(event.eventName()).toBe("booking.confirmed");
+      expect(event.aggregateId()).toBe(booking.id.value);
+    });
+
+    it("should not confirm a booking that is not in pending status", () => {
+      // Given
+      const props = givenValidBookingProps({ status: "confirmed" });
+      const booking = Booking.create(props).getOrThrow();
+      
+      // When
+      const result = booking.confirm();
+      
+      // Then
+      expect(result.isLeft()).toBe(true);
+      const error = result.getLeft();
+      expect(error.name).toBe("InvalidBookingStatusTransitionError");
+    });
+
+    it("should not confirm a cancelled booking", () => {
+      // Given
+      const props = givenValidBookingProps({ status: "cancelled" });
+      const booking = Booking.create(props).getOrThrow();
+      
+      // When
+      const result = booking.confirm();
+      
+      // Then
+      expect(result.isLeft()).toBe(true);
+      const error = result.getLeft();
+      expect(error.name).toBe("InvalidBookingStatusTransitionError");
+    });
+  });
 });
