@@ -33,7 +33,7 @@
     "release-please": "^17.1.0",
     "ts-node": "^10.9.2",
     "tsc-alias": "^1.8.16",
-    "tsx": "^4.20.2",
+    "tsx": "^4.20.4",
     "typedoc": "^0.28.5",
     "typescript": "^5.8.3",
     "vitest": "^3.2.3"
