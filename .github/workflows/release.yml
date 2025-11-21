@@ -22,7 +22,7 @@ jobs:
       # Opcional: ejecutar tests y build cuando se crea una release
       - name: Checkout
         if: ${{ steps.release.outputs.release_created }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
         if: ${{ steps.release.outputs.release_created }}
